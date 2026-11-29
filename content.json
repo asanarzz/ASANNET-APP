@@ -80093,5 +80093,17 @@
     "section": "موسیقی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1795930566813",
+    "type": "radio",
+    "title": "Radio voa Persian",
+    "description": "پخش صوتی شبکه تلویزیونی voa Persian",
+    "url": "",
+    "section": "VIP",
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "locked": true,
+    "lockGroup": "folder:radio|VIP"
   }
 ]
