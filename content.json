@@ -80005,5 +80005,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1795929307098",
+    "type": "radio",
+    "title": "Radio faaz",
+    "description": "رادیو فاز",
+    "url": "http://radio.radiofaaz.com:8000/radiofaaz",
+    "section": "موسیقی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
