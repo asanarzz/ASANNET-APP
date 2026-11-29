@@ -80053,18 +80053,6 @@
     "lockGroup": "folder:radio|VIP"
   },
   {
-    "id": "item_1795930134369",
-    "type": "radio",
-    "title": "Radio pars",
-    "description": "پخش صوتی شبکه تلویزیونی پارس",
-    "url": "",
-    "section": "VIP",
-    "allowExternalBrowser": false,
-    "desktopMode": false,
-    "locked": true,
-    "lockGroup": "folder:radio|VIP"
-  },
-  {
     "id": "item_1795930280766",
     "type": "radio",
     "title": "Radio Persiana music",
