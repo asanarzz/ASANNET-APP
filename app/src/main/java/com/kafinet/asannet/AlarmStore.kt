@@ -4,6 +4,10 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.appcompat.app.AlertDialog
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -70,7 +74,7 @@ object AlarmStore {
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(KEY_LIST, arr.toString()).apply()
+            .edit().putString(KEY_LIST, arr.toString()).commit()
     }
 
     /** آلارم جدید (id = 0) یا ویرایش آلارم موجود؛ بعد از ذخیره زمان‌بندی هم می‌شود. */
@@ -79,7 +83,7 @@ object AlarmStore {
         if (item.id == 0) {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val id = prefs.getInt(KEY_NEXT_ID, 1)
-            prefs.edit().putInt(KEY_NEXT_ID, id + 1).apply()
+            prefs.edit().putInt(KEY_NEXT_ID, id + 1).commit()
             saved = item.copy(id = id)
         }
         val list = all(context).filter { it.id != saved.id } + saved
@@ -127,17 +131,43 @@ object AlarmScheduler {
         )
     }
 
+    /** آیا اجازه‌ی «آلارم‌های دقیق» داده شده؟ (اندروید ۱۲ به بعد ممکنه خاموش باشه) */
+    fun canScheduleExact(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        return am.canScheduleExactAlarms()
+    }
+
+    /**
+     * آلارم را می‌گذارد. هیچ‌وقت کرش نمی‌کند: اگر اجازه‌ی آلارم دقیق نباشد، آلارم تقریبی می‌گذارد
+     * (ممکنه چند دقیقه دیر برسد) تا بعد از دادن اجازه‌ی «آلارم و یادآوری» دقیق شود.
+     */
     fun setClock(context: Context, pi: PendingIntent, triggerAt: Long) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val show = PendingIntent.getActivity(
-            context, 0, Intent(context, AlarmsActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        am.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, show), pi)
+        try {
+            if (canScheduleExact(context)) {
+                val show = PendingIntent.getActivity(
+                    context, 0, Intent(context, AlarmsActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                am.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, show), pi)
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            }
+        } catch (e: SecurityException) {
+            try {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            } catch (e2: Exception) {
+            }
+        } catch (e: Exception) {
+        }
     }
 
     fun cancel(context: Context, pi: PendingIntent) {
-        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pi)
+        try {
+            (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pi)
+        } catch (e: Exception) {
+        }
     }
 
     /** نزدیک‌ترین زمان بعدی این آلارم (میلی‌ثانیه)؛ -1 اگر پیدا نشد. */
@@ -175,5 +205,39 @@ object AlarmScheduler {
     fun rescheduleAll(context: Context) {
         for (a in AlarmStore.all(context)) if (a.enabled) scheduleAlarm(context, a)
         ReminderStore.rescheduleAll(context)
+    }
+}
+
+/** اگر اجازه‌ی «آلارم‌ها و یادآوری‌ها» خاموش باشد، یک‌بار از کاربر می‌خواهد روشنش کند. */
+object ExactAlarmPrompt {
+    private var asked = false
+
+    fun maybeAsk(activity: androidx.appcompat.app.AppCompatActivity) {
+        if (AlarmScheduler.canScheduleExact(activity)) {
+            // اجازه فعال است؛ آلارم‌هایی که قبلاً تقریبی گذاشته شده‌اند دقیق می‌شوند
+            AlarmScheduler.rescheduleAll(activity)
+            return
+        }
+        if (asked || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        asked = true
+        AlertDialog.Builder(activity)
+            .setTitle("اجازهٔ آلارم دقیق")
+            .setMessage(
+                "برای اینکه آلارم و یادآوری‌ها سر ساعت دقیق زنگ بزنند، در صفحه‌ای که باز می‌شود " +
+                    "اجازهٔ «آلارم‌ها و یادآوری‌ها» را برای این برنامه روشن کنید."
+            )
+            .setPositiveButton("باز کردن تنظیمات") { _, _ ->
+                try {
+                    activity.startActivity(
+                        Intent(
+                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:" + activity.packageName)
+                        )
+                    )
+                } catch (e: Exception) {
+                }
+            }
+            .setNegativeButton("بعداً", null)
+            .show()
     }
 }

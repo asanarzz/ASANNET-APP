@@ -9,10 +9,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.TextView
-import android.widget.TimePicker
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -72,6 +69,9 @@ class CalendarActivity : AppCompatActivity() {
         binding.btnCalNext.setOnClickListener { shiftMonth(1) }
         binding.btnCalHijriAdjust.setOnClickListener { showHijriOffsetDialog() }
         binding.btnCalAddReminder.setOnClickListener { showAddReminderDialog() }
+        binding.btnCalAllReminders.setOnClickListener {
+            startActivity(Intent(this, RemindersActivity::class.java))
+        }
 
         binding.toggleCalType.check(buttonIdFor(type))
         binding.toggleCalType.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -79,6 +79,13 @@ class CalendarActivity : AppCompatActivity() {
         }
 
         showMonthContaining(selectedEpoch)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ExactAlarmPrompt.maybeAsk(this)
+        // یادآوری‌ها ممکنه تو صفحه‌ی «یادآوری‌ها» عوض شده باشند
+        if (curYear != 0) render()
     }
 
     // ───────────────────────── ناوبری ─────────────────────────
@@ -258,50 +265,13 @@ class CalendarActivity : AppCompatActivity() {
                 ContextCompat.getColor(this, if (past) R.color.text_muted else R.color.text_main)
             )
             row.txtEvSub.visibility = View.GONE
-            row.root.setOnClickListener { confirmDeleteReminder(r) }
+            row.root.setOnClickListener { ReminderDialog.show(this, r, r.epochDay) { render() } }
             box.addView(row.root)
         }
     }
 
-    private fun confirmDeleteReminder(r: Reminder) {
-        AlertDialog.Builder(this)
-            .setTitle("حذف یادآوری")
-            .setMessage(r.timeLabel() + "  " + r.text)
-            .setPositiveButton("حذف") { _, _ ->
-                ReminderStore.remove(this, r.id)
-                render()
-            }
-            .setNegativeButton("انصراف", null)
-            .show()
-    }
-
     private fun showAddReminderDialog() {
-        val info = monthDays.firstOrNull { it.epochDay == selectedEpoch }
-            ?: CalendarEngine.dayInfo(selectedEpoch, hijriOffset)
-        val v = LayoutInflater.from(this).inflate(R.layout.dialog_calendar_reminder, null)
-        val picker = v.findViewById<TimePicker>(R.id.tp_rem_time)
-        val edt = v.findViewById<EditText>(R.id.edt_rem_text)
-        picker.setIs24HourView(true)
-        v.findViewById<TextView>(R.id.txt_rem_date).text = PersianDateUtils.toPersianDigits(
-            CalendarEngine.weekDayNames[info.weekDay] + "  " +
-                CalendarEngine.formatDate(info.dateOf(type))
-        )
-        AlertDialog.Builder(this)
-            .setTitle(R.string.cal_add_reminder_title)
-            .setView(v)
-            .setPositiveButton("ثبت") { _, _ ->
-                val text = edt.text.toString().trim().ifEmpty { "یادآوری" }
-                val draft = Reminder(0, selectedEpoch, picker.hour, picker.minute, text)
-                if (draft.triggerMillis() <= System.currentTimeMillis()) {
-                    Toast.makeText(this, "این زمان گذشته است؛ زمان آینده انتخاب کنید", Toast.LENGTH_LONG).show()
-                } else {
-                    ReminderStore.add(this, selectedEpoch, picker.hour, picker.minute, text)
-                    Toast.makeText(this, "یادآوری ثبت شد", Toast.LENGTH_SHORT).show()
-                    render()
-                }
-            }
-            .setNegativeButton("انصراف", null)
-            .show()
+        ReminderDialog.show(this, null, selectedEpoch) { render() }
     }
 
     private fun bindDateColumn(

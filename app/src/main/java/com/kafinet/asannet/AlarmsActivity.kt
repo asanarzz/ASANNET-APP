@@ -51,6 +51,7 @@ class AlarmsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        ExactAlarmPrompt.maybeAsk(this)
         refresh()
     }
 
@@ -83,6 +84,7 @@ class AlarmsActivity : AppCompatActivity() {
             .setTitle(if (existing == null) "آلارم جدید" else "ویرایش آلارم")
             .setView(v)
             .setPositiveButton("ذخیره") { _, _ ->
+                tp.clearFocus()   // اگر ساعت را با کیبورد نوشته‌اند، مقدارش ثبت شود
                 var mask = 0
                 val checked = group.checkedButtonIds
                 for (i in 0..6) if (checked.contains(dayButtonIds[i])) mask = mask or (1 shl i)

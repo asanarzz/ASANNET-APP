@@ -167,6 +167,7 @@ class AlarmService : Service() {
             vibrator()?.cancel()
         } catch (e: Exception) {
         }
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(FALLBACK_NOTIF_ID)
         // اگر صفحه‌ی زنگ باز است، بسته شود
         sendBroadcast(Intent(ACTION_RING_STOPPED).setPackage(packageName))
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -193,12 +194,61 @@ class AlarmService : Service() {
 
         @Volatile var ringing = false
 
+        private const val FALLBACK_CHANNEL_ID = "kafinet_alarm_fallback"
+        private const val FALLBACK_NOTIF_ID = 7002
+
         fun start(context: Context, title: String, text: String, time: String) {
             val i = Intent(context, AlarmService::class.java).setAction(ACTION_START)
                 .putExtra(AlarmScheduler.EXTRA_TITLE, title)
                 .putExtra(AlarmScheduler.EXTRA_TEXT, text)
                 .putExtra(AlarmScheduler.EXTRA_TIME, time)
-            ContextCompat.startForegroundService(context, i)
+            try {
+                ContextCompat.startForegroundService(context, i)
+            } catch (e: Exception) {
+                // سیستم اجازه‌ی شروع سرویس را نداد (مثلاً آلارم تقریبی): حداقل نوتیفیکیشن با صدا نشان بده
+                postFallbackNotification(context, title, text, time)
+            }
+        }
+
+        private fun postFallbackNotification(context: Context, title: String, text: String, time: String) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                androidx.core.app.ActivityCompat.checkSelfPermission(
+                    context, android.Manifest.permission.POST_NOTIFICATIONS
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) return
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    FALLBACK_CHANNEL_ID, "زنگ آلارم (جایگزین)", NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    setSound(
+                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+                    )
+                    enableVibration(true)
+                }
+                manager.createNotificationChannel(channel)
+            }
+            val ring = Intent(context, AlarmRingActivity::class.java).apply {
+                putExtra(AlarmScheduler.EXTRA_TITLE, title)
+                putExtra(AlarmScheduler.EXTRA_TEXT, text)
+                putExtra(AlarmScheduler.EXTRA_TIME, time)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            val pi = PendingIntent.getActivity(
+                context, 1, ring, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val n = NotificationCompat.Builder(context, FALLBACK_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(if (time.isEmpty()) title else "$title  $time")
+                .setContentText(text.ifEmpty { title })
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setAutoCancel(true)
+                .setFullScreenIntent(pi, true)
+                .setContentIntent(pi)
+                .build()
+            manager.notify(FALLBACK_NOTIF_ID, n)
         }
     }
 }

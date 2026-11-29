@@ -58,7 +58,7 @@ object ReminderStore {
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(KEY_LIST, arr.toString()).apply()
+            .edit().putString(KEY_LIST, arr.toString()).commit()
     }
 
     fun forDay(context: Context, epochDay: Long): List<Reminder> =
@@ -67,11 +67,19 @@ object ReminderStore {
     fun add(context: Context, epochDay: Long, hour: Int, minute: Int, text: String): Reminder {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val id = prefs.getInt(KEY_NEXT_ID, 1)
-        prefs.edit().putInt(KEY_NEXT_ID, id + 1).apply()
+        prefs.edit().putInt(KEY_NEXT_ID, id + 1).commit()
         val r = Reminder(id, epochDay, hour, minute, text)
         save(context, all(context) + r)
         ReminderScheduler.schedule(context, r)
         return r
+    }
+
+    /** ویرایش یک یادآوری (روز، ساعت و متن)؛ آلارمش دوباره زمان‌بندی می‌شود. */
+    fun update(context: Context, id: Int, epochDay: Long, hour: Int, minute: Int, text: String) {
+        ReminderScheduler.cancel(context, id)
+        val r = Reminder(id, epochDay, hour, minute, text)
+        save(context, all(context).filter { it.id != id } + r)
+        ReminderScheduler.schedule(context, r)
     }
 
     fun remove(context: Context, id: Int) {
