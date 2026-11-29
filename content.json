@@ -80027,5 +80027,17 @@
     "desktopMode": false,
     "locked": true,
     "lockGroup": "folder:radio|VIP"
+  },
+  {
+    "id": "item_1795929913181",
+    "type": "radio",
+    "title": "Radio didgah",
+    "description": "پخش صوتی شبکه تلویزیونی دیدگاه",
+    "url": "",
+    "section": "VIP",
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "locked": true,
+    "lockGroup": "folder:radio|VIP"
   }
 ]
