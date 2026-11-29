@@ -80063,5 +80063,15 @@
     "desktopMode": false,
     "locked": true,
     "lockGroup": "folder:radio|VIP"
+  },
+  {
+    "id": "item_1795930280766",
+    "type": "radio",
+    "title": "Radio Persiana music",
+    "description": "پخش‌ صوتی شبکه تلویزیونی پرشیانا موزیک",
+    "url": "https://musichls.persiana.live/hls/stream.m3u8",
+    "section": "موسیقی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
