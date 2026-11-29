@@ -80135,5 +80135,73 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1795949304658",
+    "type": "music",
+    "title": "سیاوش قمیشی",
+    "description": "",
+    "url": "",
+    "section": "سیاوش قمیشی",
+    "links": [
+      {
+        "label": "Siavash Ghomayshi - Marham (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/07/10/Siavash%20Ghomayshi%20-%20Marham%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Nakhoda (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/06/01/Siavash%20Ghomayshi%20-%20Nakhoda%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Man Be Yad Atr Baroon Zade (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/04/19/Siavash%20Ghomayshi%20-%20Man%20Be%20Yad%20Atr%20Baroon%20Zade%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomeyshi - Ghoroob Az To Cheshmaye Man (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/20/Siavash%20Ghomeyshi%20-%20Ghoroob%20Az%20To%20Cheshmaye%20Man%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Jazireh New Version (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/16/Siavash%20Ghomayshi%20-%20Jazireh%20New%20Version%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Bia Bargard (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/16/Siavash%20Ghomayshi%20-%20Bia%20Bargard%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Daryaye Maghreb (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/09/Siavash%20Ghomayshi%20-%20Daryaye%20Maghreb%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Laanat (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/09/Siavash%20Ghomayshi%20-%20Laanat%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Nafas Bekesh (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/09/Siavash%20Ghomayshi%20-%20Nafas%20Bekesh%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Parseh (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/08/Siavash%20Ghomayshi%20-%20Parseh%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Parvaneh (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/08/Siavash%20Ghomayshi%20-%20Parvaneh%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Sarnevesht (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/08/Siavash%20Ghomayshi%20-%20Sarnevesht%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - BarAx (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/08/Siavash%20Ghomayshi%20-%20BarAx%20(128).mp3"
+      },
+      {
+        "label": "Siavash Ghomayshi - Khazoon (128)",
+        "url": "https://dl.shabamusic.com/Music/1405/03/08/Siavash%20Ghomayshi%20-%20Khazoon%20(128).mp3"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
