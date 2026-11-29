@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_title">تقویم</string>
+    <string name="cal_today">امروز</string>
+    <string name="cal_convert">تبدیل تاریخ</string>
+    <string name="cal_type_shamsi">شمسی</string>
+    <string name="cal_type_gregorian">میلادی</string>
+    <string name="cal_type_hijri">قمری</string>
+    <string name="cal_holiday">تعطیل</string>
+    <string name="cal_events_month_title">مناسبت‌های این ماه</string>
+    <string name="cal_events_day_title">مناسبت‌های این روز</string>
+    <string name="cal_no_events_day">مناسبتی برای این روز ثبت نشده</string>
+    <string name="cal_no_events_month">مناسبتی برای این ماه ثبت نشده</string>
+    <string name="cal_hijri_adjust">تنظیم تاریخ قمری</string>
+    <string name="cal_hijri_adjust_hint">تاریخ قمری رسمی ممکن است یک روز با تقویم پیش‌فرض فرق داشته باشد. اگر با تقویم رسمی نمی‌خواند، اینجا اصلاحش کنید.</string>
+    <string name="cal_reminders_title">یادآوری‌های این روز</string>
+    <string name="cal_add_reminder">+ افزودن یادآوری</string>
+    <string name="cal_add_reminder_title">یادآوری جدید</string>
+    <string name="cal_reminder_hint">متن یادآوری (مثلاً: قسط، قرار، تماس)</string>
+    <string name="cal_converter_title">تبدیل تاریخ</string>
+    <string name="cal_ring_week">هفته</string>
+    <string name="cal_ring_month">ماه</string>
+    <string name="cal_ring_season">فصل</string>
+    <string name="cal_ring_year">سال</string>
+
+    <!-- استایل‌های صفحه‌ی تقویم -->
+    <style name="CalWeekHeader">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="CalBigDay">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:textSize">44sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="CalMonthName">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="CalFullDate">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
+
+    <style name="AlarmDayButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingHorizontal">0dp</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+</resources>
