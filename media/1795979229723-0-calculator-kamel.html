@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ماشین حساب کامل</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAF0EE; --card:#ffffff; --ink:#18262a; --soft:#6a7a76;
+    --screen:#12302a; --screen-ink:#f1fbf7; --screen-soft:#9fc9bd;
+    --key:#ffffff; --key-ink:#18262a; --fn:#E3ECE9; --fn-ink:#1F4A41;
+    --op:#C9E7DD; --op-ink:#0f4d3e; --eq:#1F6F5C; --eq-ink:#fff;
+    --danger:#F7DADA; --danger-ink:#9a2f2f; --shadow:0 2px 0 rgba(0,0,0,.08);
+    --line:#d5e0dc; --on:#E4BB3E;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1715; --card:#16211e; --ink:#eaf3f0; --soft:#8ea39d;
+      --screen:#0a1b17; --screen-ink:#f1fbf7; --screen-soft:#7fb3a4;
+      --key:#1e2c28; --key-ink:#eaf3f0; --fn:#22332e; --fn-ink:#bfe3d8;
+      --op:#1d4a3f; --op-ink:#c8f1e4; --eq:#2a9078; --eq-ink:#fff;
+      --danger:#4a2424; --danger-ink:#ffb4b4; --shadow:0 2px 0 rgba(0,0,0,.35);
+      --line:#2a3b36;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif}
+  body{min-height:100vh;display:flex;justify-content:center;padding:10px}
+  .app{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}
+
+  .top{display:flex;gap:8px;align-items:center}
+  .top h1{font-size:15px;margin:0;font-weight:800;flex:1;color:var(--eq)}
+  .chip{font-family:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer}
+  .chip.on{background:var(--eq);color:#fff;border-color:var(--eq)}
+
+  .screen{background:var(--screen);color:var(--screen-ink);border-radius:16px;padding:14px 16px 12px;
+    min-height:128px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+  .badges{position:absolute;top:10px;right:14px;display:flex;gap:6px}
+  .badge{font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:6px;
+    background:rgba(255,255,255,.12);color:var(--screen-soft)}
+  .badge.hot{background:var(--on);color:#2a2100}
+  .badge[hidden]{display:none}
+  #exprLine{direction:ltr;text-align:right;color:var(--screen-soft);font-size:17px;min-height:26px;
+    word-break:break-all;line-height:1.4;max-height:68px;overflow-y:auto}
+  #resLine{direction:ltr;text-align:right;font-size:44px;font-weight:700;line-height:1.2;margin-top:2px;
+    white-space:nowrap;overflow:hidden;cursor:pointer}
+  #resLine.err{color:#ffb4b4;font-size:22px;white-space:normal;direction:rtl;text-align:right}
+  #resLine.pre{color:var(--screen-soft)}
+
+  .pad{direction:ltr;display:flex;flex-direction:column;gap:8px}
+  .grid{display:grid;gap:8px}
+  .g5{grid-template-columns:repeat(5,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  button.k{font-family:inherit;font-size:20px;font-weight:600;border:none;border-radius:14px;cursor:pointer;
+    background:var(--key);color:var(--key-ink);box-shadow:var(--shadow);padding:0;height:56px;
+    transition:transform .06s, filter .1s;user-select:none;touch-action:manipulation}
+  button.k:active{transform:scale(.95);filter:brightness(.93)}
+  button.k.fn{background:var(--fn);color:var(--fn-ink);font-size:15px;font-weight:700}
+  button.k.sm{height:44px;font-size:14px}
+  button.k.op{background:var(--op);color:var(--op-ink);font-size:26px;font-weight:700}
+  button.k.eq{background:var(--eq);color:var(--eq-ink);font-size:28px;font-weight:700}
+  button.k.dg{background:var(--danger);color:var(--danger-ink);font-size:18px;font-weight:800}
+  button.k.active{background:var(--on);color:#2a2100}
+  #sci{display:flex;flex-direction:column;gap:8px}
+  #sci.hide{display:none}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(40px);background:#12302a;color:#fff;
+    padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:40}
+  .sheet-bg.open{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:440px;max-height:72vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+  .sheet-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .sheet-head h2{margin:0;font-size:15px;flex:1}
+  .sheet-head button{font-family:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:none;
+    color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+  .hist{overflow-y:auto;padding:6px 8px 16px}
+  .hist .empty{text-align:center;color:var(--soft);font-size:13px;padding:30px 0}
+  .hitem{direction:ltr;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+  .hitem:active{background:var(--fn)}
+  .hitem .he{font-size:12.5px;color:var(--soft);word-break:break-all}
+  .hitem .hr{font-size:19px;font-weight:700;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <h1>ماشین حساب</h1>
+    <button class="chip" id="btnSci">علمی</button>
+    <button class="chip" id="btnFa">۱۲۳</button>
+    <button class="chip" id="btnHist">تاریخچه</button>
+  </div>
+
+  <div class="screen" id="screen">
+    <div class="badges">
+      <span class="badge" id="bDeg">DEG</span>
+      <span class="badge hot" id="bMem" hidden>M</span>
+    </div>
+    <div id="exprLine"></div>
+    <div id="resLine">0</div>
+  </div>
+
+  <div class="pad">
+    <div id="sci" class="hide">
+      <div class="grid g5">
+        <button class="k fn sm" data-act="inv" id="kInv">INV</button>
+        <button class="k fn sm" data-trig="sin">sin</button>
+        <button class="k fn sm" data-trig="cos">cos</button>
+        <button class="k fn sm" data-trig="tan">tan</button>
+        <button class="k fn sm" data-act="deg" id="kDeg">DEG</button>
+      </div>
+      <div class="grid g5">
+        <button class="k fn sm" data-ins="π">π</button>
+        <button class="k fn sm" data-ins="e">e</button>
+        <button class="k fn sm" data-ins="ln(">ln</button>
+        <button class="k fn sm" data-ins="log(">log</button>
+        <button class="k fn sm" data-ins="√(">√</button>
+      </div>
+      <div class="grid g5">
+        <button class="k fn sm" data-ins="^2">x²</button>
+        <button class="k fn sm" data-ins="^">xʸ</button>
+        <button class="k fn sm" data-ins="!">n!</button>
+        <button class="k fn sm" data-ins="(">(</button>
+        <button class="k fn sm" data-ins=")">)</button>
+      </div>
+      <div class="grid g5">
+        <button class="k fn sm" data-act="recip">1/x</button>
+        <button class="k fn sm" data-ins="abs(">|x|</button>
+        <button class="k fn sm" data-ins="10^">10ˣ</button>
+        <button class="k fn sm" data-ins="e^">eˣ</button>
+        <button class="k fn sm" data-ins="∛(">∛</button>
+      </div>
+      <div class="grid g5">
+        <button class="k fn sm" data-act="mc">MC</button>
+        <button class="k fn sm" data-act="mr">MR</button>
+        <button class="k fn sm" data-act="mplus">M+</button>
+        <button class="k fn sm" data-act="mminus">M−</button>
+        <button class="k fn sm" data-act="ms">MS</button>
+      </div>
+    </div>
+
+    <div class="grid g4">
+      <button class="k dg" data-act="clear">AC</button>
+      <button class="k fn" data-act="back" style="font-size:20px">⌫</button>
+      <button class="k fn" data-ins="%" style="font-size:20px">%</button>
+      <button class="k op" data-ins="÷">÷</button>
+
+      <button class="k" data-ins="7">7</button>
+      <button class="k" data-ins="8">8</button>
+      <button class="k" data-ins="9">9</button>
+      <button class="k op" data-ins="×">×</button>
+
+      <button class="k" data-ins="4">4</button>
+      <button class="k" data-ins="5">5</button>
+      <button class="k" data-ins="6">6</button>
+      <button class="k op" data-ins="−">−</button>
+
+      <button class="k" data-ins="1">1</button>
+      <button class="k" data-ins="2">2</button>
+      <button class="k" data-ins="3">3</button>
+      <button class="k op" data-ins="+">+</button>
+
+      <button class="k fn" data-act="sign" style="font-size:18px">±</button>
+      <button class="k" data-ins="0">0</button>
+      <button class="k" data-ins=".">.</button>
+      <button class="k eq" data-act="equals">=</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>تاریخچه</h2>
+      <button id="histClear">پاک کردن</button>
+      <button id="histClose">بستن</button>
+    </div>
+    <div class="hist" id="hist"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==CORE==
+const FUNCS = ['asin','acos','atan','sin','cos','tan','ln','log','sqrt','cbrt','abs'];
+const CONSTS = ['pi','e'];
+const NAMES = FUNCS.concat(CONSTS).sort((a,b)=>b.length-a.length);
+
+function tokenize(src){
+  const s = src.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')
+               .replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/\s+/g,'');
+  const out = []; let i = 0;
+  while(i < s.length){
+    const c = s[i];
+    const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i));
+    if(m){ out.push({t:'num', v:parseFloat(m[0])}); i += m[0].length; continue; }
+    let name = null;
+    for(const n of NAMES){ if(s.startsWith(n, i)){ name = n; break; } }
+    if(name){ out.push({t: CONSTS.includes(name) ? 'const' : 'fn', v:name}); i += name.length; continue; }
+    if('+-*/^%!()'.includes(c)){ out.push({t:'op', v:c}); i++; continue; }
+    throw new Error('bad char');
+  }
+  return out;
+}
+
+function evaluate(src, deg){
+  const toks = tokenize(src);
+  let p = 0, lastPct = false;
+  const peek = () => toks[p];
+  const isOp = (v) => peek() && peek().t === 'op' && peek().v === v;
+
+  const toRad = x => deg ? x * Math.PI / 180 : x;
+  const fromRad = x => deg ? x * 180 / Math.PI : x;
+  const fact = n => {
+    if(n < 0 || Math.floor(n) !== n || n > 170) throw new Error('fact');
+    let r = 1; for(let i = 2; i <= n; i++) r *= i; return r;
+  };
+  const clean = v => (Math.abs(v) < 1e-14 ? 0 : v);
+  const F = {
+    sin: x => clean(Math.sin(toRad(x))), cos: x => clean(Math.cos(toRad(x))),
+    tan: x => {
+      if(deg && Math.abs(((x % 180) + 180) % 180 - 90) < 1e-9) throw new Error('tan');
+      return clean(Math.tan(toRad(x)));
+    },
+    asin: x => { if(x < -1 || x > 1) throw new Error('dom'); return fromRad(Math.asin(x)); },
+    acos: x => { if(x < -1 || x > 1) throw new Error('dom'); return fromRad(Math.acos(x)); },
+    atan: x => fromRad(Math.atan(x)),
+    ln: x => { if(x <= 0) throw new Error('dom'); return Math.log(x); },
+    log: x => { if(x <= 0) throw new Error('dom'); return Math.log10(x); },
+    sqrt: x => { if(x < 0) throw new Error('dom'); return Math.sqrt(x); },
+    cbrt: x => Math.cbrt(x), abs: x => Math.abs(x)
+  };
+
+  function parseExpr(){
+    let left = parseTerm();
+    while(isOp('+') || isOp('-')){
+      const op = peek().v; p++;
+      lastPct = false;
+      let right = parseTerm();
+      if(lastPct){ right = left * right; }   // 200 + 10% = 220
+      left = op === '+' ? left + right : left - right;
+      lastPct = false;
+    }
+    return left;
+  }
+  function startsOperand(t){
+    return t && (t.t === 'num' || t.t === 'const' || t.t === 'fn' || (t.t === 'op' && t.v === '('));
+  }
+  function parseTerm(){
+    let left = parseUnary();
+    for(;;){
+      if(isOp('*')){ p++; left *= parseUnary(); lastPct = false; }
+      else if(isOp('/')){
+        p++; const r = parseUnary();
+        if(r === 0) throw new Error('div0');
+        left /= r; lastPct = false;
+      }
+      else if(startsOperand(peek())){ left *= parseUnary(); lastPct = false; } // 2π , 3(4)
+      else break;
+    }
+    return left;
+  }
+  function parseUnary(){
+    if(isOp('-')){ p++; return -parseUnary(); }
+    if(isOp('+')){ p++; return parseUnary(); }
+    return parsePower();
+  }
+  function parsePower(){
+    const base = parsePostfix();
+    if(isOp('^')){
+      p++; const ex = parseUnary(); lastPct = false;
+      const r = Math.pow(base, ex);
+      if(!isFinite(r) || isNaN(r)) throw new Error('pow');
+      return r;
+    }
+    return base;
+  }
+  function parsePostfix(){
+    let v = parsePrimary();
+    for(;;){
+      if(isOp('%')){ p++; v = v / 100; lastPct = true; }
+      else if(isOp('!')){ p++; v = fact(v); lastPct = false; }
+      else break;
+    }
+    return v;
+  }
+  function parsePrimary(){
+    const t = peek();
+    if(!t) throw new Error('eof');
+    if(t.t === 'num'){ p++; lastPct = false; return t.v; }
+    if(t.t === 'const'){ p++; lastPct = false; return t.v === 'pi' ? Math.PI : Math.E; }
+    if(t.t === 'fn'){
+      p++;
+      if(!isOp('(')) throw new Error('fn paren');
+      p++; const a = parseExpr();
+      if(!isOp(')')) throw new Error('close');
+      p++; lastPct = false;
+      return F[t.v](a);
+    }
+    if(t.t === 'op' && t.v === '('){
+      p++; const v = parseExpr();
+      if(!isOp(')')) throw new Error('close');
+      p++; lastPct = false; return v;
+    }
+    throw new Error('unexpected');
+  }
+
+  const res = parseExpr();
+  if(p < toks.length) throw new Error('trailing');
+  if(!isFinite(res) || isNaN(res)) throw new Error('nan');
+  return parseFloat(res.toPrecision(12));
+}
+
+function autoClose(s){
+  let open = 0;
+  for(const ch of s){ if(ch === '(') open++; else if(ch === ')') open--; }
+  return open > 0 ? s + ')'.repeat(open) : s;
+}
+
+function fmt(n){
+  if(!isFinite(n)) return 'خطا';
+  const a = Math.abs(n);
+  if(a !== 0 && (a >= 1e15 || a < 1e-9)) return n.toExponential(6).replace(/\.?0+e/, 'e');
+  const s = String(parseFloat(n.toPrecision(12)));
+  if(/e/.test(s)) return s;
+  let [i, d] = s.split('.');
+  i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return d ? i + '.' + d : i;
+}
+// ==/CORE==
+
+/* ---------- UI ---------- */
+const $ = s => document.querySelector(s);
+const exprEl = $('#exprLine'), resEl = $('#resLine');
+let expr = '', deg = true, inv = false, mem = 0, faMode = false, justEval = false, lastRaw = '0', lastPreview = '0';
+let history = [];
+try{ history = JSON.parse(localStorage.getItem('calc_hist') || '[]'); }catch(e){}
+try{ faMode = localStorage.getItem('calc_fa') === '1'; }catch(e){}
+
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+function show(s){
+  if(!faMode) return s;
+  return s.replace(/\d/g, d => FA[d]).replace(/\./g, '٫').replace(/,/g, '٬');
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1400);
+}
+function rawStr(v){
+  const s = String(parseFloat(v.toPrecision(12)));
+  return s.startsWith('-') ? '−' + s.slice(1) : s;
+}
+
+function fitResult(text){
+  const n = text.length;
+  resEl.style.fontSize = n > 18 ? '24px' : n > 14 ? '30px' : n > 10 ? '36px' : '44px';
+}
+
+function render(){
+  exprEl.textContent = show(expr) + (justEval ? ' =' : '');
+  resEl.classList.remove('err');
+  if(!expr){ resEl.textContent = show('0'); resEl.classList.remove('pre'); fitResult('0'); return; }
+  if(justEval){
+    resEl.textContent = show(lastPreview); resEl.classList.remove('pre'); fitResult(lastPreview); return;
+  }
+  let text = lastPreview;
+  try{
+    const v = evaluate(autoClose(expr), deg);
+    text = fmt(v); lastPreview = text;
+  }catch(e){ /* incomplete expression: keep previous preview */ }
+  const hasOp = /[+−×÷^%!(a-zπ√∛]/.test(expr.replace(/e[+-]/g,''));
+  resEl.classList.toggle('pre', hasOp);
+  resEl.textContent = show(text); fitResult(text);
+}
+
+function isBinary(t){ return t === '+' || t === '−' || t === '×' || t === '÷' || t === '^'; }
+function isPostfix(t){ return t === '%' || t === '!'; }
+
+function insert(t){
+  if(justEval){
+    if(isBinary(t) || isPostfix(t)){ expr = lastRaw; }
+    else { expr = ''; }
+    justEval = false;
+  }
+  const last = expr.slice(-1);
+  const prevIsOperandEnd = /[0-9.)πe%!]/.test(last);
+
+  if(isBinary(t)){
+    if(!expr){ if(t === '−') expr = '−'; return; }
+    if(last === '('){ if(t === '−') expr += t; return; }
+    if(isBinary(last)){
+      // allow a minus sign right after × ÷ ^
+      if(t === '−' && (last === '×' || last === '÷' || last === '^')){ expr += t; return; }
+      let base = expr;
+      while(base && isBinary(base.slice(-1))) base = base.slice(0, -1);
+      if(!base) return;
+      expr = base + t; return;
+    }
+    expr += t; return;
+  }
+  if(isPostfix(t)){
+    if(!prevIsOperandEnd || last === '.') return;
+    expr += t; return;
+  }
+  if(t === '.'){
+    const seg = expr.match(/[0-9.]*$/)[0];
+    if(seg.includes('.')) return;
+    if(!/[0-9]$/.test(expr)){ if(/[πe)%!]$/.test(expr)) expr += '×'; expr += '0.'; }
+    else expr += '.';
+    return;
+  }
+  if(/^[0-9]$/.test(t)){
+    const seg = expr.match(/[0-9.]*$/)[0];
+    if(seg === '0'){ expr = expr.slice(0, -1) + t; return; }
+    if(/[πe)%!]$/.test(expr)) expr += '×';
+    expr += t; return;
+  }
+  if(t === 'π' || t === 'e'){
+    if(/[0-9.)πe%!]$/.test(expr)) expr += '×';
+    expr += t; return;
+  }
+  if(t === ')'){
+    const open = (expr.match(/\(/g) || []).length - (expr.match(/\)/g) || []).length;
+    if(open <= 0 || /[(+−×÷^]$/.test(expr)) return;
+    expr += t; return;
+  }
+  if(t === '('){
+    if(/[0-9.)πe%!]$/.test(expr)) expr += '×';
+    expr += t; return;
+  }
+  if(t === '^2'){
+    if(!prevIsOperandEnd) return;
+    expr += t; return;
+  }
+  // functions & things like "10^", "e^"
+  if(/[0-9.)πe%!]$/.test(expr)) expr += '×';
+  expr += t;
+}
+
+function equals(){
+  if(!expr || justEval) return;
+  const full = autoClose(expr);
+  try{
+    const v = evaluate(full, deg);
+    const text = fmt(v);
+    history.unshift({e: full, r: text, raw: rawStr(v)});
+    history = history.slice(0, 60);
+    try{ localStorage.setItem('calc_hist', JSON.stringify(history)); }catch(e){}
+    expr = full; lastRaw = rawStr(v); lastPreview = text; justEval = true;
+    render();
+  }catch(err){
+    const msg = err.message === 'div0' ? 'تقسیم بر صفر ممکن نیست'
+              : err.message === 'dom' ? 'ورودی خارج از محدوده‌ی تابع است'
+              : err.message === 'fact' ? 'فاکتوریل فقط برای عدد صحیح ۰ تا ۱۷۰'
+              : err.message === 'tan' ? 'تانژانت تعریف نشده است'
+              : err.message === 'pow' ? 'نتیجه‌ی توان تعریف‌شده نیست'
+              : 'عبارت ناقص یا نامعتبر است';
+    resEl.textContent = msg; resEl.classList.add('err'); resEl.style.fontSize = '';
+    clearTimeout(equals._t); equals._t = setTimeout(render, 1600);
+  }
+}
+
+function currentValue(){
+  if(justEval) return parseFloat(lastRaw.replace('−', '-'));
+  if(!expr) return 0;
+  try{ return evaluate(autoClose(expr), deg); }catch(e){ toast('ابتدا عبارت را کامل کنید'); return null; }
+}
+function updateMem(){ $('#bMem').hidden = (mem === 0); }
+
+function back(){
+  if(justEval){ justEval = false; return; }
+  const m = expr.match(/(asin|acos|atan|sin|cos|tan|ln|log|abs|√|∛)\($/) || expr.match(/(10\^|e\^)$/);
+  expr = m ? expr.slice(0, -m[0].length) : expr.slice(0, -1);
+}
+function clearAll(){ expr = ''; justEval = false; lastPreview = '0'; }
+
+function toggleSign(){
+  if(justEval){ expr = lastRaw; justEval = false; }
+  let m = expr.match(/\(−([0-9.]+(?:e[+-]?\d+)?)\)$/);
+  if(m){ expr = expr.slice(0, -m[0].length) + m[1]; return; }
+  m = expr.match(/([0-9.]+(?:e[+-]?\d+)?)$/);
+  if(m){ expr = expr.slice(0, -m[0].length) + '(−' + m[0] + ')'; return; }
+  if(!expr) expr = '−';
+}
+
+function recip(){
+  if(justEval){ expr = lastRaw; justEval = false; }
+  if(!expr) return;
+  expr = '1÷(' + expr + ')';
+}
+
+function setDeg(){
+  deg = !deg;
+  $('#kDeg').textContent = deg ? 'DEG' : 'RAD';
+  $('#bDeg').textContent = deg ? 'DEG' : 'RAD';
+}
+function setInv(){
+  inv = !inv;
+  $('#kInv').classList.toggle('active', inv);
+  document.querySelectorAll('[data-trig]').forEach(b => {
+    b.textContent = inv ? b.dataset.trig + '⁻¹' : b.dataset.trig;
+  });
+}
+function fmtPlain(n){
+  const s = rawStr(n);
+  return s.startsWith('−') ? '(' + s + ')' : s;
+}
+
+/* ---------- history ---------- */
+function renderHistory(){
+  const box = $('#hist');
+  if(!history.length){ box.innerHTML = '<div class="empty">هنوز محاسبه‌ای انجام نشده است.</div>'; return; }
+  box.innerHTML = '';
+  history.forEach(h => {
+    const d = document.createElement('div'); d.className = 'hitem';
+    const e = document.createElement('div'); e.className = 'he'; e.textContent = show(h.e) + ' =';
+    const r = document.createElement('div'); r.className = 'hr'; r.textContent = show(h.r);
+    d.append(e, r);
+    d.addEventListener('click', () => {
+      expr = h.raw; justEval = false; closeHist(); render();
+    });
+    box.appendChild(d);
+  });
+}
+function openHist(){ renderHistory(); $('#sheetBg').classList.add('open'); }
+function closeHist(){ $('#sheetBg').classList.remove('open'); }
+
+/* ---------- events ---------- */
+document.querySelectorAll('[data-ins]').forEach(b => b.addEventListener('click', () => { insert(b.dataset.ins); render(); }));
+document.querySelectorAll('[data-trig]').forEach(b => b.addEventListener('click', () => {
+  insert((inv ? 'a' : '') + b.dataset.trig + '('); render();
+}));
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+  switch(b.dataset.act){
+    case 'equals': equals(); return;
+    case 'clear': clearAll(); break;
+    case 'back': back(); break;
+    case 'sign': toggleSign(); break;
+    case 'recip': recip(); break;
+    case 'deg': setDeg(); break;
+    case 'inv': setInv(); return;
+    case 'mc': mem = 0; updateMem(); toast('حافظه پاک شد'); return;
+    case 'mr': insert(fmtPlain(mem)); break;
+    case 'mplus': { const v = currentValue(); if(v !== null){ mem += v; updateMem(); toast('به حافظه اضافه شد'); } return; }
+    case 'mminus': { const v = currentValue(); if(v !== null){ mem -= v; updateMem(); toast('از حافظه کم شد'); } return; }
+    case 'ms': { const v = currentValue(); if(v !== null){ mem = v; updateMem(); toast('در حافظه ذخیره شد'); } return; }
+  }
+  render();
+}));
+
+$('#btnSci').addEventListener('click', e => {
+  const hide = $('#sci').classList.toggle('hide');
+  e.currentTarget.classList.toggle('on', !hide);
+});
+$('#btnFa').addEventListener('click', e => {
+  faMode = !faMode; e.currentTarget.classList.toggle('on', faMode);
+  try{ localStorage.setItem('calc_fa', faMode ? '1' : '0'); }catch(err){}
+  render();
+});
+$('#btnHist').addEventListener('click', openHist);
+$('#histClose').addEventListener('click', closeHist);
+$('#sheetBg').addEventListener('click', e => { if(e.target.id === 'sheetBg') closeHist(); });
+$('#histClear').addEventListener('click', () => {
+  history = []; try{ localStorage.removeItem('calc_hist'); }catch(e){} renderHistory();
+});
+
+/* tap on result = copy */
+resEl.addEventListener('click', async () => {
+  const txt = (justEval ? lastRaw : lastPreview.replace(/,/g, '')).replace('−', '-');
+  try{ await navigator.clipboard.writeText(txt); toast('نتیجه کپی شد'); }catch(e){ toast('کپی انجام نشد'); }
+});
+
+/* keyboard */
+document.addEventListener('keydown', e => {
+  if($('#sheetBg').classList.contains('open')){ if(e.key === 'Escape') closeHist(); return; }
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  const map = {'+':'+','-':'−','*':'×','/':'÷','^':'^','(':'(',')':')','.':'.',',':'.','%':'%','!':'!'};
+  if(/^[0-9]$/.test(k)){ insert(k); }
+  else if(map[k]){ insert(map[k]); }
+  else if(k === 'Enter' || k === '='){ equals(); e.preventDefault(); return; }
+  else if(k === 'Backspace'){ back(); }
+  else if(k === 'Escape' || k === 'Delete'){ clearAll(); }
+  else return;
+  e.preventDefault(); render();
+});
+
+/* init: scientific panel open by default only on tall screens */
+(function(){
+  const showSci = window.innerHeight >= 860;
+  $('#sci').classList.toggle('hide', !showSci);
+  $('#btnSci').classList.toggle('on', showSci);
+  $('#btnFa').classList.toggle('on', faMode);
+  updateMem(); render();
+})();
+</script>
+</body>
+</html>
