@@ -80093,5 +80093,17 @@
     "desktopMode": false,
     "locked": true,
     "lockGroup": "folder:radio|VIP"
+  },
+  {
+    "id": "item_1795932740687",
+    "type": "tv",
+    "title": "Radio farda",
+    "description": "موسیقی خبری",
+    "url": "",
+    "section": "VIP",
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "locked": true,
+    "lockGroup": "folder:tv|VIP"
   }
 ]
