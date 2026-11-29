@@ -104,7 +104,9 @@ class MainActivity : AppCompatActivity() {
             // مدیریت فایل (فایل منیجر کامل) — بین آب و هوا و دستیار
             CategoryEntry(null, getString(R.string.cat_filemanager), R.drawable.cat_filemanager, 0, isFileManager = true),
             // دستیار آسان‌نت (ربات محلی داخل برنامه)
-            CategoryEntry(null, "دستیار", R.drawable.cat_assistant, 0)
+            CategoryEntry(null, "دستیار", R.drawable.cat_assistant, 0),
+            // آلارم: ساعت زنگ‌دار داخل برنامه
+            CategoryEntry(null, "آلارم", R.drawable.cat_alarm, 0, isAlarm = true)
         )
         categoryEntries = categories
 
@@ -132,6 +134,8 @@ class MainActivity : AppCompatActivity() {
                 startActivity(photoIntent)
             } else if (entry.isFileManager) {
                 startActivity(Intent(this, FileManagerActivity::class.java))
+            } else if (entry.isAlarm) {
+                startActivity(Intent(this, AlarmsActivity::class.java))
             } else if (entry.type == null) {
                 // دستیار آسان‌نت: صفحهٔ محلی داخل assets (بدون اینترنت)
                 startActivity(Intent(this, WebViewActivity::class.java).apply {
@@ -163,6 +167,7 @@ class MainActivity : AppCompatActivity() {
 
         setupVpnButton()
         setupProxyButton()
+        setupHeaderDateClick()
 
         binding.navItemSettings.setOnClickListener {
             binding.drawerLayout.closeDrawers()
@@ -376,6 +381,24 @@ class MainActivity : AppCompatActivity() {
         binding.txtHeaderDateJalali.text = PersianDateUtils.formatDate(jy, jm, jd)
         binding.txtHeaderDateGregorian.text = PersianDateUtils.formatDate(gy, gm, gd)
         binding.txtHeaderWeekday.text = PersianDateUtils.todayWeekDayName()
+
+        // روز تعطیل (جمعه یا تعطیل رسمی): پس‌زمینه‌ی قرمز پشت تاریخ هدر
+        val holiday = CalendarEngine.todayInfo(this).isHoliday
+        binding.boxHeaderDate.background = if (holiday) {
+            android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 12f * resources.displayMetrics.density
+                setColor(Color.parseColor("#E53935"))
+            }
+        } else {
+            null
+        }
+    }
+
+    /** لمس تاریخ هدر: صفحه‌ی تقویم باز می‌شود. */
+    private fun setupHeaderDateClick() {
+        binding.boxHeaderDate.setOnClickListener {
+            startActivity(Intent(this, CalendarActivity::class.java))
+        }
     }
 
     /** چک می‌کنه آیا نسخه‌ی جدیدتری از اپ منتشر شده یا نه (از فایل version.json که

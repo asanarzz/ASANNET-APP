@@ -15,7 +15,9 @@ data class CategoryEntry(
     /** true یعنی از آخرین باری که کاربر این دسته را باز کرده، موردی تازه به آن اضافه شده. */
     val hasNew: Boolean = false,
     /** true یعنی آیکون «مدیریت فایل» (فایل منیجر کامل). */
-    val isFileManager: Boolean = false
+    val isFileManager: Boolean = false,
+    /** true یعنی آیکون «آلارم» (ساعت زنگ‌دار داخل برنامه). */
+    val isAlarm: Boolean = false
 )
 
 class CategoryGridAdapter(
