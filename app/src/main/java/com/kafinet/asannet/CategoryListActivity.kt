@@ -439,6 +439,7 @@ class CategoryListActivity : AppCompatActivity() {
             intent.putExtra(GalleryDetailActivity.EXTRA_DESKTOP_MODE, item.desktopMode)
             intent.putExtra(GalleryDetailActivity.EXTRA_SHOW_DOWNLOAD, canDownloadImages(item))
             intent.putExtra(GalleryDetailActivity.EXTRA_HIDE_WEB_DOWNLOAD, item.type == ContentType.FUN)
+            intent.putExtra(GalleryDetailActivity.EXTRA_ALLOW_WEB_DOWNLOAD, item.allowWebDownload)
             startActivity(intent)
             return
         }
@@ -463,7 +464,7 @@ class CategoryListActivity : AppCompatActivity() {
 
         // برای همه‌ی بقیه‌ی دسته‌ها، بر اساس پسوند فایل تصمیم گرفته می‌شه که چطور باز بشه —
         // نه بر اساس این‌که تو کدوم دسته قرار داره
-        ContentOpener.open(this, resolveUrl(item.url), item.title, item.allowExternalBrowser, item.desktopMode, canDownloadImages(item), item.type == ContentType.TV, hideWebDownload = item.type == ContentType.FUN)
+        ContentOpener.open(this, resolveUrl(item.url), item.title, item.allowExternalBrowser, item.desktopMode, canDownloadImages(item), item.type == ContentType.TV, hideWebDownload = item.type == ContentType.FUN, allowWebDownload = item.allowWebDownload)
     }
 
     /**

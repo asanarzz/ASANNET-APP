@@ -57,7 +57,9 @@ data class ContentItem(
     /** زمان اضافه‌شدن مورد (میلی‌ثانیه، از پنل مدیریت ثبت می‌شه). صفر یعنی ثبت نشده (مورد قدیمی). */
     val addedAt: Long = 0L,
     /** آخرین باری که برای این سریال قسمت جدید اضافه شده (میلی‌ثانیه). صفر یعنی هیچ‌وقت. */
-    val episodeAt: Long = 0L
+    val episodeAt: Long = 0L,
+    /** true یعنی دکمه‌ی دانلودِ بالای صفحه‌ی وب برای این مورد نمایش داده شود. پیش‌فرض خاموش است و از پنل مدیریت برای هر مورد روشن می‌شود. */
+    val allowWebDownload: Boolean = false
 ) {
     companion object {
         fun listFromJson(jsonText: String): List<ContentItem> {
@@ -102,7 +104,8 @@ data class ContentItem(
                         allowImageDownload = obj.optBoolean("allowImageDownload", true),
                         pinned = obj.optBoolean("pinned", false),
                         addedAt = obj.optLong("addedAt", 0L).takeIf { it > 0L } ?: timestampFromId(obj.optString("id", "")),
-                        episodeAt = obj.optLong("episodeAt", 0L)
+                        episodeAt = obj.optLong("episodeAt", 0L),
+                        allowWebDownload = obj.optBoolean("allowWebDownload", false)
                     )
 
                 // مورد با چند لینک (مثلاً یک خواننده با ۳۶ آهنگ، یا چند فایل PDF): هر لینک تبدیل

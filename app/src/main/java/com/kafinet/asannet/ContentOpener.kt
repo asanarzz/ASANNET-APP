@@ -28,7 +28,9 @@ object ContentOpener {
         allowImageDownload: Boolean = false,
         hideVideoDownload: Boolean = false,
         // true برای دسته‌ی «سرگرمی»: صفحه‌های html (مثل بازی‌ها) دکمه‌ی دانلود بالای صفحه نداشته باشند
-        hideWebDownload: Boolean = false
+        hideWebDownload: Boolean = false,
+        // دکمه‌ی دانلود بالای صفحه‌ی وب: پیش‌فرض خاموش؛ از پنل مدیریت برای هر مورد روشن می‌شود
+        allowWebDownload: Boolean = false
     ) {
         if (url.isBlank()) return
 
@@ -36,7 +38,7 @@ object ContentOpener {
         val extension = cleanUrl.substringAfterLast('.', "")
 
         when (extension) {
-            "html", "htm" -> openWeb(activity, resolveUrl(url), title, allowDownload = !hideWebDownload, allowExternalBrowser, desktopMode, allowImageDownload)
+            "html", "htm" -> openWeb(activity, resolveUrl(url), title, allowDownload = allowWebDownload, allowExternalBrowser, desktopMode, allowImageDownload)
             "pdf" -> openPdf(activity, url, title, allowExternalBrowser, desktopMode)
             "apk" -> DownloadHelper.downloadAndInstallApk(activity, url, title)
             in imageExtensions -> openImage(activity, url, title)
@@ -54,7 +56,7 @@ object ContentOpener {
             in videoExtensions -> DownloadHelper.downloadAndOpenExternally(activity, resolveUrl(url), title, "video/*")
             else -> {
                 if (url.startsWith("http://") || url.startsWith("https://")) {
-                    openWeb(activity, url, title, allowDownload = false, allowExternalBrowser, desktopMode, allowImageDownload)
+                    openWeb(activity, url, title, allowDownload = allowWebDownload, allowExternalBrowser, desktopMode, allowImageDownload)
                 } else if (DownloadHelper.ensureStoragePermission(activity)) {
                     DownloadHelper.downloadUrl(activity, url, title)
                 }

@@ -20,6 +20,9 @@ import com.kafinet.asannet.databinding.ActivityGalleryDetailBinding
  */
 class GalleryDetailActivity : AppCompatActivity() {
 
+    /** دکمه‌ی دانلود صفحه‌ی وب برای این مورد (از پنل مدیریت؛ پیش‌فرض خاموش) */
+    private var allowWebDownload = false
+
     companion object {
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_DESCRIPTION = "extra_description"
@@ -32,6 +35,7 @@ class GalleryDetailActivity : AppCompatActivity() {
         const val EXTRA_SHOW_DOWNLOAD = "extra_show_download"
         /** true (دسته‌ی سرگرمی): صفحه‌ی html که از اینجا باز می‌شود دکمه‌ی دانلود بالای صفحه نداشته باشد */
         const val EXTRA_HIDE_WEB_DOWNLOAD = "extra_hide_web_download"
+        const val EXTRA_ALLOW_WEB_DOWNLOAD = "extra_allow_web_download"
 
         private const val IMAGE_WEIGHT_COLLAPSED = 4f
         private const val CAPTION_WEIGHT_COLLAPSED = 1f
@@ -62,6 +66,7 @@ class GalleryDetailActivity : AppCompatActivity() {
         val allowExternalBrowser = intent.getBooleanExtra(EXTRA_ALLOW_EXTERNAL_BROWSER, true)
         val desktopMode = intent.getBooleanExtra(EXTRA_DESKTOP_MODE, true)
         val hideWebDownload = intent.getBooleanExtra(EXTRA_HIDE_WEB_DOWNLOAD, false)
+        allowWebDownload = intent.getBooleanExtra(EXTRA_ALLOW_WEB_DOWNLOAD, false)
 
         binding.txtTitle.text = forceEnglishDigits(title)
         binding.txtHeadline.text = forceEnglishDigits(title)
@@ -104,7 +109,7 @@ class GalleryDetailActivity : AppCompatActivity() {
                 }
                 else -> {
                     binding.btnAction.text = "باز کردن"
-                    binding.btnAction.setOnClickListener { ContentOpener.open(this, url, title, allowExternalBrowser, desktopMode, hideWebDownload = hideWebDownload) }
+                    binding.btnAction.setOnClickListener { ContentOpener.open(this, url, title, allowExternalBrowser, desktopMode, hideWebDownload = hideWebDownload, allowWebDownload = allowWebDownload) }
                 }
             }
         }
@@ -176,7 +181,7 @@ class GalleryDetailActivity : AppCompatActivity() {
                 startActivity(intent)
             },
             onOpenFile = { fileUrl ->
-                ContentOpener.open(this, fileUrl, title, allowExternalBrowser, desktopMode, hideWebDownload = hideWebDownload)
+                ContentOpener.open(this, fileUrl, title, allowExternalBrowser, desktopMode, hideWebDownload = hideWebDownload, allowWebDownload = allowWebDownload)
             }
         )
         LinearSnapHelper().attachToRecyclerView(binding.recyclerImages)
