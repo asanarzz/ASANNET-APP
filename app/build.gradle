@@ -11,8 +11,8 @@ android {
         applicationId "com.kafinet.asannet"
         minSdk 26
         targetSdk 34
-        versionCode 267
-        versionName "5.3.2"
+        versionCode 268
+        versionName "5.3.3"
     }
 
     signingConfigs {
