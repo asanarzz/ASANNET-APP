@@ -79580,16 +79580,6 @@
     "lockGroup": "folder:tv|VIP"
   },
   {
-    "id": "item_priceauto_14050908_0800",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 08:00",
-    "description": "یکشنبه 8 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk1OTI2NjUxLCJpIjpbWyJ1c2QiLDI5ODk1MF0sWyIxOGF5YXIiLDI2NTQ4MzA2XSxbInNla2tlaCIsMjY4NDc1XSxbImJhaGFyIiwyNjAyMzBdLFsibmltIiwxNDMwNzBdLFsicm9iIiw3NjU5NV0sWyJ1c2RfYnRjIiwxNzcyNjIyODI5Ml0sWyJ1c2RfZXRoIiw0OTExNDE5NjZdLFsidXNkX3VzZHQiLDI5ODU5Nl1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
     "id": "item_1795929307098",
     "type": "radio",
     "title": "Radio faaz",
@@ -79688,36 +79678,6 @@
     "desktopMode": false,
     "locked": true,
     "lockGroup": "folder:tv|VIP"
-  },
-  {
-    "id": "item_priceauto_14050908_1000",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 10:00",
-    "description": "یکشنبه 8 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk1OTMzODQxLCJpIjpbWyJ1c2QiLDI5ODk1MF0sWyIxOGF5YXIiLDI2NTA3OTA4XSxbInNla2tlaCIsMjY5OTc1XSxbImJhaGFyIiwyNjEyMzBdLFsibmltIiwxNDM1NzBdLFsicm9iIiw3NzM0NV0sWyJ1c2RfYnRjIiwxNzc5MjA4OTk2N10sWyJ1c2RfZXRoIiw0OTM5NzMwMjJdLFsidXNkX3VzZHQiLDI5OTU1MV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050908_1200",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 12:00",
-    "description": "یکشنبه 8 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk1OTQxMDMzLCJpIjpbWyJ1c2QiLDMwMzAwMF0sWyIxOGF5YXIiLDI2NjMxODc3XSxbInNla2tlaCIsMjcwODgwXSxbImJhaGFyIiwyNjA0NjhdLFsibmltIiwxNDM0NzVdLFsicm9iIiw3NzQzNV0sWyJ1c2RfYnRjIiwxNzgwODMyNTA1MF0sWyJ1c2RfZXRoIiw0OTI4MDUyNjBdLFsidXNkX3VzZHQiLDI5ODc2NF1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050908_1400",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 14:00",
-    "description": "یکشنبه 8 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk1OTQ4MjU0LCJpIjpbWyJ1c2QiLDMwMDYwMV0sWyIxOGF5YXIiLDI2NTQ4OTExXSxbInNla2tlaCIsMjY5OTE4XSxbImJhaGFyIiwyNjIwMTBdLFsibmltIiwxNDM0MDVdLFsicm9iIiw3NzkxMF0sWyJ1c2RfYnRjIiwxNzU4NDY0NTI4M10sWyJ1c2RfZXRoIiw0ODQ4ODY2NDNdLFsidXNkX3VzZHQiLDI5OTI0OV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
   },
   {
     "id": "item_1795949304658",
@@ -83624,36 +83584,6 @@
         "url": "https://dl.mehrdl.top/Music/A/A/Shakila/Shakila%20-%20Ya%20Mohammad%20Ya%20Ali%20%5B320%5D.mp3"
       }
     ],
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050908_1600",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 16:00",
-    "description": "یکشنبه 8 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk1OTU1NDI4LCJpIjpbWyJ1c2QiLDMwMDQxNV0sWyIxOGF5YXIiLDI2NTA1MjY0XSxbInNla2tlaCIsMjY5NTIzXSxbImJhaGFyIiwyNjE3MDBdLFsibmltIiwxNDMwMzBdLFsicm9iIiw3NzY5MF0sWyJ1c2RfYnRjIiwxNzY5MDg3MTU2Nl0sWyJ1c2RfZXRoIiw0ODk2NjE0MjldLFsidXNkX3VzZHQiLDI5ODk4NV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050908_1800",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 18:00",
-    "description": "یکشنبه 8 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk1OTYyNjMxLCJpIjpbWyJ1c2QiLDMwMDU4NV0sWyIxOGF5YXIiLDI2NjU3MzY5XSxbInNla2tlaCIsMjY5MjYwXSxbImJhaGFyIiwyNjE1MTBdLFsibmltIiwxNDI4NDBdLFsicm9iIiw3NzUxMF0sWyJ1c2RfYnRjIiwxNzk0MTY3ODE4Ml0sWyJ1c2RfZXRoIiw0OTY4NjA5OTNdLFsidXNkX3VzZHQiLDI5OTA1Ml1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050908_2000",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 20:00",
-    "description": "یکشنبه 8 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk1OTY5ODM0LCJpIjpbWyJ1c2QiLDMwMDg4NV0sWyIxOGF5YXIiLDI2NjA3OTcxXSxbInNla2tlaCIsMjY5MzY1XSxbImJhaGFyIiwyNjExMDVdLFsibmltIiwxNDI4NDBdLFsicm9iIiw3NzU1MF0sWyJ1c2RfYnRjIiwxODA0MDQ2MjgzMF0sWyJ1c2RfZXRoIiw0OTk3MDY3OTldLFsidXNkX3VzZHQiLDI5OTE5OV1dfQ",
-    "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
   },
