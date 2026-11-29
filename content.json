@@ -80015,5 +80015,17 @@
     "section": "موسیقی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1795929741765",
+    "type": "radio",
+    "title": "Radio dej",
+    "description": "پخش صوتی شبکه تلویزیونی دژ",
+    "url": "",
+    "section": "VIP",
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "locked": true,
+    "lockGroup": "folder:radio|VIP"
   }
 ]
