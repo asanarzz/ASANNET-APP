@@ -332,6 +332,14 @@
         </label>
       </div>
 
+      <div class="switch-row">
+        <span class="switch-label">نمایش دکمه‌ی «دانلود فایل» (فلش بالای صفحه) برای این مورد</span>
+        <label class="switch">
+          <input type="checkbox" id="in-allow-web-download">
+          <span class="slider"></span>
+        </label>
+      </div>
+
       <div class="switch-row" id="row-image-download" style="display:none;">
         <span class="switch-label">نمایش دکمه‌ی «دانلود عکس» (برای هر عکس جدا) برای این مورد</span>
         <label class="switch">
@@ -2201,6 +2209,7 @@ async function handleAdd() {
 
     const allowExternalBrowser = $('in-allow-external-browser').checked;
     const desktopMode = $('in-desktop-mode').checked;
+    const allowWebDownload = $('in-allow-web-download').checked;
     const allowImageDownload = $('in-allow-image-download').checked || !IMAGE_DOWNLOAD_TYPES.includes(selectedType);
 
     if (editingId) {
@@ -2227,6 +2236,7 @@ async function handleAdd() {
       if (linksValue.length) updatedItem.links = linksValue;
       if (!allowExternalBrowser) updatedItem.allowExternalBrowser = false;
       if (!desktopMode) updatedItem.desktopMode = false;
+      if (allowWebDownload) updatedItem.allowWebDownload = true;
       if (!allowImageDownload) updatedItem.allowImageDownload = false;
 
       // اگر پوشه‌ی مقصد قفل است، آیتم قبل از ذخیره قفل می‌شود (لینکش هرگز عمومی نمی‌شود)
@@ -2266,6 +2276,7 @@ async function handleAdd() {
     if (linksValue.length) newItem.links = linksValue;
     if (!allowExternalBrowser) newItem.allowExternalBrowser = false;
     if (!desktopMode) newItem.desktopMode = false;
+    if (allowWebDownload) newItem.allowWebDownload = true;
     if (!allowImageDownload) newItem.allowImageDownload = false;
 
     // اگر پوشه‌ی مقصد قفل است، آیتم جدید قبل از ذخیره خودکار قفل می‌شود
@@ -2364,6 +2375,7 @@ function startEdit(id) {
   $('in-url').value = item.url || '';
   $('in-allow-external-browser').checked = item.allowExternalBrowser !== false;
   $('in-desktop-mode').checked = item.desktopMode !== false;
+  $('in-allow-web-download').checked = item.allowWebDownload === true;
   $('in-allow-image-download').checked = item.allowImageDownload !== false;
 
   $('btn-add').textContent = 'ذخیره‌ی تغییرات';
@@ -2389,6 +2401,7 @@ function resetForm() {
   $('in-url').value = '';
   $('in-allow-external-browser').checked = false;
   $('in-desktop-mode').checked = false;
+  $('in-allow-web-download').checked = false;
   $('in-allow-image-download').checked = true;
   selectedFiles = [];
   editingExistingImages = [];
