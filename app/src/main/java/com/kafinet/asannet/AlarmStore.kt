@@ -208,32 +208,49 @@ object AlarmScheduler {
     }
 }
 
-/** اگر اجازه‌ی «آلارم‌ها و یادآوری‌ها» خاموش باشد، یک‌بار از کاربر می‌خواهد روشنش کند. */
+/**
+ * اجازه‌های لازم برای زنگ:
+ * ۱) «آلارم‌ها و یادآوری‌ها» برای زنگ دقیق  ۲) «نمایش روی سایر برنامه‌ها» برای اینکه صفحه‌ی مشکی زنگ
+ * مستقیم روی هر برنامه‌ای باز شود. هرکدام خاموش باشد، یک‌بار از کاربر خواسته می‌شود.
+ */
 object ExactAlarmPrompt {
-    private var asked = false
+    private var askedExact = false
+    private var askedOverlay = false
 
     fun maybeAsk(activity: androidx.appcompat.app.AppCompatActivity) {
         if (AlarmScheduler.canScheduleExact(activity)) {
             // اجازه فعال است؛ آلارم‌هایی که قبلاً تقریبی گذاشته شده‌اند دقیق می‌شوند
             AlarmScheduler.rescheduleAll(activity)
+        } else if (!askedExact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            askedExact = true
+            show(
+                activity, "اجازهٔ آلارم دقیق",
+                "برای اینکه آلارم و یادآوری‌ها سر ساعت دقیق زنگ بزنند، در صفحه‌ای که باز می‌شود " +
+                    "اجازهٔ «آلارم‌ها و یادآوری‌ها» را برای این برنامه روشن کنید.",
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + activity.packageName))
+            )
             return
         }
-        if (asked || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        asked = true
-        AlertDialog.Builder(activity)
-            .setTitle("اجازهٔ آلارم دقیق")
-            .setMessage(
-                "برای اینکه آلارم و یادآوری‌ها سر ساعت دقیق زنگ بزنند، در صفحه‌ای که باز می‌شود " +
-                    "اجازهٔ «آلارم‌ها و یادآوری‌ها» را برای این برنامه روشن کنید."
+
+        if (!Settings.canDrawOverlays(activity) && !askedOverlay) {
+            askedOverlay = true
+            show(
+                activity, "نمایش صفحهٔ زنگ روی همه‌جا",
+                "برای اینکه وقت زنگ، صفحهٔ توقف آلارم مستقیم روی هر برنامه‌ای که باز است بیاید " +
+                    "(بدون اینکه نوتیفیکیشن را بزنید)، در صفحهٔ بعد اجازهٔ «نمایش روی سایر برنامه‌ها» " +
+                    "را برای این برنامه روشن کنید.",
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + activity.packageName))
             )
+        }
+    }
+
+    private fun show(activity: androidx.appcompat.app.AppCompatActivity, title: String, message: String, intent: Intent) {
+        AlertDialog.Builder(activity)
+            .setTitle(title)
+            .setMessage(message)
             .setPositiveButton("باز کردن تنظیمات") { _, _ ->
                 try {
-                    activity.startActivity(
-                        Intent(
-                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            Uri.parse("package:" + activity.packageName)
-                        )
-                    )
+                    activity.startActivity(intent)
                 } catch (e: Exception) {
                 }
             }

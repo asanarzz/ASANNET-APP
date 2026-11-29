@@ -64,8 +64,26 @@ class AlarmService : Service() {
 
         playSound()
         vibrate()
+        launchRingScreen()
         handler.removeCallbacks(autoStop)
         handler.postDelayed(autoStop, AUTO_STOP_MS)
+    }
+
+    /**
+     * صفحه‌ی مشکی زنگ را مستقیم روی هر چیزی که باز است می‌آورد.
+     * (با اجازه‌ی «نمایش روی سایر برنامه‌ها» کار می‌کند؛ روی قفل صفحه هم نوتیفیکیشن تمام‌صفحه هست.)
+     */
+    private fun launchRingScreen() {
+        try {
+            val ring = Intent(this, AlarmRingActivity::class.java).apply {
+                putExtra(AlarmScheduler.EXTRA_TITLE, title)
+                putExtra(AlarmScheduler.EXTRA_TEXT, text)
+                putExtra(AlarmScheduler.EXTRA_TIME, time)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            startActivity(ring)
+        } catch (e: Exception) {
+        }
     }
 
     private fun createChannel() {
