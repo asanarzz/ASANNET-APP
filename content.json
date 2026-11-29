@@ -80125,5 +80125,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050908_1400",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 14:00",
+    "description": "یکشنبه 8 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk1OTQ4MjU0LCJpIjpbWyJ1c2QiLDMwMDYwMV0sWyIxOGF5YXIiLDI2NTQ4OTExXSxbInNla2tlaCIsMjY5OTE4XSxbImJhaGFyIiwyNjIwMTBdLFsibmltIiwxNDM0MDVdLFsicm9iIiw3NzkxMF0sWyJ1c2RfYnRjIiwxNzU4NDY0NTI4M10sWyJ1c2RfZXRoIiw0ODQ4ODY2NDNdLFsidXNkX3VzZHQiLDI5OTI0OV1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
