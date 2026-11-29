@@ -80039,5 +80039,29 @@
     "desktopMode": false,
     "locked": true,
     "lockGroup": "folder:radio|VIP"
+  },
+  {
+    "id": "item_1795930078298",
+    "type": "radio",
+    "title": "Radio pars",
+    "description": "پخش صوتی شبکه تلویزیونی پارس",
+    "url": "",
+    "section": "VIP",
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "locked": true,
+    "lockGroup": "folder:radio|VIP"
+  },
+  {
+    "id": "item_1795930134369",
+    "type": "radio",
+    "title": "Radio pars",
+    "description": "پخش صوتی شبکه تلویزیونی پارس",
+    "url": "",
+    "section": "VIP",
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "locked": true,
+    "lockGroup": "folder:radio|VIP"
   }
 ]
