@@ -329,7 +329,7 @@
                         android:layout_marginTop="16dp"
                         android:text="@string/cal_events_day_title"
                         android:textColor="@color/text_muted"
-                        android:textSize="13sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"/>
 
                     <LinearLayout
@@ -344,7 +344,7 @@
                         android:layout_marginTop="16dp"
                         android:text="@string/cal_reminders_title"
                         android:textColor="@color/text_muted"
-                        android:textSize="13sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"/>
 
                     <LinearLayout
@@ -360,6 +360,18 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="@string/cal_add_reminder"/>
+
+                    <TextView
+                        android:id="@+id/btn_cal_all_reminders"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="مشاهده و ویرایش همهٔ یادآوری‌ها"
+                        android:textColor="@color/primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:background="?attr/selectableItemBackground"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -383,7 +395,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/cal_events_month_title"
                         android:textColor="@color/text_main"
-                        android:textSize="16sp"
+                        android:textSize="19sp"
                         android:textStyle="bold"/>
 
                     <LinearLayout
