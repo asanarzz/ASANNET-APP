@@ -84075,16 +84075,6 @@
     "desktopMode": false
   },
   {
-    "id": "item_1795975339916",
-    "type": "software",
-    "title": "Google photos",
-    "description": "",
-    "url": "https://photos.google.com/?pli=1",
-    "section": "کاربردی",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
     "id": "item_1795975397354",
     "type": "software",
     "title": "Google photos",
