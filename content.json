@@ -83621,19 +83621,6 @@
     "desktopMode": false
   },
   {
-    "id": "item_1795977677685",
-    "type": "software",
-    "title": "Calculator",
-    "description": "",
-    "url": "",
-    "section": "کاربردی",
-    "images": [
-      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1795977675053-0-calculator-kamel.html"
-    ],
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
     "id": "item_1795979232535",
     "type": "software",
     "title": "Calculator",
