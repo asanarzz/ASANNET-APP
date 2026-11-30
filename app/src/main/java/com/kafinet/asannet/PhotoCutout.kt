@@ -2,13 +2,16 @@ package com.kafinet.asannet
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.google.android.gms.common.moduleinstall.InstallStatusListener
 import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallStatusUpdate
 import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /* ===================================================================
@@ -60,22 +63,51 @@ object PhotoCutout {
 
     /** اطمینانِ هر پیکسل از «سوژه بودن» (۰ تا ۱). */
     private fun describe(t: Throwable): String {
-        val m = t.message ?: ""
-        val s = t.javaClass.simpleName + (if (m.isNotEmpty()) ": " + m else "")
-        return if (s.length > 160) s.substring(0, 160) else s
+        var root: Throwable = t
+        var guard = 0
+        while (root.cause != null && guard < 6) {
+            root = root.cause!!
+            guard++
+        }
+        val m = root.message ?: ""
+        val s = root.javaClass.name.substringAfterLast('.') + (if (m.isNotEmpty()) ": " + m else "")
+        return if (s.length > 400) s.substring(0, 400) else s
     }
 
-    /** مطمئن می‌شود مدل روی گوشی نصب است؛ اگر نبود، از Google Play Services دانلودش می‌کند. */
-    private fun ensureModule(ctx: Context, segmenter: SubjectSegmenter) {
+    /** مطمئن می‌شود مدل روی گوشی نصب است؛ اگر نبود، با اولویت بالا از Google Play Services دانلودش می‌کند. */
+    private fun ensureModule(ctx: Context, segmenter: SubjectSegmenter): String {
         try {
             val client = ModuleInstall.getClient(ctx)
             val avail = Tasks.await(client.areModulesAvailable(segmenter), 20, TimeUnit.SECONDS)
-            if (!avail.areModulesAvailable()) {
-                val request = ModuleInstallRequest.newBuilder().addApi(segmenter).build()
-                Tasks.await(client.installModules(request), 240, TimeUnit.SECONDS)
+            if (avail.areModulesAvailable()) return ""
+            val latch = CountDownLatch(1)
+            var finalState = -1
+            val listener = object : InstallStatusListener {
+                override fun onInstallStatusUpdated(update: ModuleInstallStatusUpdate) {
+                    val st = update.installState
+                    if (st == ModuleInstallStatusUpdate.InstallState.STATE_COMPLETED ||
+                        st == ModuleInstallStatusUpdate.InstallState.STATE_FAILED ||
+                        st == ModuleInstallStatusUpdate.InstallState.STATE_CANCELED
+                    ) {
+                        finalState = st
+                        latch.countDown()
+                    }
+                }
             }
+            val request = ModuleInstallRequest.newBuilder()
+                .addApi(segmenter)
+                .setListener(listener)
+                .build()
+            val res = Tasks.await(client.installModules(request), 30, TimeUnit.SECONDS)
+            if (res.areModulesAlreadyInstalled()) return ""
+            latch.await(240, TimeUnit.SECONDS)
+            try {
+                client.unregisterListener(listener)
+            } catch (e: Throwable) {
+            }
+            return if (finalState == ModuleInstallStatusUpdate.InstallState.STATE_COMPLETED) "" else "دانلود مدل کامل نشد (وضعیت $finalState)"
         } catch (e: Throwable) {
-            lastError = "دانلود مدل: " + describe(e)
+            return "نصب مدل: " + describe(e)
         }
     }
 
@@ -86,9 +118,9 @@ object PhotoCutout {
             .build()
         val segmenter = SubjectSegmentation.getClient(options)
         try {
-            ensureModule(ctx, segmenter)
+            val installNote = ensureModule(ctx, segmenter)
             var attempt = 0
-            while (attempt < 3) {
+            while (attempt < 6) {
                 attempt++
                 try {
                     val result = Tasks.await(segmenter.process(InputImage.fromBitmap(bmp, 0)), 120, TimeUnit.SECONDS)
@@ -103,8 +135,11 @@ object PhotoCutout {
                     lastError = ""
                     return out
                 } catch (e: Throwable) {
-                    lastError = describe(e)
-                    if (attempt < 3) Thread.sleep(3000)
+                    lastError = describe(e) + (if (installNote.isNotEmpty()) " | " + installNote else "")
+                    val low = lastError.lowercase()
+                    val retryable = low.contains("module") || low.contains("download") || low.contains("wait")
+                    if (!retryable) break
+                    if (attempt < 6) Thread.sleep(4000)
                 }
             }
             return null

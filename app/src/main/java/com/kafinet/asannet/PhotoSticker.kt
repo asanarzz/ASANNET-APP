@@ -555,7 +555,11 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
             }
             if (options.smart && previewCutFailed && !cutWarned) {
                 cutWarned = true
-                toastLong("تشخیص هوشمند انجام نشد (" + PhotoCutout.lastError + "). بار اول برای دانلود مدل اینترنت لازم است. فعلاً روش ساده نمایش داده شد.")
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("تشخیص هوشمند انجام نشد")
+                    .setMessage("بار اول برای دانلود مدل اینترنت لازم است. فعلاً روش ساده نمایش داده شد.\n\nعلت فنی:\n" + PhotoCutout.lastError)
+                    .setPositiveButton("باشه", null)
+                    .show()
             }
         }
     }
