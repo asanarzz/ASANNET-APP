@@ -84039,5 +84039,15 @@
       "https://static.jaaar.com/assets/images/pishkhan/1405/9/9/73e0f748.jpg",
       "https://static.jaaar.com/assets/images/pishkhan/1405/9/9/afd48367.jpg"
     ]
+  },
+  {
+    "id": "item_priceauto_14050909_0800",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 08:00",
+    "description": "دوشنبه 9 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk2MDEzMDMxLCJpIjpbWyJ1c2QiLDMwMDgzNV0sWyIxOGF5YXIiLDI2NTU5NzE0XSxbInNla2tlaCIsMjY5MzY1XSxbImJhaGFyIiwyNjExMTBdLFsibmltIiwxNDI4NDBdLFsicm9iIiw3NzU1MF0sWyJ1c2RfYnRjIiwxODEyMjkwMjA3MF0sWyJ1c2RfZXRoIiw1MDI4MTg2MjddLFsidXNkX3VzZHQiLDI5OTM2OV1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
