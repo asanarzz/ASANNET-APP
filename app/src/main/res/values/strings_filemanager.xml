@@ -79,6 +79,7 @@
     <string name="lc_wifi_title">اتصال به Wi-Fi</string>
     <string name="lc_wifi_msg">برای ارسال به تلویزیون، گوشی باید به همان Wi-Fi که تلویزیون به آن وصل است متصل باشد.</string>
     <string name="lc_sending">در حال ارسال به «%1$s»…</string>
+    <string name="lc_seek_failed">تلویزیون جلو/عقب کردن این فایل را پشتیبانی نمی‌کند</string>
     <string name="lc_started">پخش روی تلویزیون شروع شد</string>
     <string name="lc_failed">ارسال ناموفق بود. ممکن است تلویزیون این فرمت را پشتیبانی نکند.\n(%1$s)</string>
     <string name="lc_stopped">پخش روی تلویزیون متوقف شد</string>
