@@ -1,9 +1,13 @@
 package com.kafinet.asannet
 
+import android.content.Context
 import android.graphics.Bitmap
+import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
+import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
 import java.util.concurrent.TimeUnit
 
@@ -21,42 +25,88 @@ import java.util.concurrent.TimeUnit
  * =================================================================== */
 object PhotoCutout {
 
-    fun cut(src: Bitmap): Bitmap? {
+    /** علتِ آخرین شکست (برای نمایش به کاربر). */
+    @Volatile
+    var lastError: String = ""
+
+    fun cut(ctx: Context, src: Bitmap): Bitmap? {
+        lastError = ""
         val w = src.width
         val h = src.height
-        if (w < 16 || h < 16) return null
+        if (w < 16 || h < 16) {
+            lastError = "عکس خیلی کوچک است"
+            return null
+        }
         try {
             val input: Bitmap = if (src.config == Bitmap.Config.ARGB_8888) {
                 src
             } else {
                 src.copy(Bitmap.Config.ARGB_8888, false) ?: return null
             }
-            val conf = confidence(input)
+            val conf = confidence(ctx, input)
             if (input !== src) input.recycle()
             if (conf == null) return null
-            val alpha = refine(conf, w, h) ?: return null
+            val alpha = refine(conf, w, h)
+            if (alpha == null) {
+                lastError = "سوژه‌ای در عکس پیدا نشد"
+                return null
+            }
             return apply(src, alpha)
         } catch (t: Throwable) {
+            lastError = describe(t)
             return null
         }
     }
 
     /** اطمینانِ هر پیکسل از «سوژه بودن» (۰ تا ۱). */
-    private fun confidence(bmp: Bitmap): FloatArray? {
+    private fun describe(t: Throwable): String {
+        val m = t.message ?: ""
+        val s = t.javaClass.simpleName + (if (m.isNotEmpty()) ": " + m else "")
+        return if (s.length > 160) s.substring(0, 160) else s
+    }
+
+    /** مطمئن می‌شود مدل روی گوشی نصب است؛ اگر نبود، از Google Play Services دانلودش می‌کند. */
+    private fun ensureModule(ctx: Context, segmenter: SubjectSegmenter) {
+        try {
+            val client = ModuleInstall.getClient(ctx)
+            val avail = Tasks.await(client.areModulesAvailable(segmenter), 20, TimeUnit.SECONDS)
+            if (!avail.areModulesAvailable()) {
+                val request = ModuleInstallRequest.newBuilder().addApi(segmenter).build()
+                Tasks.await(client.installModules(request), 240, TimeUnit.SECONDS)
+            }
+        } catch (e: Throwable) {
+            lastError = "دانلود مدل: " + describe(e)
+        }
+    }
+
+    private fun confidence(ctx: Context, bmp: Bitmap): FloatArray? {
         val n = bmp.width * bmp.height
         val options = SubjectSegmenterOptions.Builder()
             .enableForegroundConfidenceMask()
             .build()
         val segmenter = SubjectSegmentation.getClient(options)
         try {
-            val result = Tasks.await(segmenter.process(InputImage.fromBitmap(bmp, 0)), 120, TimeUnit.SECONDS)
-            val buf = result.foregroundConfidenceMask ?: return null
-            if (buf.capacity() < n) return null
-            buf.rewind()
-            val out = FloatArray(n)
-            buf.get(out, 0, n)
-            return out
-        } catch (e: Throwable) {
+            ensureModule(ctx, segmenter)
+            var attempt = 0
+            while (attempt < 3) {
+                attempt++
+                try {
+                    val result = Tasks.await(segmenter.process(InputImage.fromBitmap(bmp, 0)), 120, TimeUnit.SECONDS)
+                    val buf = result.foregroundConfidenceMask
+                    if (buf == null || buf.capacity() < n) {
+                        lastError = "خروجی مدل خالی بود"
+                        return null
+                    }
+                    buf.rewind()
+                    val out = FloatArray(n)
+                    buf.get(out, 0, n)
+                    lastError = ""
+                    return out
+                } catch (e: Throwable) {
+                    lastError = describe(e)
+                    if (attempt < 3) Thread.sleep(3000)
+                }
+            }
             return null
         } finally {
             try {

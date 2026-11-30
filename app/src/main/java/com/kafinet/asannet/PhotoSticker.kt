@@ -532,7 +532,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
                 try {
                     if (options.smart) {
                         if (previewCut == null && !previewCutFailed) {
-                            val c = PhotoCutout.cut(base)
+                            val c = PhotoCutout.cut(applicationContext, base)
                             if (previewBase === base) {
                                 if (c == null) previewCutFailed = true else previewCut = c
                             }
@@ -555,7 +555,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
             }
             if (options.smart && previewCutFailed && !cutWarned) {
                 cutWarned = true
-                toastLong("تشخیص هوشمند انجام نشد: یا سوژه‌ای پیدا نشد یا مدل هنوز دانلود نشده (بار اول اینترنت لازم است). فعلاً روش ساده نمایش داده شد.")
+                toastLong("تشخیص هوشمند انجام نشد (" + PhotoCutout.lastError + "). بار اول برای دانلود مدل اینترنت لازم است. فعلاً روش ساده نمایش داده شد.")
             }
         }
     }
@@ -569,7 +569,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
         var smartFailed = false
         val sticker: Bitmap
         if (options.smart) {
-            val cut = PhotoCutout.cut(decoded)
+            val cut = PhotoCutout.cut(applicationContext, decoded)
             if (cut != null) {
                 sticker = PhotoSticker.render(cut, options)
                 cut.recycle()
@@ -590,7 +590,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
         file.writeBytes(enc.bytes)
         var note = if (enc.reachedTarget) "" else "حجم این استیکر از ۵۱۲ کیلوبایت بیشتر شد."
         if (smartFailed) {
-            note = (note + " تشخیص هوشمند انجام نشد (سوژه پیدا نشد یا مدل دانلود نشده)؛ با روش ساده ساخته شد.").trim()
+            note = (note + " تشخیص هوشمند انجام نشد (" + PhotoCutout.lastError + ")؛ با روش ساده ساخته شد.").trim()
         }
         return PhotoResult(file, file.name, "image/webp", source.name, source.sizeBytes, w, h, note)
     }
