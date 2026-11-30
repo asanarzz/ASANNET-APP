@@ -15,6 +15,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.widget.SeekBar
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -43,6 +46,22 @@ class LocalCastActivity : AppCompatActivity() {
     private lateinit var adapter: CastMediaAdapter
     private lateinit var fileAdapter: FileManagerAdapter
     private var tab = FileKind.IMAGE
+
+    // کنترل پخش روی تلویزیون
+    private val remoteHandler = Handler(Looper.getMainLooper())
+    private var imageQueue: List<File> = emptyList()
+    private var imageIndex = 0
+    private var remoteDragging = false
+    private var remoteBusy = false
+    private var remotePlaying = true
+    private var remotePos = 0
+    private var remoteDur = 0
+    private val remotePoll = object : Runnable {
+        override fun run() {
+            pollRemote()
+            remoteHandler.postDelayed(this, 1000)
+        }
+    }
 
     // تب «پوشه‌ها»: پوشه‌ی فعلی (FileKind.FOLDER یعنی تب پوشه‌ها انتخاب شده)
     private val rootDir: File = Environment.getExternalStorageDirectory()
@@ -100,6 +119,7 @@ class LocalCastActivity : AppCompatActivity() {
         binding.tabMusic.setOnClickListener { selectTab(FileKind.AUDIO) }
         binding.tabFiles.setOnClickListener { selectTab(FileKind.FOLDER) }
 
+        setupRemote()
         updateTvLabel()
         selectTab(FileKind.IMAGE)
 
@@ -117,6 +137,172 @@ class LocalCastActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateTvLabel()
+        if (binding.barRemote.visibility == View.VISIBLE) startRemotePolling()
+    }
+
+    override fun onPause() {
+        remoteHandler.removeCallbacks(remotePoll)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        remoteHandler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+
+    // ---------------------------------------------------------------- نوار کنترل (زمان، جلو/عقب، مکث)
+
+    private fun fmt(sec: Int): String {
+        val s = maxOf(0, sec)
+        return if (s >= 3600) String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
+        else String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60)
+    }
+
+    private fun renderRemote(pos: Int, dur: Int) {
+        binding.txtElapsed.text = fmt(pos)
+        binding.txtRemaining.text = if (dur > 0) "-" + fmt(dur - pos) + "  /  " + fmt(dur) else ""
+    }
+
+    private fun setupRemote() {
+        binding.seekRemote.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar, progress: Int, fromUser: Boolean) {
+                if (fromUser) renderRemote(progress, remoteDur)
+            }
+
+            override fun onStartTrackingTouch(sb: SeekBar) {
+                remoteDragging = true
+            }
+
+            override fun onStopTrackingTouch(sb: SeekBar) {
+                remoteDragging = false
+                remoteSeek(sb.progress)
+            }
+        })
+        binding.btnPrevImg.setOnClickListener { stepImage(-1) }
+        binding.btnNextImg.setOnClickListener { stepImage(1) }
+        binding.btnBack30.setOnClickListener { remoteSeek(maxOf(0, remotePos - 30)) }
+        binding.btnFwd30.setOnClickListener {
+            val target = remotePos + 30
+            remoteSeek(if (remoteDur > 0) minOf(target, maxOf(0, remoteDur - 1)) else target)
+        }
+        binding.btnPlaypause.setOnClickListener {
+            val d = LocalCastEngine.selected ?: return@setOnClickListener
+            val wasPlaying = remotePlaying
+            remotePlaying = !wasPlaying
+            binding.btnPlaypause.setImageResource(if (remotePlaying) R.drawable.ic_pause else R.drawable.ic_play)
+            Thread {
+                try {
+                    if (wasPlaying) LocalCastEngine.pausePlayback(d) else LocalCastEngine.resumePlayback(d)
+                } catch (ignored: Exception) {
+                }
+            }.start()
+        }
+    }
+
+    private fun remoteSeek(seconds: Int) {
+        val d = LocalCastEngine.selected ?: return
+        remotePos = seconds
+        binding.seekRemote.progress = seconds
+        renderRemote(seconds, remoteDur)
+        Thread {
+            try {
+                LocalCastEngine.seekTo(d, seconds)
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, R.string.lc_seek_failed, Toast.LENGTH_SHORT).show() }
+            }
+        }.start()
+    }
+
+    /** لیست عکس‌هایی که کاربر می‌تواند با «قبلی/بعدی» بینشان حرکت کند. */
+    private fun buildImageQueue(media: CastMedia) {
+        val fromList = if (tab != FileKind.IMAGE) emptyList<File>() else adapter.currentItems().filter { it.kind == FileKind.IMAGE }.map { it.file }
+        imageQueue = if (fromList.any { it.absolutePath == media.file.absolutePath }) {
+            fromList
+        } else {
+            media.file.parentFile?.listFiles()
+                ?.filter { it.isFile && FileOps.kindOf(it) == FileKind.IMAGE && !it.name.startsWith(".") }
+                ?.sortedBy { it.name.lowercase() }
+                ?: listOf(media.file)
+        }
+        imageIndex = imageQueue.indexOfFirst { it.absolutePath == media.file.absolutePath }.coerceAtLeast(0)
+    }
+
+    private fun stepImage(delta: Int) {
+        val d = LocalCastEngine.selected ?: return
+        if (imageQueue.size < 2) return
+        imageIndex = (imageIndex + delta + imageQueue.size) % imageQueue.size
+        val f = imageQueue[imageIndex]
+        binding.txtNow.text = f.name
+        binding.txtImgIndex.text = (imageIndex + 1).toString() + " / " + imageQueue.size
+        Thread {
+            try {
+                LocalCastEngine.castFile(d, f, f.name)
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, getString(R.string.lc_failed, e.message ?: ""), Toast.LENGTH_SHORT).show() }
+            }
+        }.start()
+    }
+
+    private fun showRemote(media: CastMedia) {
+        val isImage = media.kind == FileKind.IMAGE
+        val vis = if (isImage) View.GONE else View.VISIBLE
+        binding.seekRemote.visibility = vis
+        binding.rowTimes.visibility = vis
+        binding.rowButtons.visibility = vis
+        binding.rowImages.visibility = if (isImage) View.VISIBLE else View.GONE
+        if (isImage) {
+            buildImageQueue(media)
+            binding.txtNow.text = media.title
+            binding.txtImgIndex.text = (imageIndex + 1).toString() + " / " + imageQueue.size
+            binding.barRemote.visibility = View.VISIBLE
+            remoteHandler.removeCallbacks(remotePoll)
+            return
+        }
+        binding.txtNow.text = media.title
+        remotePos = 0
+        remoteDur = 0
+        remotePlaying = true
+        binding.seekRemote.max = 0
+        binding.seekRemote.progress = 0
+        binding.btnPlaypause.setImageResource(R.drawable.ic_pause)
+        renderRemote(0, 0)
+        binding.barRemote.visibility = View.VISIBLE
+        startRemotePolling()
+    }
+
+    private fun hideRemote() {
+        binding.barRemote.visibility = View.GONE
+        remoteHandler.removeCallbacks(remotePoll)
+    }
+
+    private fun startRemotePolling() {
+        if (binding.rowImages.visibility == View.VISIBLE) return
+        remoteHandler.removeCallbacks(remotePoll)
+        remoteHandler.postDelayed(remotePoll, 1500)
+    }
+
+    private fun pollRemote() {
+        val d = LocalCastEngine.selected
+        if (d == null) {
+            hideRemote()
+            return
+        }
+        if (remoteDragging || remoteBusy) return
+        remoteBusy = true
+        Thread {
+            val info = LocalCastEngine.playbackInfo(d)
+            runOnUiThread {
+                remoteBusy = false
+                if (isFinishing || info == null || remoteDragging) return@runOnUiThread
+                remotePos = info.position
+                remoteDur = info.duration
+                remotePlaying = info.playing
+                if (binding.seekRemote.max != info.duration) binding.seekRemote.max = info.duration
+                binding.seekRemote.progress = info.position
+                renderRemote(info.position, info.duration)
+                binding.btnPlaypause.setImageResource(if (info.playing) R.drawable.ic_pause else R.drawable.ic_play)
+            }
+        }.start()
     }
 
     private fun updateTvLabel() {
@@ -125,6 +311,7 @@ class LocalCastActivity : AppCompatActivity() {
         // آیکون کست: سبز وقتی تلویزیون وصل است، سفید وقتی نه
         if (d == null) binding.btnTv.setBackgroundResource(0)
         else binding.btnTv.setBackgroundResource(R.drawable.bg_cast_connected)
+        if (d == null) hideRemote()
     }
 
     private fun selectTab(kind: FileKind) {
@@ -271,6 +458,7 @@ class LocalCastActivity : AppCompatActivity() {
                 if (error == null) {
                     LocalCastService.start(this)
                     Toast.makeText(this, R.string.lc_started, Toast.LENGTH_SHORT).show()
+                    showRemote(media)
                 } else {
                     StyledDialog.Builder(this)
                         .setTitle(R.string.lc_title)
@@ -443,6 +631,8 @@ class CastMediaAdapter(private val onClick: (CastMedia) -> Unit) : RecyclerView.
         }
         b.cellRoot.setOnClickListener { onClick(m) }
     }
+
+    fun currentItems(): List<CastMedia> = items
 
     fun submit(list: List<CastMedia>) {
         items = list

@@ -109,6 +109,49 @@ object LocalCastEngine {
         throw lastError ?: IOException("ارسال ناموفق")
     }
 
+    // ---------------------------------------------------------------- کنترل پخش (زمان، جلو/عقب، مکث)
+
+    /** وضعیت پخش روی تلویزیون: موقعیت و طول (ثانیه) و اینکه در حال پخش است یا نه. */
+    class Playback(val position: Int, val duration: Int, val playing: Boolean)
+
+    private fun parseTime(s: String?): Int {
+        if (s == null) return 0
+        val p = s.trim().substringBefore('.').split(':')
+        if (p.size != 3) return 0
+        val h = p[0].toIntOrNull() ?: return 0
+        val m = p[1].toIntOrNull() ?: return 0
+        val sec = p[2].toIntOrNull() ?: return 0
+        return h * 3600 + m * 60 + sec
+    }
+
+    private fun fmtTime(sec: Int): String {
+        val s = maxOf(0, sec)
+        return String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
+    }
+
+    fun playbackInfo(device: Device): Playback? = try {
+        val pos = soap(device.controlUrl, "GetPositionInfo", "<InstanceID>0</InstanceID>")
+        val st = soap(device.controlUrl, "GetTransportInfo", "<InstanceID>0</InstanceID>")
+        val rel = Regex("<RelTime>(.*?)</RelTime>", RegexOption.IGNORE_CASE).find(pos)?.groupValues?.get(1)
+        val dur = Regex("<TrackDuration>(.*?)</TrackDuration>", RegexOption.IGNORE_CASE).find(pos)?.groupValues?.get(1)
+        val state = Regex("<CurrentTransportState>(.*?)</CurrentTransportState>", RegexOption.IGNORE_CASE).find(st)?.groupValues?.get(1)
+        Playback(parseTime(rel), parseTime(dur), state.equals("PLAYING", ignoreCase = true))
+    } catch (e: Exception) {
+        null
+    }
+
+    fun seekTo(device: Device, seconds: Int) {
+        soap(device.controlUrl, "Seek", "<InstanceID>0</InstanceID><Unit>REL_TIME</Unit><Target>" + fmtTime(seconds) + "</Target>")
+    }
+
+    fun pausePlayback(device: Device) {
+        soap(device.controlUrl, "Pause", "<InstanceID>0</InstanceID>")
+    }
+
+    fun resumePlayback(device: Device) {
+        soap(device.controlUrl, "Play", "<InstanceID>0</InstanceID><Speed>1</Speed>")
+    }
+
     /** لوگوی آسان‌نت را (مثل AllCast) به‌عنوان صفحه‌ی آماده‌باش روی تلویزیون نشان می‌دهد؛ با پخش فایل بعدی جایگزین می‌شود. */
     fun showLogo(context: android.content.Context, device: Device) {
         val f = File(context.cacheDir, "asannet_tv_logo.jpg")
