@@ -40,6 +40,19 @@ object LocalCastEngine {
     @Volatile
     var selected: Device? = null
 
+    /** آخرین فایلی که روی تلویزیون پخش شده؛ برای برگرداندن نوار کنترل وقتی کاربر دوباره وارد صفحه می‌شود. */
+    @Volatile
+    var nowFile: File? = null
+
+    @Volatile
+    var nowTitle: String = ""
+
+    @Volatile
+    var nowQueue: List<File> = emptyList()
+
+    @Volatile
+    var nowIndex: Int = 0
+
     @Volatile
     var lastDiag: String = ""
 
@@ -171,6 +184,7 @@ object LocalCastEngine {
         } catch (ignored: Exception) {
         }
         selected = null
+        nowFile = null
         stopServer()
     }
 

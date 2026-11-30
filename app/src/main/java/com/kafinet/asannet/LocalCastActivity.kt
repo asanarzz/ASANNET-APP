@@ -121,6 +121,7 @@ class LocalCastActivity : AppCompatActivity() {
 
         setupRemote()
         updateTvLabel()
+        if (savedInstanceState == null || LocalCastEngine.nowFile != null) restoreRemote()
         selectTab(FileKind.IMAGE)
 
         // پخش مستقیم یک فایل که از داخل مدیریت فایل انتخاب شده
@@ -225,6 +226,21 @@ class LocalCastActivity : AppCompatActivity() {
                 ?: listOf(media.file)
         }
         imageIndex = imageQueue.indexOfFirst { it.absolutePath == media.file.absolutePath }.coerceAtLeast(0)
+        LocalCastEngine.nowQueue = imageQueue
+        LocalCastEngine.nowIndex = imageIndex
+    }
+
+    /** وقتی کاربر از صفحه بیرون رفته و دوباره آمده، نوار کنترل فایلِ در حال پخش را برمی‌گرداند. */
+    private fun restoreRemote() {
+        val f = LocalCastEngine.nowFile ?: return
+        if (LocalCastEngine.selected == null || !LocalCastEngine.isRunning()) return
+        val kind = FileOps.kindOf(f)
+        if (kind != FileKind.IMAGE && kind != FileKind.VIDEO && kind != FileKind.AUDIO) return
+        if (kind == FileKind.IMAGE) {
+            imageQueue = LocalCastEngine.nowQueue.ifEmpty { listOf(f) }
+            imageIndex = LocalCastEngine.nowIndex.coerceIn(0, imageQueue.size - 1)
+        }
+        showRemoteUi(f, LocalCastEngine.nowTitle.ifEmpty { f.name }, kind)
     }
 
     private fun stepImage(delta: Int) {
@@ -232,6 +248,9 @@ class LocalCastActivity : AppCompatActivity() {
         if (imageQueue.size < 2) return
         imageIndex = (imageIndex + delta + imageQueue.size) % imageQueue.size
         val f = imageQueue[imageIndex]
+        LocalCastEngine.nowFile = f
+        LocalCastEngine.nowTitle = f.name
+        LocalCastEngine.nowIndex = imageIndex
         binding.txtNow.text = f.name
         binding.txtImgIndex.text = (imageIndex + 1).toString() + " / " + imageQueue.size
         Thread {
@@ -244,21 +263,27 @@ class LocalCastActivity : AppCompatActivity() {
     }
 
     private fun showRemote(media: CastMedia) {
-        val isImage = media.kind == FileKind.IMAGE
+        LocalCastEngine.nowFile = media.file
+        LocalCastEngine.nowTitle = media.title
+        if (media.kind == FileKind.IMAGE) buildImageQueue(media)
+        showRemoteUi(media.file, media.title, media.kind)
+    }
+
+    private fun showRemoteUi(file: File, title: String, kind: FileKind) {
+        val isImage = kind == FileKind.IMAGE
         val vis = if (isImage) View.GONE else View.VISIBLE
         binding.seekRemote.visibility = vis
         binding.rowTimes.visibility = vis
         binding.rowButtons.visibility = vis
         binding.rowImages.visibility = if (isImage) View.VISIBLE else View.GONE
         if (isImage) {
-            buildImageQueue(media)
-            binding.txtNow.text = media.title
+            binding.txtNow.text = title
             binding.txtImgIndex.text = (imageIndex + 1).toString() + " / " + imageQueue.size
             binding.barRemote.visibility = View.VISIBLE
             remoteHandler.removeCallbacks(remotePoll)
             return
         }
-        binding.txtNow.text = media.title
+        binding.txtNow.text = title
         remotePos = 0
         remoteDur = 0
         remotePlaying = true
