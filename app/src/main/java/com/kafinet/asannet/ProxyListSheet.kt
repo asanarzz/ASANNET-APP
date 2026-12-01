@@ -153,6 +153,17 @@ class ProxyListSheet(
         buttons.addView(disconnectBtn, pillLp())
         root.addView(buttons)
 
+        // فقط وقتی موتور V2Ray داخل اپ باشد (فایل app/libs/libv2ray.aar) این گزینه نشان داده می‌شود
+        if (XrayManager.available) {
+            root.addView(text("اتصال قوی‌تر با کانفیگ V2Ray (برای اینستاگرام و ...)", 13f, cPrimary, bold = true).apply {
+                setPadding(0, dp(12), 0, dp(2))
+                setOnClickListener {
+                    dialog.dismiss()
+                    XraySheet(activity) { onChanged() }.show()
+                }
+            })
+        }
+
         clearCustomLink = text("حذف همه‌ی پروکسی‌هایی که خودم اضافه کرده‌ام", 12f, cRed, bold = true).apply {
             setPadding(0, dp(12), 0, dp(2))
             setOnClickListener { confirmClearCustom() }
@@ -330,15 +341,35 @@ class ProxyListSheet(
         ProxyManager.connecting = true
         updateStatus(); onChanged()
         activity.lifecycleScope.launch {
-            val ms = ProxyManager.test(p, 8000)
-            ProxyManager.connecting = false
-            if (ms != null) {
+            // تست دقیق: پروکسی باید به سایت‌های فیلترشده (اینستاگرام، یوتیوب، تلگرام) برسد، نه فقط گوگل
+            val strictMs = ProxyManager.test(p, 9000, strict = true)
+            if (strictMs != null) {
+                ProxyManager.connecting = false
+                pings[p.id] = strictMs
                 ProxyManager.setActive(activity, p)
-                pings[p.id] = ms
                 toast("وصل شد ✓  همه‌ی برنامه حالا از پروکسی رد می‌شود.")
-            } else {
+                if (dialog.isShowing) { updateStatus(); render() }
+                onChanged()
+                return@launch
+            }
+            // به سایت‌های فیلترشده نرسید؛ ببینیم اصلاً زنده هست یا نه
+            val aliveMs = ProxyManager.test(p, 8000)
+            ProxyManager.connecting = false
+            if (aliveMs == null) {
                 pings[p.id] = -1L
                 toast("این پروکسی جواب نمی‌دهد؛ یکی دیگر را امتحان کن.")
+            } else if (dialog.isShowing) {
+                AlertDialog.Builder(activity)
+                    .setTitle("این پروکسی سایت‌های فیلترشده را باز نمی‌کند")
+                    .setMessage("پروکسی زنده است ولی به اینستاگرام/یوتیوب/تلگرام نرسید؛ احتمالاً اینستاگرام با آن باز نمی‌شود. بهتر است یکی دیگر را امتحان کنی. باز هم وصل شوم؟")
+                    .setPositiveButton("باز هم وصل شو") { _, _ ->
+                        pings[p.id] = aliveMs
+                        ProxyManager.setActive(activity, p)
+                        toast("وصل شد (سایت‌های فیلترشده ممکن است باز نشوند).")
+                        updateStatus(); render(); onChanged()
+                    }
+                    .setNegativeButton("انصراف", null)
+                    .show()
             }
             if (dialog.isShowing) { updateStatus(); render() }
             onChanged()
@@ -409,7 +440,7 @@ class ProxyListSheet(
             textDirection = View.TEXT_DIRECTION_LTR
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
-        StyledDialog.Builder(activity)
+        AlertDialog.Builder(activity)
             .setTitle("افزودن پروکسی")
             .setView(input)
             .setPositiveButton("افزودن") { _, _ ->
@@ -443,7 +474,7 @@ class ProxyListSheet(
     }
 
     private fun confirmClearCustom() {
-        StyledDialog.Builder(activity)
+        AlertDialog.Builder(activity)
             .setMessage("همه‌ی پروکسی‌هایی که خودت اضافه کرده‌ای حذف شود؟ (لیست اصلی برنامه دست نمی‌خورد)")
             .setPositiveButton("حذف همه") { _, _ ->
                 val a = ProxyManager.active
@@ -460,7 +491,7 @@ class ProxyListSheet(
     }
 
     private fun confirmDelete(p: ProxyEntry) {
-        StyledDialog.Builder(activity)
+        AlertDialog.Builder(activity)
             .setMessage("«${p.name}» از لیست حذف شود؟")
             .setPositiveButton("حذف") { _, _ ->
                 if (ProxyManager.active?.id == p.id) ProxyManager.setActive(activity, null)

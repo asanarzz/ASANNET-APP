@@ -117,8 +117,15 @@ object ProxyManager {
         installHooks()
         refreshKnown(app)
         val saved = loadActive(app)
-        active = saved
-        if (saved != null) applyToWebView(saved)
+        if (XrayManager.isXrayEntry(saved)) {
+            // اتصال قبلی با V2Ray بوده: موتور باید دوباره روشن شود (پورتش هر بار عوض می‌شود)؛ تا آن موقع بدون پروکسی
+            active = null
+            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_ACTIVE).apply()
+            XrayManager.restoreAsync(app)
+        } else {
+            active = saved
+            if (saved != null) applyToWebView(saved)
+        }
     }
 
     /** پروکسی فعال را عوض می‌کند (null یعنی قطع اتصال) و ذخیره می‌کند تا دفعه‌ی بعد هم وصل بماند. */
@@ -126,6 +133,7 @@ object ProxyManager {
         val app = context.applicationContext
         if (entry != null) registerKnown(entry)
         active = entry
+        XrayManager.onProxyChanged(app, entry)   // اگر از V2Ray به چیز دیگری رفتیم، موتورش خاموش شود
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
             if (entry == null) remove(KEY_ACTIVE) else putString(KEY_ACTIVE, entry.toJson().toString())
         }.apply()
