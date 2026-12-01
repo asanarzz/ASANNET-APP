@@ -251,7 +251,6 @@ class PhotoStudioActivity : PhotoToolActivity() {
         val alp = LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP)
         alp.topMargin = dp(10)
         textPanel.addView(allBtn, alp)
-        addNote(textPanel, "هر فونت فقط یک بار دانلود می‌شود و بعد آفلاین کار می‌کند. فهرست فونت‌ها خودکار از گیت‌هاب خوانده می‌شود.", 6)
 
         textPanel.visibility = View.GONE
     }
