@@ -11,8 +11,8 @@ android {
         applicationId "com.kafinet.asannet"
         minSdk 26
         targetSdk 34
-        versionCode 276
-        versionName "5.4.1"
+        versionCode 273
+        versionName "5.3.8"
     }
 
     signingConfigs {
@@ -73,4 +73,5 @@ implementation 'androidx.media3:media3-common:1.4.1'
     implementation 'com.github.chrisbanes:PhotoView:2.3.0'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.19.2'
 }
