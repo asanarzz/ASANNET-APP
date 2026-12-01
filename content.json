@@ -79448,7 +79448,7 @@
     "description": "سریال بیست و یک \n\nژانر: معمایی جنایی\nکارگردان: بهنام بهزادی\n\nبازیگران: سعید آقاخانی، مهدی حسینی نیا، شادی مختاری، رضا بهبودی، یکتا ناصر، بهناز جعفری، بهاره کیان افشار، ناهید مسلمی، نازنین احمدی \n\nخلاصه داستان: داستان حول محور دختری است که به علت آسیب های روحی و روانی ای که به او وارد شده دچار جنون و دست به قتل های زنجیره ای زده است ، در این بین کارآگاهی برای حل این مسئله متوجه می‌شود که نمی‌شود این پرونده را تنهایی جلو برد و...",
     "url": "",
     "addedAt": 1795802130911,
-    "episodeAt": 1796073879917,
+    "episodeAt": 1796150787042,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1795802128413-0-img-20261127-211822-695.jpg"
@@ -79512,6 +79512,21 @@
       {
         "label": "bistoyek-S01E12-480p",
         "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Twenty-One-S01E12-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "bisto-yek-s01e13.480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/bisto-yek-s01e13.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Twenty-One-S01E14-480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Twenty-One-S01E14-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "bisto-yek-s01e15.480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/bisto-yek-s01e15.480.mp4",
         "season": 1
       }
     ],
