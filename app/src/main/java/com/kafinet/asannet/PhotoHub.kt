@@ -111,6 +111,12 @@ class PhotoToolsActivity : PhotoToolActivity() {
             PhotoEditorActivity::class.java
         )
         addTool(
+            container, R.drawable.ic_image, R.color.primary,
+            "استودیو: متن، ایموجی و لایه",
+            "متن فارسی و انگلیسی با فونت‌های زیاد، ایموجی، عکس روی عکس، لایه‌ها و برگرداندن",
+            PhotoStudioActivity::class.java
+        )
+        addTool(
             container, R.drawable.ic_vpn_shield, R.color.danger,
             "واترمارک مدارک",
             "نوشتن «فقط برای ...» روی عکس مدارک تا کسی سوءاستفاده نکند",
