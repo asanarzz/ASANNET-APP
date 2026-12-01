@@ -11,8 +11,8 @@ android {
         applicationId "com.kafinet.asannet"
         minSdk 26
         targetSdk 34
-        versionCode 293
-        versionName "5.5.3"
+        versionCode 294
+        versionName "5.5.4"
 
         // فقط پردازنده‌های واقعی گوشی؛ کتابخانه‌ی ONNX برای x86 و شبیه‌ساز حجم بی‌خودی اضافه می‌کرد
         ndk {
