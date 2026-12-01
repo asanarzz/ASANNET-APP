@@ -31,12 +31,8 @@ class StickerOptions(
     val fill: Boolean,
     val removeBg: Boolean,
     val tolerance: Int,
-    val outline: Boolean,
-    val smart: Boolean = false
-) {
-    /** همان تنظیمات ولی با روش ساده‌ی پس‌زمینه (وقتی تشخیص هوشمند ممکن نشد). */
-    fun asSimple(): StickerOptions = StickerOptions(square, fill, true, tolerance, outline, false)
-}
+    val outline: Boolean
+)
 
 object PhotoSticker {
 
@@ -336,9 +332,6 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
     private lateinit var previewImage: ImageView
     private var tolerance = 30
     private var previewBase: Bitmap? = null
-    @Volatile private var previewCut: Bitmap? = null
-    @Volatile private var previewCutFailed = false
-    private var cutWarned = false
     private var baseToken = 0
     private var renderToken = 0
 
@@ -401,7 +394,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
 
     private fun updateVisibility() {
         fitBox.visibility = if (sizeChips.selected == 0) View.VISIBLE else View.GONE
-        toleranceBox.visibility = if (bgChips.selected == 2) View.VISIBLE else View.GONE
+        toleranceBox.visibility = if (bgChips.selected == 1) View.VISIBLE else View.GONE
     }
 
     private fun onOptionChanged() {
@@ -438,12 +431,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
         card.addView(fitBox, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
 
         addLabel(card, "پس‌زمینه", 14)
-        bgChips = addChips(card, listOf("نگه داشتن پس‌زمینه", "حذف هوشمند (دقیق)", "حذف پس‌زمینه‌ی ساده"), 0) { onOptionChanged() }
-        addNote(
-            card,
-            "«حذف هوشمند» خودِ سوژه را تشخیص می‌دهد و لبه‌ها را دقیق و نرم می‌برد. کاملاً روی خودِ گوشی و آفلاین کار می‌کند.",
-            4
-        )
+        bgChips = addChips(card, listOf("نگه داشتن پس‌زمینه", "حذف پس‌زمینه‌ی ساده"), 0) { onOptionChanged() }
 
         toleranceBox = LinearLayout(this)
         toleranceBox.orientation = LinearLayout.VERTICAL
@@ -490,10 +478,9 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
         return StickerOptions(
             sizeChips.selected == 0,
             fitChips.selected == 1,
-            bgChips.selected == 2,
+            bgChips.selected == 1,
             tolerance,
-            outlineChips.selected == 1,
-            bgChips.selected == 1
+            outlineChips.selected == 1
         )
     }
 
@@ -501,8 +488,6 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
         val first = if (sources.isEmpty()) null else sources[0]
         baseToken++
         val token = baseToken
-        previewCut = null
-        previewCutFailed = false
         if (first == null) {
             previewBase = null
             pinned.visibility = View.GONE
@@ -530,36 +515,13 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
         lifecycleScope.launch {
             val rendered = withContext(Dispatchers.Default) {
                 try {
-                    if (options.smart) {
-                        if (previewCut == null && !previewCutFailed) {
-                            val c = PhotoCutout.cut(applicationContext, base)
-                            if (previewBase === base) {
-                                if (c == null) previewCutFailed = true else previewCut = c
-                            }
-                        }
-                        val cut = previewCut
-                        if (cut != null) {
-                            PhotoSticker.render(cut, options)
-                        } else {
-                            PhotoSticker.render(base, options.asSimple())
-                        }
-                    } else {
-                        PhotoSticker.render(base, options)
-                    }
+                    PhotoSticker.render(base, options)
                 } catch (t: Throwable) {
                     null
                 }
             }
             if (rendered != null && token == renderToken) {
                 previewImage.setImageBitmap(rendered)
-            }
-            if (options.smart && previewCutFailed && !cutWarned) {
-                cutWarned = true
-                android.app.AlertDialog.Builder(this@PhotoStickerActivity)
-                    .setTitle("تشخیص هوشمند انجام نشد")
-                    .setMessage("مدل تشخیص سوژه پیدا یا اجرا نشد. فعلاً روش ساده نمایش داده شد.\n\nعلت فنی:\n" + PhotoCutout.lastError)
-                    .setPositiveButton("باشه", null)
-                    .show()
             }
         }
     }
@@ -570,20 +532,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
 
     override fun processOne(source: PhotoSource, options: StickerOptions, index: Int): PhotoResult? {
         val decoded = PhotoImageUtils.decode(this, source.uri, 1100) ?: return null
-        var smartFailed = false
-        val sticker: Bitmap
-        if (options.smart) {
-            val cut = PhotoCutout.cut(applicationContext, decoded)
-            if (cut != null) {
-                sticker = PhotoSticker.render(cut, options)
-                cut.recycle()
-            } else {
-                smartFailed = true
-                sticker = PhotoSticker.render(decoded, options.asSimple())
-            }
-        } else {
-            sticker = PhotoSticker.render(decoded, options)
-        }
+        val sticker = PhotoSticker.render(decoded, options)
         decoded.recycle()
         val enc = PhotoSticker.encodeWithinSize(sticker, PhotoSticker.MAX_BYTES)
         val w = sticker.width
@@ -592,10 +541,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val file = PhotoFiles.newFile(this, "sticker_" + stamp + "_" + (index + 1) + ".webp")
         file.writeBytes(enc.bytes)
-        var note = if (enc.reachedTarget) "" else "حجم این استیکر از ۵۱۲ کیلوبایت بیشتر شد."
-        if (smartFailed) {
-            note = (note + " تشخیص هوشمند انجام نشد (" + PhotoCutout.lastError + ")؛ با روش ساده ساخته شد.").trim()
-        }
+        val note = if (enc.reachedTarget) "" else "حجم این استیکر از ۵۱۲ کیلوبایت بیشتر شد."
         return PhotoResult(file, file.name, "image/webp", source.name, source.sizeBytes, w, h, note)
     }
 }
