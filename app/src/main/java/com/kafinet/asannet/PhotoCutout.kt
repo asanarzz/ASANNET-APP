@@ -2,6 +2,9 @@ package com.kafinet.asannet
 
 import android.content.Context
 import android.graphics.Bitmap
+import ai.onnxruntime.OnnxTensor
+import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtSession
 import com.google.android.gms.common.moduleinstall.InstallStatusListener
 import com.google.android.gms.common.moduleinstall.ModuleInstall
 import com.google.android.gms.common.moduleinstall.ModuleInstallStatusUpdate
@@ -11,6 +14,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
+import java.nio.FloatBuffer
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -32,6 +36,10 @@ object PhotoCutout {
     @Volatile
     var lastError: String = ""
 
+    private const val MODEL_ASSET = "u2netp.onnx"
+    private const val MODEL_SIZE = 320
+    private var ortSession: OrtSession? = null
+
     fun cut(ctx: Context, src: Bitmap): Bitmap? {
         lastError = ""
         val w = src.width
@@ -46,7 +54,22 @@ object PhotoCutout {
             } else {
                 src.copy(Bitmap.Config.ARGB_8888, false) ?: return null
             }
-            val conf = confidence(ctx, input)
+            // اول مدل داخل خود اپ (آفلاین)، اگر نبود یا شکست خورد ML Kit
+            var onnxError = ""
+            var conf: FloatArray? = null
+            try {
+                conf = onnxConfidence(ctx, input)
+            } catch (e: Throwable) {
+                conf = null
+                onnxError = "ONNX: " + describe(e)
+            }
+            if (conf == null) {
+                if (onnxError.isEmpty()) onnxError = "ONNX: " + lastError
+                conf = confidence(ctx, input)
+                if (conf == null) lastError = onnxError + " | " + lastError
+            } else {
+                lastError = ""
+            }
             if (input !== src) input.recycle()
             if (conf == null) return null
             val alpha = refine(conf, w, h)
@@ -72,6 +95,175 @@ object PhotoCutout {
         val m = root.message ?: ""
         val s = root.javaClass.name.substringAfterLast('.') + (if (m.isNotEmpty()) ": " + m else "")
         return if (s.length > 400) s.substring(0, 400) else s
+    }
+
+    @Synchronized
+    private fun getSession(ctx: Context): OrtSession {
+        val cur = ortSession
+        if (cur != null) return cur
+        val bytes = ctx.assets.open(MODEL_ASSET).use { it.readBytes() }
+        val opts = OrtSession.SessionOptions()
+        opts.setIntraOpNumThreads(2)
+        val s = OrtEnvironment.getEnvironment().createSession(bytes, opts)
+        ortSession = s
+        return s
+    }
+
+    /** مدل U²-Net-small داخل assets؛ کاملاً آفلاین. خروجی: اطمینانِ سوژه بودنِ هر پیکسل (۰ تا ۱). */
+    private fun onnxConfidence(ctx: Context, src: Bitmap): FloatArray? {
+        val names = ctx.assets.list("") ?: emptyArray()
+        if (!names.contains(MODEL_ASSET)) {
+            lastError = "فایل " + MODEL_ASSET + " در assets نیست"
+            return null
+        }
+        val w = src.width
+        val h = src.height
+        val s = MODEL_SIZE
+        val ss = s * s
+        val session = getSession(ctx)
+
+        val small = Bitmap.createScaledBitmap(src, s, s, true)
+        val px = IntArray(ss)
+        small.getPixels(px, 0, s, 0, 0, s, s)
+        if (small !== src) small.recycle()
+        var mx = 1e-6f
+        for (p in px) {
+            val r = ((p shr 16) and 0xFF).toFloat()
+            val g = ((p shr 8) and 0xFF).toFloat()
+            val b = (p and 0xFF).toFloat()
+            if (r > mx) mx = r
+            if (g > mx) mx = g
+            if (b > mx) mx = b
+        }
+        val data = FloatArray(3 * ss)
+        for (i in 0 until ss) {
+            val p = px[i]
+            data[i] = (((p shr 16) and 0xFF) / mx - 0.485f) / 0.229f
+            data[ss + i] = (((p shr 8) and 0xFF) / mx - 0.456f) / 0.224f
+            data[2 * ss + i] = ((p and 0xFF) / mx - 0.406f) / 0.225f
+        }
+
+        val env = OrtEnvironment.getEnvironment()
+        val tensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(data), longArrayOf(1, 3, s.toLong(), s.toLong()))
+        val pred = FloatArray(ss)
+        try {
+            val inName = session.inputNames.iterator().next()
+            val res = session.run(mapOf(inName to tensor))
+            try {
+                val out = res.get(0) as OnnxTensor
+                val fb = out.floatBuffer
+                if (fb.remaining() < ss) {
+                    lastError = "خروجی مدل ناقص بود"
+                    return null
+                }
+                fb.get(pred, 0, ss)
+            } finally {
+                res.close()
+            }
+        } finally {
+            tensor.close()
+        }
+
+        var mn = Float.MAX_VALUE
+        var mxp = -Float.MAX_VALUE
+        for (v in pred) {
+            if (v < mn) mn = v
+            if (v > mxp) mxp = v
+        }
+        val range = if (mxp - mn < 1e-6f) 1f else mxp - mn
+        for (i in 0 until ss) pred[i] = (pred[i] - mn) / range
+
+        // بزرگ‌کردن ماسک ۳۲۰×۳۲۰ تا اندازه‌ی عکس
+        val up = FloatArray(w * h)
+        for (y in 0 until h) {
+            var fy = (y + 0.5f) * s / h - 0.5f
+            if (fy < 0f) fy = 0f
+            val y0 = minOf(fy.toInt(), s - 1)
+            val y1 = minOf(y0 + 1, s - 1)
+            val ty = fy - y0
+            for (x in 0 until w) {
+                var fx = (x + 0.5f) * s / w - 0.5f
+                if (fx < 0f) fx = 0f
+                val x0 = minOf(fx.toInt(), s - 1)
+                val x1 = minOf(x0 + 1, s - 1)
+                val tx = fx - x0
+                val a = pred[y0 * s + x0] * (1 - tx) + pred[y0 * s + x1] * tx
+                val b = pred[y1 * s + x0] * (1 - tx) + pred[y1 * s + x1] * tx
+                up[y * w + x] = a * (1 - ty) + b * ty
+            }
+        }
+
+        // دقیق‌کردن لبه‌ها با فیلتر راهنما: ماسک به لبه‌های واقعیِ خودِ عکس می‌چسبد
+        val full = IntArray(w * h)
+        src.getPixels(full, 0, w, 0, 0, w, h)
+        val guide = FloatArray(w * h)
+        for (i in 0 until w * h) {
+            val p = full[i]
+            guide[i] = (0.299f * ((p shr 16) and 0xFF) + 0.587f * ((p shr 8) and 0xFF) + 0.114f * (p and 0xFF)) / 255f
+        }
+        val r = maxOf(6, maxOf(w, h) / 120)
+        return guidedFilter(guide, up, w, h, r, 1e-3f)
+    }
+
+    private fun boxFilter(src: FloatArray, w: Int, h: Int, r: Int): FloatArray {
+        val tmp = FloatArray(w * h)
+        val out = FloatArray(w * h)
+        for (y in 0 until h) {
+            val row = y * w
+            var sum = 0.0
+            for (x in 0..minOf(r, w - 1)) sum += src[row + x]
+            for (x in 0 until w) {
+                val lo = maxOf(0, x - r)
+                val hi = minOf(w - 1, x + r)
+                tmp[row + x] = (sum / (hi - lo + 1)).toFloat()
+                if (x + r + 1 <= w - 1) sum += src[row + x + r + 1]
+                if (x - r >= 0) sum -= src[row + x - r]
+            }
+        }
+        for (x in 0 until w) {
+            var sum = 0.0
+            for (y in 0..minOf(r, h - 1)) sum += tmp[y * w + x]
+            for (y in 0 until h) {
+                val lo = maxOf(0, y - r)
+                val hi = minOf(h - 1, y + r)
+                out[y * w + x] = (sum / (hi - lo + 1)).toFloat()
+                if (y + r + 1 <= h - 1) sum += tmp[(y + r + 1) * w + x]
+                if (y - r >= 0) sum -= tmp[(y - r) * w + x]
+            }
+        }
+        return out
+    }
+
+    private fun guidedFilter(guide: FloatArray, p: FloatArray, w: Int, h: Int, r: Int, eps: Float): FloatArray {
+        val n = w * h
+        val meanI = boxFilter(guide, w, h, r)
+        val meanP = boxFilter(p, w, h, r)
+        val ip = FloatArray(n)
+        val ii = FloatArray(n)
+        for (i in 0 until n) {
+            ip[i] = guide[i] * p[i]
+            ii[i] = guide[i] * guide[i]
+        }
+        val corrIp = boxFilter(ip, w, h, r)
+        val corrII = boxFilter(ii, w, h, r)
+        val a = FloatArray(n)
+        val b = FloatArray(n)
+        for (i in 0 until n) {
+            val varI = corrII[i] - meanI[i] * meanI[i]
+            val cov = corrIp[i] - meanI[i] * meanP[i]
+            a[i] = cov / (varI + eps)
+            b[i] = meanP[i] - a[i] * meanI[i]
+        }
+        val meanA = boxFilter(a, w, h, r)
+        val meanB = boxFilter(b, w, h, r)
+        val q = FloatArray(n)
+        for (i in 0 until n) {
+            var v = meanA[i] * guide[i] + meanB[i]
+            if (v < 0f) v = 0f
+            if (v > 1f) v = 1f
+            q[i] = v
+        }
+        return q
     }
 
     /** مطمئن می‌شود مدل روی گوشی نصب است؛ اگر نبود، با اولویت بالا از Google Play Services دانلودش می‌کند. */

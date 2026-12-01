@@ -441,7 +441,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
         bgChips = addChips(card, listOf("نگه داشتن پس‌زمینه", "حذف هوشمند (دقیق)", "حذف پس‌زمینه‌ی ساده"), 0) { onOptionChanged() }
         addNote(
             card,
-            "«حذف هوشمند» خودِ سوژه را تشخیص می‌دهد و لبه‌ها را دقیق و نرم می‌برد. بار اول برای دانلود مدل به اینترنت نیاز دارد؛ بعد از آن روی خودِ گوشی کار می‌کند.",
+            "«حذف هوشمند» خودِ سوژه را تشخیص می‌دهد و لبه‌ها را دقیق و نرم می‌برد. کاملاً روی خودِ گوشی و آفلاین کار می‌کند.",
             4
         )
 
@@ -557,7 +557,7 @@ class PhotoStickerActivity : PhotoBatchActivity<StickerOptions>() {
                 cutWarned = true
                 android.app.AlertDialog.Builder(this@PhotoStickerActivity)
                     .setTitle("تشخیص هوشمند انجام نشد")
-                    .setMessage("بار اول برای دانلود مدل اینترنت لازم است. فعلاً روش ساده نمایش داده شد.\n\nعلت فنی:\n" + PhotoCutout.lastError)
+                    .setMessage("مدل تشخیص سوژه پیدا یا اجرا نشد. فعلاً روش ساده نمایش داده شد.\n\nعلت فنی:\n" + PhotoCutout.lastError)
                     .setPositiveButton("باشه", null)
                     .show()
             }
