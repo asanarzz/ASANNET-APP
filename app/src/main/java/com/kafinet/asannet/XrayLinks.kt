@@ -50,6 +50,29 @@ object XrayLinks {
         }
     }
 
+    private const val KEY_SERVER = "server_links"
+
+    /** کانفیگ‌هایی که از سرور (پنل مدیریت) آمده‌اند، به ترتیب رتبه (سالم‌ها اول). */
+    fun loadServer(context: Context): List<String> {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_SERVER, null)
+            ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { arr.getString(it) }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveServer(context: Context, list: List<String>) {
+        val arr = JSONArray()
+        list.forEach { arr.put(it) }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_SERVER, arr.toString()).apply()
+    }
+
+    /** سرور + دستیِ خود کاربر، بدون تکرار؛ ترتیب سرور حفظ می‌شود. */
+    fun loadAll(context: Context): List<String> = (loadServer(context) + load(context)).distinct()
+
     private fun save(context: Context, list: List<String>) {
         val arr = JSONArray()
         list.forEach { arr.put(it) }
@@ -69,10 +92,12 @@ object XrayLinks {
 
     fun remove(context: Context, raw: String) {
         save(context, load(context).filterNot { it == raw })
+        saveServer(context, loadServer(context).filterNot { it == raw })
     }
 
     fun clear(context: Context) {
         save(context, emptyList())
+        saveServer(context, emptyList())
     }
 
     // ------------------------------------------------------------------ پیدا کردن لینک از داخل متن

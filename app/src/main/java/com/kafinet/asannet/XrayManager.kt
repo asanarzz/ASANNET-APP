@@ -108,6 +108,7 @@ object XrayManager {
         delay(300)
 
         val ms = if (requireWorking) probe(port) else 0L
+        if (requireWorking) XrayRepository.reportAsync(app, raw, ms != null)
         if (ms == null) {
             XrayCore.stop()
             badUntil[raw] = System.currentTimeMillis() + BAD_TTL_MS
@@ -133,7 +134,7 @@ object XrayManager {
         maxTries: Int,
         onProgress: (tried: Int, total: Int, name: String) -> Unit
     ): String? {
-        val candidates = links.filter { !isBad(it) && XrayLinks.describe(it) != null }.shuffled().take(maxTries)
+        val candidates = links.filter { !isBad(it) && XrayLinks.describe(it) != null }.take(maxTries)   // ترتیب لیست (سالم‌ها اول) حفظ می‌شود
         for ((i, raw) in candidates.withIndex()) {
             coroutineContext.ensureActive()
             val nm = XrayLinks.describe(raw)?.name ?: ""
@@ -239,9 +240,19 @@ object XrayManager {
             Pair(picked.size, XrayLinks.add(context.applicationContext, picked))
         }
 
-    /** لیست‌های آماده (چند آدرس) را می‌گیرد. */
-    suspend fun importDefaults(context: Context): Pair<Int, Int> =
-        importFrom(context, DEFAULT_SOURCES.joinToString("\n"), 150)
+    /**
+     * لیست آماده را می‌گیرد: اول از سرور خودمان (کانفیگ‌های پنل، سالم‌ها اول)؛
+     * اگر سرور چیزی نداشت یا در دسترس نبود، از لیست‌های عمومی گیت‌هاب. (تعداد پیدا‌شده، تعداد تازه)
+     */
+    suspend fun importDefaults(context: Context): Pair<Int, Int> {
+        val before = XrayLinks.loadAll(context).toSet()
+        val server = XrayRepository.fetchRanked(context)
+        if (!server.isNullOrEmpty()) {
+            val usable = server.filter { XrayLinks.describe(it) != null }
+            return Pair(usable.size, usable.count { it !in before })
+        }
+        return importFrom(context, DEFAULT_SOURCES.joinToString("\n"), 150)
+    }
 
     private fun fetchText(url: String): String? = try {
         val c = URL(url).openConnection() as HttpURLConnection

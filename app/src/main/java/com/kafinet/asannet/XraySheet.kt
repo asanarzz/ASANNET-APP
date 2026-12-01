@@ -95,12 +95,17 @@ class XraySheet(
         dialog.setOnDismissListener { autoJob?.cancel() }
         refresh()
         dialog.show()
+        // خودکار: لیست تازه‌ی سالم‌ها را از سرور می‌گیریم (بدون اینکه کاربر چیزی بزند)
+        activity.lifecycleScope.launch {
+            XrayRepository.fetchRanked(activity)
+            if (dialog.isShowing) refresh()
+        }
     }
 
     // ------------------------------------------------------------------ نمایش
 
     private fun refresh() {
-        links = XrayLinks.load(activity).mapNotNull { XrayLinks.describe(it) }
+        links = XrayLinks.loadAll(activity).mapNotNull { XrayLinks.describe(it) }
         val active = XrayManager.activeLink(activity)
         val connected = ProxyManager.active?.let { XrayManager.isXrayEntry(it) } == true
         statusText.text = when {
@@ -178,16 +183,19 @@ class XraySheet(
             return
         }
         if (busy) return
-        val raws = XrayLinks.load(activity)
-        if (raws.isEmpty()) {
-            toast("اول «دریافت لیست آماده» را بزن.")
-            return
-        }
         busy = true
         autoBtn.text = "توقف"
         autoJob = activity.lifecycleScope.launch {
             var found: String? = null
             try {
+                // اول لیست تازه و رتبه‌بندی‌شده را از سرور بگیر (اگر نشد، همان لیست قبلی)
+                if (dialog.isShowing) progressText.text = "در حال دریافت لیست تازه…"
+                XrayManager.importDefaults(activity)
+                val raws = XrayLinks.loadAll(activity)
+                if (raws.isEmpty()) {
+                    toast("کانفیگی پیدا نشد؛ اینترنت را چک کن.")
+                    return@launch
+                }
                 found = XrayManager.autoConnect(activity, raws, AUTO_TRIES) { i, n, name ->
                     if (dialog.isShowing) progressText.text = "در حال امتحان $i از $n  •  $name"
                 }
