@@ -84195,5 +84195,25 @@
     ],
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1796152127389",
+    "type": "video",
+    "title": "استخر",
+    "description": "فیلم سینمایی جدید #استخر\n\n⚡️ ژانر: #کمدی | #درام\n📆 سال تولید: ۱۴۰۴\n📆 سال انتشار: ۱۴۰۵\n\n💭 بازیگران:امین حیایی، سحر دولتشاهی، مهران مدیری، کاظم سیاحی، علیرضا خمسه، پانته آ پناهی ها، بیژن بنفشه خواه، مجید یوسفی و سورنا صحت \n\n👤 کارگردان:سروش صحت\n\n🌀 خلاصه داستان:با رفتن بهار، رضا با پسرش تنها می ماند. آیا رضا می تواند با پسرش کنار بیاید؟ آیا بهار بر می گردد؟",
+    "url": "",
+    "addedAt": 1796152127389,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1796152122763-0-img-20261201-223720-685.jpg"
+    ],
+    "links": [
+      {
+        "label": "estekhar.480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/film/estekhar.480.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
