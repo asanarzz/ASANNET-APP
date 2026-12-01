@@ -625,7 +625,7 @@
             <input type="url" id="pxa-url" placeholder="https://raw.githubusercontent.com/…/socks5.txt" style="direction:ltr; text-align:left;">
             <div style="display:flex; gap:8px; margin-top:8px;">
               <div style="flex:1;"><label>نوعِ خط‌های بدون پیشوند</label>
-                <select id="pxa-type"><option value="socks5">SOCKS5</option><option value="http">HTTP</option></select></div>
+                <select id="pxa-type"><option value="socks5">SOCKS5</option><option value="http">HTTP</option><option value="xray">V2Ray (vless / vmess / trojan / ss)</option></select></div>
               <div style="flex:1;"><label>حداکثر از این لیست</label>
                 <input type="text" id="pxa-max" value="300" style="direction:ltr; text-align:left;"></div>
             </div>
@@ -650,6 +650,28 @@
               <button class="btn-outline btn-small" id="btn-pxa-run">همین الان اجرا کن</button>
             </div>
             <div id="pxa-info" class="muted" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>کانفیگ‌های V2Ray (برای اینستاگرام و سایت‌های فیلترشده)</h2>
+          <p class="muted">
+            کانفیگ‌هایی که از تلگرام یا هر جای دیگر داری (لینک‌هایی که با <b>vless://</b> ، <b>vmess://</b> ، <b>trojan://</b> یا <b>ss://</b> شروع می‌شوند) را اینجا بچسبان.
+            اپ آن‌ها را خودکار می‌گیرد، تست می‌کند و سالم‌ها را اول نشان می‌دهد؛ لازم نیست کاربر چیزی وارد کند.
+            منبع‌های خودکار (آدرس فایل لیست) را هم از کارت بالا با نوع «V2Ray» اضافه کن.
+            (اول باید فایل <b>supabase_xray.sql</b> را در Supabase اجرا کرده باشی.)
+          </p>
+          <div id="pxx-count" class="muted" style="margin-bottom:8px;">در حال بارگذاری…</div>
+          <label>لینک‌ها (هر کدام در یک خط، یا یک‌جا هرچقدر)</label>
+          <textarea id="pxx-text" rows="6" placeholder="vless://…&#10;vmess://…&#10;trojan://…" style="direction:ltr; text-align:left;"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="btn-small" id="btn-pxx-add">افزودن کانفیگ‌ها</button>
+            <button class="btn-outline btn-small" id="btn-pxx-file">بارگذاری از فایل</button>
+            <input type="file" id="pxx-file" accept=".txt,text/plain" class="hidden">
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; border-top:1px solid rgba(128,128,128,.25); padding-top:12px;">
+            <button class="btn-danger btn-small" id="btn-pxx-del-auto">حذف کانفیگ‌های خودکار</button>
+            <button class="btn-danger btn-small" id="btn-pxx-del-all">حذف همه‌ی کانفیگ‌ها</button>
           </div>
         </div>
 
@@ -3744,6 +3766,7 @@ async function pxLoad() {
     pxRows = await res.json();
     pxRender();
     pxaLoad();
+    pxxLoad();
   } catch (e) {
     $('px-list').innerHTML = '<div class="empty-msg">خطا در بارگذاری پروکسی‌ها</div>';
     toast(e.message, 'error');
@@ -4028,7 +4051,7 @@ async function pxaLoad() {
       <div class="item" style="flex-wrap:wrap; ${r.enabled ? '' : 'opacity:.55;'}">
         <div class="info" style="min-width:55%;">
           <div class="t" style="direction:ltr; text-align:right; word-break:break-all;">${escapeHtml(r.url)}</div>
-          <div class="d">${r.type === 'http' ? 'HTTP' : 'SOCKS5'} • حداکثر ${escapeHtml(String(r.max_count))} •
+          <div class="d">${r.type === 'http' ? 'HTTP' : r.type === 'xray' ? 'V2Ray' : 'SOCKS5'} • حداکثر ${escapeHtml(String(r.max_count))} •
             آخرین اجرا: ${escapeHtml(pxaFmtTime(r.last_run))}${r.last_run ? ' • ' + escapeHtml(String(r.last_found || 0)) + ' پیدا، ' + escapeHtml(String(r.last_added || 0)) + ' جدید • ' + escapeHtml(r.last_status || '') : ''}</div>
         </div>
         <div class="actions">
@@ -4170,6 +4193,78 @@ $('btn-pxa-run').addEventListener('click', pxaRun);
 $('pxa-sources').addEventListener('click', (e) => {
   const b = e.target.closest('[data-pxa-act]');
   if (b) pxaAction(b.getAttribute('data-pxa-act'), b.getAttribute('data-id'));
+});
+
+
+// ───────── کانفیگ‌های V2Ray ─────────
+function pxxDecodeB64(t) {
+  try {
+    const clean = t.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (clean.length < 8) return '';
+    const pad = clean + '='.repeat((4 - clean.length % 4) % 4);
+    return new TextDecoder('utf-8').decode(Uint8Array.from(atob(pad), (c) => c.charCodeAt(0)));
+  } catch (e) { return ''; }
+}
+
+function pxxExtract(text) {
+  const re = /(?:vless|vmess|trojan|ss):\/\/[^\s"'<>`]+/gi;
+  let found = text.match(re) || [];
+  if (!found.length) found = pxxDecodeB64(text).match(re) || [];
+  return [...new Set(found.map((l) => l.replace(/[,;).]+$/, '')))].filter((l) => l.length < 3900);
+}
+
+async function pxxLoad() {
+  const box = $('pxx-count');
+  try {
+    const res = await adsFetch('/rest/v1/xray_links?select=manual&limit=5000');
+    if (!res.ok) throw new Error('جدول پیدا نشد (' + res.status + ') — فایل supabase_xray.sql را اجرا کرده‌ای؟');
+    const rows = await res.json();
+    const manual = rows.filter((r) => r.manual).length;
+    box.textContent = 'کل کانفیگ‌ها: ' + rows.length + ' • دستی (از پنل): ' + manual + ' • خودکار (از منبع‌ها): ' + (rows.length - manual);
+  } catch (e) { box.textContent = e.message; }
+}
+
+async function pxxAdd() {
+  const links = pxxExtract($('pxx-text').value);
+  if (!links.length) { toast('هیچ لینک V2Ray پیدا نشد', 'error'); return; }
+  const btn = $('btn-pxx-add');
+  btn.disabled = true;
+  try {
+    for (let i = 0; i < links.length; i += 200) {
+      const chunk = links.slice(i, i + 200).map((link) => ({ link, manual: true }));
+      const res = await adsFetch('/rest/v1/xray_links?on_conflict=link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(chunk),
+      });
+      if (!res.ok) throw new Error('ذخیره ناموفق بود (' + res.status + ')');
+    }
+    $('pxx-text').value = '';
+    toast(links.length + ' کانفیگ ذخیره شد', 'success');
+    pxxLoad();
+  } catch (e) { toast(e.message, 'error'); }
+  finally { btn.disabled = false; }
+}
+
+async function pxxDelete(onlyAuto) {
+  if (!confirm(onlyAuto ? 'همه‌ی کانفیگ‌های خودکار پاک شوند؟ (دستی‌ها می‌مانند)' : 'همه‌ی کانفیگ‌ها پاک شوند؟')) return;
+  try {
+    const res = await adsFetch('/rest/v1/xray_links?' + (onlyAuto ? 'manual=eq.false' : 'id=gt.0'), { method: 'DELETE' });
+    if (!res.ok) throw new Error('حذف ناموفق بود (' + res.status + ')');
+    toast('انجام شد', 'success');
+    pxxLoad();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+$('btn-pxx-add').addEventListener('click', pxxAdd);
+$('btn-pxx-del-auto').addEventListener('click', () => pxxDelete(true));
+$('btn-pxx-del-all').addEventListener('click', () => pxxDelete(false));
+$('btn-pxx-file').addEventListener('click', () => $('pxx-file').click());
+$('pxx-file').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  $('pxx-text').value = await f.text();
+  e.target.value = '';
 });
 
 $('btn-px-logout').addEventListener('click', pxLogout);
