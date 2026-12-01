@@ -84255,5 +84255,25 @@
     ],
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1796152883892",
+    "type": "video",
+    "title": "جزایر قناری",
+    "description": "دانلود  فیلم #جزایر_قناری\n\n#نسخه _اکران_انلاین \nژانر: #کمدی | #خانوادگی \nسال تولید: 1403\nسال انتشار: 1404\nبازیگران: پژمان جمشیدی، رویا میرعلمی، بهرنگ علوی، بیژن بنفشه‌خواه، غلامرضا نیکخواه، امیرمهدی ژوله، رویا وحدتی، فرزانه قاسم‌پور و...\nکارگردان: عادل معصومیان\nخلاصه داستان: منوچ رئیس مافیای مواد مخدر، رضایت به آزادی موقت بیژن و نعیم از زندان می‌دهد تا کار نیمه تمام خود را تمام کنند..",
+    "url": "",
+    "addedAt": 1796152883892,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1796152870337-0-img-20261201-224449-221.jpg"
+    ],
+    "links": [
+      {
+        "label": "jazayer.ghenari_480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/film/jazayer.ghenari_480.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
