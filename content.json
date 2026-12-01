@@ -84235,5 +84235,25 @@
     ],
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1796152411561",
+    "type": "video",
+    "title": "سال گربه",
+    "description": "دانلود فیلم #سال_گربه\n\nژانر: #کمدی | #درام \nسال تولید: 1402\nسال انتشار: 1403\n\nبازیگران: بهرام افشاری، سارا بهرامی، هومن برق‌نورد، شبنم قربانی، علی اوجی، رضا رشیدپور، حمید معصومی‌نژاد، لادن ژاوه وند، مرتضی تقی‌زاده، نوشین تبریزی، پیام پروین جاه و...\n\nکارگردان: مصطفی تقی‌زاده\n\nخلاصه داستان: داستان مردی متولد سال گربه است که تکرار این سال برای خودش سرشار از خوش‌شانسی و برای همه اطرافیانش اتفاقات بد به همراه دارد، و این باعث ایجاد موقعیت‌های خنده‌‌دار و در عین حال ترسناک می‌شود...",
+    "url": "",
+    "addedAt": 1796152411561,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1796152385025-0-img-20261201-224205-115.jpg"
+    ],
+    "links": [
+      {
+        "label": "sale-gorbeh-480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/film/sale-gorbeh-480.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
