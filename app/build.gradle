@@ -14,7 +14,7 @@ android {
         versionCode 294
         versionName "5.5.4"
 
-        // فقط پردازنده‌های واقعی گوشی؛ کتابخانه‌ی ONNX برای x86 و شبیه‌ساز حجم بی‌خودی اضافه می‌کرد
+        // موتور V2Ray (در صورت وجود app/libs/libv2ray.aar) فقط برای گوشی‌های ARM نگه داشته شود تا حجم اپ نصف شود
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'
         }
@@ -58,6 +58,9 @@ android {
 }
 
 dependencies {
+    // موتور V2Ray/Xray: هر فایل .aar داخل app/libs خودکار اضافه می‌شود.
+    // برای حذف کامل موتور (کم کردن حجم اپ) فقط فایل app/libs/libv2ray.aar را پاک کن؛ به هیچ کد دیگری دست نزن.
+    implementation fileTree(dir: 'libs', include: ['*.aar'])
     implementation 'androidx.core:core-ktx:1.13.1'
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.google.android.material:material:1.12.0'
