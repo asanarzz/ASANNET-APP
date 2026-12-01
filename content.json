@@ -84215,5 +84215,25 @@
     ],
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1796152259316",
+    "type": "video",
+    "title": "ناپلئون در باغ زردآلو",
+    "description": "فیلم جدید #ناپلئون_در_باغ_زردآلو\n\n🌎 محصـول : 1404 ایران - اکران ۱۴۰۵\n🎭 ژانر : #کمدی ، #اجتماعی\n\n👔 کارگردان : حامد محمدی\n\n👥 بازیگران : سعید آقاخانی، امیر جعفری، غلامرضا نیکخواه، ناهید مسلمی، امید روحانی، یوسف تیموری، شادی خلیلی، قاسم زارع، نیما نوری‌زاده، سعید مرادی و...\n‌.\n\n📝 خلاصه داستان : داستان آقا بهمن و آقا یحیی است که در زندان، نقشه بزرگترین دزدی عمرشان را می‌کشند تا بارشان را برای همیشه ببندند...",
+    "url": "",
+    "addedAt": 1796152259316,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1796152254404-0-img-20261201-223927-969.jpg"
+    ],
+    "links": [
+      {
+        "label": "napoleon-dar-bagh-pzardaloo-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/film/napoleon-dar-bagh-zardaloo-480.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
