@@ -1,1 +1,318 @@
+فهرست فونت‌ها و اطلاعات حق‌نشر ثبت‌شده داخل خود فایل فونت‌ها
+توجه: این فهرست مجوز استفاده یا بازتوزیع نیست؛ مجوز هر فونت را باید از سازنده‌اش تأیید کنید.
+
+== فونت‌های فارسی ==
+fa/0_Arabic_Style.ttf | 0 Arabic Style Regular | HamiSoft 2007
+fa/0_Aria.ttf | 0 Aria Regular | HamiSoft 2007
+fa/0_Arshia.ttf | 0 Arshia Regular | HamiSoft 2007
+fa/0_Aseman.ttf | 0 Aseman Regular | HamiSoft 2007
+fa/0_Aseman_Italic.ttf | 0 Aseman Italic Italic | HamiSoft 2007
+fa/0_Badr.ttf | 0 Badr Regular | HamiSoft 2007
+fa/0_Badr_Bold.ttf | 0 Badr Bold Bold | HamiSoft 2007
+fa/0_Baran.ttf | 0 Baran Regular | HamiSoft 2007
+fa/0_Baran_Italic.ttf | 0 Baran Italic Italic | HamiSoft 2007
+fa/0_Baran_Outline.ttf | 0 Baran Outline Normal | HamiSoft 2007
+fa/0_Bardiya.ttf | 0 Bardiya Regular | HamiSoft 2007
+fa/0_Bardiya_Bold.ttf | 0 Bardiya Bold Bold | HamiSoft 2007
+fa/0_Compset.ttf | 0 Compset Regular | HamiSoft 2007
+fa/0_Compset_Bold.ttf | 0 Compset Bold Bold | HamiSoft 2007
+fa/0_Davat.ttf | 0 Davat Regular | HamiSoft 2007
+fa/0_Digital_Bold.ttf | 0 Digital Bold Bold | HamiSoft 2007
+fa/0_Elham.ttf | 0 Elham Regular | HamiSoft 2007
+fa/0_Elm.ttf | 0 Elm Regular | HamiSoft 2007
+fa/0_Elm_Italic.ttf | 0 Elm Italic Italic | HamiSoft 2007
+fa/0_Esfehan_Bold.ttf | 0 Esfehan Bold Bold | HamiSoft 2007
+fa/0_Fantezy.ttf | 0 Fantezy Regular | HamiSoft 2007
+fa/0_Farnaz.ttf | 0 Farnaz Regular | HamiSoft 2007
+fa/0_Ferdosi.ttf | 0 Ferdosi Regular | HamiSoft 2007
+fa/0_Hamid.ttf | 0 Hamid Regular | HamiSoft 2007
+fa/0_Helal.ttf | 0 Helal Regular | HamiSoft 2007
+fa/0_Homa.ttf | 0 Homa Regular | HamiSoft 2007
+fa/0_Jadid_Bold.ttf | 0 Jadid Bold Bold | HamiSoft 2007
+fa/0_Kaj.ttf | 0 Kaj Regular | HamiSoft 2007
+fa/0_Kamand_Bold.ttf | 0 Kamand Bold Bold | HamiSoft 2007
+fa/0_Kamran.ttf | 0 Kamran Regular | HamiSoft 2007
+fa/0_Karim.ttf | 0 Karim Regular | HamiSoft 2007
+fa/0_Karim_Bold.ttf | 0 Karim Bold Bold | HamiSoft 2007
+fa/0_Khodkar_Bold.ttf | 0 Khodkar Bold Bold | HamiSoft 2007
+fa/0_Koodak_Bold.ttf | 0 Koodak Bold Bold | HamiSoft 2007
+fa/0_Koodak_Outline.ttf | 0 Koodak Outline Regular | HamiSoft 2007
+fa/0_Lotus_Bold.ttf | 0 Lotus Bold Bold | HamiSoft 2007
+fa/0_Mahsa.ttf | 0 Mahsa Regular | HamiSoft 2007
+fa/0_Majid_Shadow.ttf | 0 Majid Shadow Normal | HamiSoft 2007
+fa/0_Mashhad.ttf | 0 Mashhad Regular | HamiSoft 2007
+fa/0_Mashhad_Bold.ttf | 0 Mashhad Bold Bold | HamiSoft 2007
+fa/0_Mehr_Bold.ttf | 0 Mehr Bold Bold | HamiSoft 2007
+fa/0_Narenj.ttf | 0 Narenj Regular | HamiSoft 2007
+fa/0_Narm.ttf | 0 Narm Regular | HamiSoft 2007
+fa/0_Nasim_Bold.ttf | 0 Nasim Bold Bold | HamiSoft 2007
+fa/0_Nazanin.ttf | 0 Nazanin Regular | HamiSoft 2007
+fa/0_Nazanin_Bold.ttf | 0 Nazanin Bold Bold | HamiSoft 2007
+fa/0_Nikoo.ttf | 0 Nikoo Regular | HamiSoft 2007
+fa/0_Nikoo_Italic.ttf | 0 Nikoo Italic Italic | HamiSoft 2007
+fa/0_Rose.ttf | 0 Rose Regular | HamiSoft 2007
+fa/0_Roya.ttf | 0 Roya Regular | HamiSoft 2007
+fa/0_Roya_Bold.ttf | 0 Roya Bold Bold | HamiSoft 2007
+fa/0_Sahar.ttf | 0 Sahar Regular | HamiSoft 2007
+fa/0_Sara.ttf | 0 Sara Regular | HamiSoft 2007
+fa/0_Sepideh.ttf | 0 Sepideh Regular | HamiSoft 2007
+fa/0_Setareh.ttf | 0 Setareh Regular | HamiSoft 2007
+fa/0_Setareh_Bold.ttf | 0 Setareh Bold Bold | HamiSoft 2007
+fa/0_Shadi.ttf | 0 Shadi Regular | HamiSoft 2007
+fa/0_Shiraz.ttf | 0 Shiraz Regular | HamiSoft 2007
+fa/0_Shiraz_Italic.ttf | 0 Shiraz Italic Italic | HamiSoft 2007
+fa/0_Sina_Bold.ttf | 0 Sina Bold Bold | HamiSoft 2007
+fa/0_Soroosh.ttf | 0 Soroosh Regular | HamiSoft 2007
+fa/0_Tabassom.ttf | 0 Tabassom Regular | HamiSoft 2007
+fa/0_Tannaz_Bold.ttf | 0 Tannaz Bold Bold | HamiSoft 2007
+fa/0_Tehran.ttf | 0 Tehran Regular | HamiSoft 2007
+fa/0_Titr_Bold.ttf | 0 Titr Bold Bold | HamiSoft 2007
+fa/0_Traffic.ttf | 0 Traffic Regular | HamiSoft 2007
+fa/0_Traffic_Bold.ttf | 0 Traffic Bold Bold | HamiSoft 2007
+fa/0_Yagut.ttf | 0 Yagut Regular | HamiSoft 2007
+fa/0_Yagut_Bold.ttf | 0 Yagut Bold Bold | HamiSoft 2007
+fa/0_Yekan.ttf | 0 Yekan Regular | HamiSoft 2007
+fa/0_Zaman.ttf | 0 Zaman Regular | HamiSoft 2007
+fa/0_Zar.ttf | 0 Zar Regular | HamiSoft 2007
+fa/0_Zar_Bold.ttf | 0 Zar Bold Bold | HamiSoft 2007
+fa/0_Ziba.ttf | 0 Ziba Regular | HamiSoft 2007
+fa/A_Noor.ttf | A Noor Regular | 
+fa/A_Noor_Bold.ttf | A Noor Bold | 
+fa/B_Arabics_Style.ttf | B Arabic Style Regular | (c) 2000 Borna Rayaneh
+fa/B_Arshia.ttf | B Arshia Regular | (c) 2000 Borna Rayaneh
+fa/B_Aseman.ttf | B Aseman Regular | (c) 2000 Borna Rayaneh
+fa/B_Aseman_Italic.ttf | B Aseman Italic | (c) 2000 Borna Rayaneh
+fa/B_Badr.ttf | B Badr Regular | (c) 2000 Borna Rayaneh
+fa/B_Badr_Bold.ttf | B Badr Bold | (c) 2000 Borna Rayaneh
+fa/B_Baran.ttf | B Baran Regular | (c) 2000 Borna Rayaneh
+fa/B_Baran_Italic.ttf | B Baran Italic | (c) 2000 Borna Rayaneh
+fa/B_Baran_Outline.ttf | B Baran Outline Regular | (c) 2000 Borna Rayaneh
+fa/B_Baran_Outline_Italic.ttf | B Baran Outline Italic | (c) 2000 Borna Rayaneh
+fa/B_Bardiya.ttf | B Bardiya Regular | (c) 2000 Borna Rayaneh
+fa/B_Bardiya_Bold.ttf | B Bardiya Bold | (c) 2000 Borna Rayaneh
+fa/B_Compset.ttf | B Compset Regular | (c) 2000 Borna Rayaneh
+fa/B_Compset_Bold.ttf | B Compset Bold | (c) 2000 Borna Rayaneh
+fa/B_Davat.ttf | B Davat Regular | (c) 2000 Borna Rayaneh
+fa/B_Elham.ttf | B Elham Regular | (c) 2000 Borna Rayaneh
+fa/B_Elm.ttf | B Elm Regular | (c) 2000 Borna Rayaneh
+fa/B_Elm_Border.ttf | B Elm Border Regular | (c) 2000 Borna Rayaneh
+fa/B_Elm_Italic.ttf | B Elm Italic | (c) 2000 Borna Rayaneh
+fa/B_Esfehan_Bold.ttf | B Esfehan Bold | (c) 2000 Borna Rayaneh
+fa/B_Fantezy.ttf | B Fantezy Regular | (c) 2000 Borna Rayaneh
+fa/B_Farnaz.ttf | B Farnaz Regular | (c) 2000 Borna Rayaneh
+fa/B_Ferdosi.ttf | B Ferdosi Regular | (c) 2000 Borna Rayaneh
+fa/B_Hamid.ttf | B Hamid Regular | (c) 2000 Borna Rayaneh
+fa/B_Helal.ttf | B Helal Regular | (c) 2000 Borna Rayaneh
+fa/B_Homa.ttf | B Homa Regular | (c) 2000 Borna Rayaneh
+fa/B_Jadid_Bold.ttf | B Jadid Bold | (c) 2000 Borna Rayaneh
+fa/B_Kaj.ttf | B Kaj Regular | (c) 2000 Borna Rayaneh
+fa/B_Kamran.ttf | B Kamran Regular | (c) 2000 Borna Rayaneh
+fa/B_Kamran_Bold.ttf | B Kamran Bold | (c) 2000 Borna Rayaneh
+fa/B_Kamran_Outline.ttf | B Kamran Outline Regular | (c) 2000 Borna Rayaneh
+fa/B_Karim.ttf | B Karim Regular | (c) 2000 Borna Rayaneh
+fa/B_Karim_Bold.ttf | B Karim Bold | (c) 2000 Borna Rayaneh
+fa/B_Kidnap.ttf | B Kidnap Regular | (c) 2000 Borna Rayaneh
+fa/B_Koodak_Bold.ttf | B Koodak Bold | (c) 2000 Borna Rayaneh
+fa/B_Koodak_Outline.ttf | B Koodak Outline Regular | (c) 2000 Borna Rayaneh
+fa/B_Lotus.ttf | B Lotus Regular | (c) 2000 Borna Rayaneh
+fa/B_Lotus_Bold.ttf | B Lotus Bold | (c) 2000 Borna Rayaneh
+fa/B_Mah.ttf | B Mah Regular | (c) 2000 Borna Rayaneh
+fa/B_Majid_Shadow.ttf | B Majid Shadow Regular | (c) 2000 Borna Rayaneh
+fa/B_Mashhad.ttf | B Mashhad Regular | (c) 2000 Borna Rayaneh
+fa/B_Mashhad_Bold.ttf | B Mashhad Bold | (c) 2000 Borna Rayaneh
+fa/B_Mashhad_BoldItalic.ttf | B Mashhad BoldItalic | (c) 2000 Borna Rayaneh
+fa/B_Mashhad_Italic.ttf | B Mashhad Italic | (c) 2000 Borna Rayaneh
+fa/B_Mehr_Bold.ttf | B Mehr Bold | (c) 2000 Borna Rayaneh
+fa/B_Mitra.ttf | B Mitra Regular | (c) 2000 Borna Rayaneh
+fa/B_Mitra_Bold.ttf | B Mitra Bold | (c) 2000 Borna Rayaneh
+fa/B_Narenj.ttf | B Narenj Regular | (c) 2000 Borna Rayaneh
+fa/B_Nasim_Bold.ttf | B Nasim Bold | (c) 2000 Borna Rayaneh
+fa/B_Nazanin.ttf | B Nazanin Regular | (c) 2000 Borna Rayaneh
+fa/B_Nazanin_Bold.ttf | B Nazanin Bold | (c) 2000 Borna Rayaneh
+fa/B_Nazann_Outline.ttf | B Nazanin Outline Regular | (c) 2000 Borna Rayaneh
+fa/B_Niki_Border.ttf | B Niki Border   | (c) 2000 Borna Rayaneh
+fa/B_Niki_Border_Italic.ttf | B Niki Border Italic | (c) 2000 Borna Rayaneh
+fa/B_Niki_Outline.ttf | B Niki Outline Regular | (c) 2000 Borna Rayaneh
+fa/B_Niki_Outline_Italic.ttf | B Niki Outline Italic | (c) 2000 Borna Rayaneh
+fa/B_Niki_Shadow.ttf | B Niki Shadow Regular | (c) 2000 Borna Rayaneh
+fa/B_Niki_Shadow_Italic.ttf | B Niki Shadow Italic | (c) 2000 Borna Rayaneh
+fa/B_Nikoo.ttf | B Nikoo Regular | (c) 2000 Borna Rayaneh
+fa/B_Nikoo_Italic.ttf | B Nikoo Italic | (c) 2000 Borna Rayaneh
+fa/B_Rose.ttf | B Rose Regular | (c) 2000 Borna Rayaneh
+fa/B_Roya.ttf | B Roya Regular | (c) 2000 Borna Rayaneh
+fa/B_Roya_Bold.ttf | B Roya Bold | (c) 2000 Borna Rayaneh
+fa/B_Sahar.ttf | B Sahar Regular | (c) 2000 Borna Rayaneh
+fa/B_Sara.ttf | B Sara Regular | (c) 2000 Borna Rayaneh
+fa/B_Sepideh.ttf | B Sepideh Regular | (c) 2000 Borna Rayaneh
+fa/B_Sepideh_Outline.ttf | B Sepideh Outline Regular | (c) 2000 Borna Rayaneh
+fa/B_Setareh.ttf | B Setareh Regular | (c) 2000 Borna Rayaneh
+fa/B_Setareh_Bold.ttf | B Setareh Bold | (c) 2000 Borna Rayaneh
+fa/B_Shadi.ttf | B Shadi Regular | (c) 2000 Borna Rayaneh
+fa/B_Shiraz.ttf | B Shiraz Regular | (c) 2000 Borna Rayaneh
+fa/B_Shiraz_Italic.ttf | B Shiraz Italic | (c) 2000 Borna Rayaneh
+fa/B_Sina_Bold.ttf | B Sina Bold | (c) 2000 Borna Rayaneh
+fa/B_Tabassom.ttf | B Tabassom Regular | (c) 2000 Borna Rayaneh
+fa/B_Tahoma.ttf | BTahoma Regular | Typeface and data © 1995-1997 Microsoft Corporation. All Rights Reserved.
+fa/B_Tahoma_Bold.ttf | B Tahoma Bold | Typeface and data © 1995-1997 Microsoft Corporation. All Rights Reserved.
+fa/B_Tawfig_Outline.ttf | B Tawfig Outline Regular | (c) 2000 Borna Rayaneh
+fa/B_Tehran.ttf | B Tehran Regular | (c) 2000 Borna Rayaneh
+fa/B_Tehran_Italic.ttf | B Tehran Italic | (c) 2000 Borna Rayaneh
+fa/B_Titr_Bold.ttf | B Titr Bold | (c) 2000 Borna Rayaneh
+fa/B_Traffic.ttf | B Traffic Regular | (c) 2000 Borna Rayaneh
+fa/B_Traffic_Bold.ttf | B Traffic Bold | (c) 2000 Borna Rayaneh
+fa/B_Yagut.ttf | B Yagut Regular | (c) 2000 Borna Rayaneh
+fa/B_Yagut_Bold.ttf | B Yagut Bold | (c) 2000 Borna Rayaneh
+fa/B_Yekan.ttf | B Yekan Regular | (c) 2000 Borna Rayaneh
+fa/B_Zaman.ttf | B Zaman Regular | (c) 2000 Borna Rayaneh
+fa/B_Zar.ttf | B Zar Regular | (c) 2000 Borna Rayaneh
+fa/B_Zar_Bold.ttf | B Zar Bold | (c) 2000 Borna Rayaneh
+fa/B_Ziba.ttf | B Ziba Regular | (c) 2000 Borna Rayaneh
+fa/DecoType_Naskh.ttf | DecoType Naskh Regular | ^ Original Font By  >DECOTYPE<  ^ Modified By Mojtaba Kia 2007  ===================================    Visit http://www.forum.p30world.com For More Fonts  =====
+fa/DecoType_Naskh_Extensions.ttf | DecoType Naskh Extensions Regular | ^ Original Font By  >DECOTYPE<  ^ Modified By Mojtaba Kia 2007  ===================================    Visit http://www.forum.p30world.com For More Fonts  =====
+fa/DecoType_Naskh_Special.ttf | DecoType Naskh Special Regular | ^ Original Font By  >DECOTYPE<  ^ Modified By Mojtaba Kia 2007  ===================================    Visit http://www.forum.p30world.com For More Fonts  =====
+fa/DecoType_Naskh_Swashes.ttf | DecoType Naskh Swashes Regular | ^ Original Font By  >DECOTYPE<  ^ Modified By Mojtaba Kia 2007  ===================================    Visit http://www.forum.p30world.com For More Fonts  =====
+fa/DecoType_Naskh_Variants.ttf | DecoType Naskh Variants Regular | ^ Original Font By  >DECOTYPE<  ^ Modified By Mojtaba Kia 2007  ===================================    Visit http://www.forum.p30world.com For More Fonts  =====
+fa/Far_Johar.ttf | Far.Johar Regular | (c) by Abolfazl Seilsepour - +98 912 591 3420  -  seilsepor@yahoo.com
+fa/IRAban.ttf | IRAban Regular | http://www.scict.ir
+fa/IRAmir.ttf | IRAmir Regular | http://www.scict.ir
+fa/IRArshia.ttf | IRArshia Regular | http://www.scict.ir
+fa/IRBadr.ttf | IRBadr Regular | http://www.scict.ir
+fa/IRBadrBold.ttf | IRBadr Bold | http://www.scict.ir
+fa/IRBadrIranic.ttf | IRBadr Italic | http://www.scict.ir
+fa/IRCompset.ttf | IRCompset Regular | http://www.scict.ir
+fa/IRCompsetBold.ttf | IRCompset Bold | http://www.scict.ir
+fa/IRCompsetIranic.ttf | IRCompset Italic | http://www.scict.ir
+fa/IRDastNevis.ttf | IRDast Nevis Regular | http://www.scict.ir
+fa/IRDavat.ttf | IRDavat Regular | http://www.scict.ir
+fa/IRElham.ttf | IRElham Regular | http://www.scict.ir
+fa/IREntezar.ttf | IREntezar Regular | http://www.scict.ir
+fa/IRFarnaz.ttf | IRFarnaz Regular | http://www.scict.ir
+fa/IRFerdosi.ttf | IRFerdosi Regular | http://www.scict.ir
+fa/IRHoma.ttf | IRHoma Regular | http://www.scict.ir
+fa/IRJadid.ttf | IRJadid Regular | http://www.scict.ir
+fa/IRKamran.ttf | IRKamran Regular | http://www.scict.ir
+fa/IRKhorasan.ttf | IRKhorasan Regular | http://www.scict.ir
+fa/IRKoodak.ttf | IRKoodak Regular | http://www.scict.ir
+fa/IRLotus.ttf | IRLotus Regular | http://www.scict.ir
+fa/IRLotusBold.ttf | IRlotus Bold | http://www.scict.ir
+fa/IRLotusIranic.ttf | IRLotus Italic | http://www.scict.ir
+fa/IRMaryam.ttf | IRMaryam Regular | http://www.scict.ir
+fa/IRMashhad.ttf | IRMashhad Regular | http://www.scict.ir
+fa/IRMehr.ttf | IRMehr Regular | http://www.scict.ir
+fa/IRMitra.ttf | IRMitra Regular | http://www.scict.ir
+fa/IRMitraBold.ttf | IRMitra Bold | http://www.scict.ir
+fa/IRMitraIranic.ttf | IRMitra Italic | http://www.scict.ir
+fa/IRMomtaz.ttf | IRMomtaz Regular | http://www.scict.ir
+fa/IRNarges.ttf | IRNarges Regular | http://www.scict.ir
+fa/IRNaskh.ttf | IRNaskh Regular | http://www.scict.ir
+fa/IRNazanin.ttf | IRNazanin Regular | http://www.scict.ir
+fa/IRNazaninBold.ttf | IRNazanin Bold | http://www.scict.ir
+fa/IRNazaninIranic.ttf | IRNazanin Italic | http://www.scict.ir
+fa/IRNazli.ttf | IRNazli Regular | http://www.scict.ir
+fa/IRNazliBold.ttf | IRNazli Bold | http://www.scict.ir
+fa/IRPooya.ttf | IRPooya Regular | http://www.scict.ir
+fa/IRRoya.ttf | IRRoya Regular | http://www.scict.ir
+fa/IRRoyaBold.ttf | IRRoya Bold | http://www.scict.ir
+fa/IRRoyaIranic.ttf | IRRoya Italic | http://www.scict.ir
+fa/IRShiraz.ttf | IRShiraz Regular | http://www.scict.ir
+fa/IRSina.ttf | IRSina Regular | http://www.scict.ir
+fa/IRTabassom.ttf | IRTabassom Regular | http://www.scict.ir
+fa/IRTehran.ttf | IRTehran Regular | http://www.scict.ir
+fa/IRTerafik.ttf | IRTerafik Regular | http://www.scict.ir
+fa/IRTerafikBold.ttf | IRTerafik Bold | http://www.scict.ir
+fa/IRTerafikIranic.ttf | IRTerafik Italic | http://www.scict.ir
+fa/IRTitr.ttf | IRTitr Regular | http://www.scict.ir
+fa/IRYakout.ttf | IRYakout Regular | http://www.scict.ir
+fa/IRYakoutBold.ttf | IRYakout Bold | http://www.scict.ir
+fa/IRYakoutIranic.ttf | IRYakout Italic | http://www.scict.ir
+fa/IRYekan.ttf | IRYekan Regular | http://www.scict.ir
+fa/IRYekanBold.ttf | IRYekan Bold | http://www.scict.ir
+fa/IRZar.ttf | IRZar Regular | http://www.scict.ir
+fa/IRZarBold.ttf | IRZar Bold | http://www.scict.ir
+fa/IRZarIranic.ttf | IRZar Italic | http://www.scict.ir
+fa/IRZeytoon.ttf | IRZeytoon Regular | http://www.scict.ir
+fa/IranNastaliq.ttf | IranNastaliq Regular | NOTIFICATION OF LICENSE AGREEMENT    This typeface is the property of scict.ir Copration and its use by you is covered under the terms of a license agreement. Y
+fa/Pak_Nastaleeq.ttf | Pak Nastaleeq Regular | Copyright (c) Center of Excellence for Urdu Informatics, 2005. All rights reserved.
+
+== فونت‌های انگلیسی ==
+en/Avonger.ttf | Avonger Regular | Enter_design © 2022
+en/Baggi_Script.ttf | Baggi Script | @luckascode2023
+en/Bammantoe.ttf | Bammantoe Regular | Copyright (c) 2017 by thirtypath. All rights reserved.
+en/Black_Ravens.ttf | Black Ravens Normal | 
+en/Bonnevarc.ttf | Bonnevarc Regular | Copyright (C) 2022 by UICreative. All Right Reserved
+en/Brilliant_Elegant.ttf | Brilliant Elegant Regular | Copyright (c) 2022, Brilliant Elegant, AV TYPE
+en/Brolink_Outline.ttf | Brolink Outline | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Brolink_Regular.ttf | Brolink Regular | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Brothership.ttf | Brothership Regular | 
+en/Callge.ttf | Callge Regular | Copyright (c) 2022 by Zamroni Hamzah. All rights reserved.
+en/Cantika_Beauty.ttf | Cantika Beauty Regular | ©Letternity 2021. All Rights Reserved
+en/Cantika_Beauty_Italic.ttf | Cantika Beauty Italic | ©Letternity 2021. All Rights Reserved
+en/Cowkids.ttf | Cowkids Regular | Copyright 2023 Weape Studio. All rights reserved.
+en/Cursive_Script.otf | Cursive Script Regular | Copyright (c) 2017 by Dirtyline Studio. All rights reserved.
+en/Cursive_Script.ttf | Cursive Script Regular | Copyright (c) 2017 by Dirtyline Studio. All rights reserved.
+en/Cursive_Script_alt.otf | Cursive Script Alt Regular | Copyright (c) 2017 by Dirtyline Studio. All rights reserved.
+en/Cursive_Script_alt.ttf | Cursive Script Alt Regular | Copyright (c) 2017 by Dirtyline Studio. All rights reserved.
+en/Danistagigs.otf | Danistagigs Regular | Enter_design © 2022
+en/Danistagigs.ttf | Danistagigs Regular | Enter_design © 2022
+en/FridayStuck.ttf | Friday Stuck Regular | Copyright (c) 2021 by Pineungtype. All rights reserved.
+en/Glorich_Black.ttf | Glorich Black | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Glorich_Bold.ttf | Glorich Bold | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Glorich_ExtraBold.ttf | Glorich ExtraBold | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Glorich_ExtraLight.ttf | Glorich Extra Light | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Glorich_Light.ttf | Glorich Light | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Glorich_Medium.ttf | Glorich Medium | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Glorich_Regular.ttf | Glorich Regular | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/Glorich_SemiBold.ttf | Glorich SemiBold | Copyright (c) 2020 by Sarid Ezra. All rights reserved.
+en/GraphitePro_Bold.ttf | Graphite Pro Bold | Copyright © 2021 by foxtype. All rights reserved.
+en/GraphitePro_ExtraBold.ttf | Graphite Pro ExtraBold | Copyright © 2021 by foxtype. All rights reserved.
+en/GraphitePro_ExtraLight.ttf | Graphite Pro ExtraLight | Copyright © 2021 by foxtype. All rights reserved.
+en/GraphitePro_Light.ttf | Graphite Pro Light | Copyright © 2021 by foxtype. All rights reserved.
+en/GraphitePro_Medium.ttf | Graphite Pro Medium | Copyright © 2021 by foxtype. All rights reserved.
+en/GraphitePro_Regular.ttf | Graphite Pro Regular | Copyright © 2021 by foxtype. All rights reserved.
+en/GraphitePro_SemiBold.ttf | Graphite Pro SemiBold | Copyright © 2021 by foxtype. All rights reserved.
+en/GraphitePro_Thin.ttf | Graphite Pro Thin | Copyright © 2021 by foxtype. All rights reserved.
+en/HIMALAYA_1.ttf | HIMALAYA Regular | Artnivora Std ©2022
+en/Janchuk.otf | Janchuk Regular | Copyright (c) 2018 by Visual Colony. All rights reserved.
+en/Jhon_Caretta.ttf | Jhon Caretta Regular | Typeface © Masa Fonts. 2022. All Rights Reserved
+en/Jiang.otf | Jiang Regular | Jiang © Igor Ovsyannykov 2022  All Rights Reserved
+en/Jiang.ttf | Jiang Regular | Jiang © Igor Ovsyannykov 2022  All Rights Reserved
+en/KLONDO.ttf | KLONDO Regular | TRI IRVAN PRAYOGA©️2022
+en/La_Rosse_Sans.ttf | La Rosse Sans Regular | https://creativemarket.com/maulanacreative
+en/La_Rosse_Script.ttf | La Rosse Script Regular | www.maulanacreative.net
+en/La_Rosse_Serif.ttf | La Rosse Serif Regular | www.maulanacreative.net
+en/MELIGOR.otf | MELIGOR Regular | MELIGOR © (yp7.studio). 2022. All Rights Reserved
+en/Malinsha_Distressed.ttf | Malinsha Distressed | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Malinsha_Normal.ttf | Malinsha Regular | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Niquitta_Mirzani_Sans.ttf | Niquitta Mirzani Sans Regular | Copyright (c) 2021 by Arterfak Project. All rights reserved.
+en/Niquitta_Mirzani_Script.ttf | Font 3 Regular | Copyright (c) 2021 by Arterfak Project. All rights reserved.
+en/Nirmana.ttf | Nirmana  Regular | Copyright (c) 2015 by Dirtyline Studio. All rights reserved.
+en/Nirmana_ss1.ttf | Nirmana SS1 Regular Regular | Copyright (c) 2015 by Dirtyline Studio. All rights reserved.
+en/Nirmana_ss2.ttf | Nirmana SS2 Regular Regular | Copyright (c) 2015 by Dirtyline Studio. All rights reserved.
+en/Nirmana_ss3.ttf | Nirmana SS3 Regular Regular | Copyright (c) 2015 by Dirtyline Studio. All rights reserved.
+en/Nirmana_ss4.ttf | Nirmana SS4 Regular Regular | Copyright (c) 2015 by Dirtyline Studio. All rights reserved.
+en/Nirmana_ss5.ttf | Nirmana SS5 Regular Regular | Copyright (c) 2015 by Dirtyline Studio. All rights reserved.
+en/Nirmana_swsh.ttf | Nirmana SWASH Regular Regular | Copyright (c) 2015 by Dirtyline Studio. All rights reserved.
+en/Novante.ttf | Novante Regular | 
+en/Rantika.ttf | Rantika Regular | Copyright (c) 2021 by Arterfak Project. All rights reserved.
+en/Romelio_Handwriting.ttf | Romelio Handwriting Regular | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Romelio_Sans.ttf | Romelio Sans Regular | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Rompies.ttf | Rompies Regular | 
+en/Rusthack.ttf | Rusthack Regular | Copyright (c) 2021 by Arterfak Project. All rights reserved.
+en/Rydero.ttf | Rydero Regular | Copyright © 2022 by Maulana Creative. All rights reserved.
+en/Sallomae.ttf | Sallomae Regular | Copyright (c) 2021 by Arterfak Project. All rights reserved.
+en/Scarecrow_Regular.ttf | Scarecrow Regular | Copyright © 2021 by Gitayogi. All rights reserved.
+en/Sharely.ttf | Sharely Regular | 
+en/The_Beard.ttf | The Beard Regular | Copyright (c) 2016 by Dirtyline Studio. All rights reserved.
+en/The_Beard_Slant.ttf | The Beard Slant Regular | Copyright (c) 2016 by Dirtyline Studio. All rights reserved.
+en/Trashbone.ttf | Trashbone Regular | 
+en/Wargate_Bold.ttf | Wargate Bold | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Wargate_Book.ttf | Wargate Book | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Wargate_Extra_Bold.ttf | Wargate ExtraBold | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Wargate_Light.ttf | Wargate Light | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Wargate_Normal.ttf | Wargate Normal | Copyright (c) 2020 by Arterfak Project. All rights reserved.
+en/Warpen.ttf | Warpen Regular | Albert_Kalingga © 2022
+en/Writing_Tresno.ttf | Writing Tresno Regular | Writing Tresno © Lettersiro 2020. All Rights Reserved
+en/Zaplin.ttf | Zaplin Regular | Copyright © 2022 by MaulanaCreative. All rights reserved.
+en/donita_script_regular.ttf | Donita Regular | mrletters_Muhammad Rizal
+en/thealiens.ttf | thealiens Regular | thealiens ©Almarkhatype 2020. All Rights Reserved
 
