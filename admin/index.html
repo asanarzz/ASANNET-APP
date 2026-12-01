@@ -658,12 +658,13 @@
           <p class="muted">
             کانفیگ‌هایی که از تلگرام یا هر جای دیگر داری (لینک‌هایی که با <b>vless://</b> ، <b>vmess://</b> ، <b>trojan://</b> یا <b>ss://</b> شروع می‌شوند) را اینجا بچسبان.
             اپ آن‌ها را خودکار می‌گیرد، تست می‌کند و سالم‌ها را اول نشان می‌دهد؛ لازم نیست کاربر چیزی وارد کند.
-            منبع‌های خودکار (آدرس فایل لیست) را هم از کارت بالا با نوع «V2Ray» اضافه کن.
+            <br><b>لینک گیت‌هاب (یا هر آدرس فایل لیست)</b> هم همین‌جا بچسبان (آدرسی که با <b>https://</b> شروع می‌شود): به‌عنوان منبع خودکار ذخیره می‌شود و مثل پروکسی‌ها <b>روزی ۲ بار</b> (با همان زمان‌بندی کارت بالا) کانفیگ‌های تازه‌اش گرفته می‌شود.
+            فرمت فایل: یک فایل متنی ساده که هر خطش یک لینک <b>vless:// vmess:// trojan:// ss://</b> است (فایل «اشتراک» base64 هم قبول است).
             (اول باید فایل <b>supabase_xray.sql</b> را در Supabase اجرا کرده باشی.)
           </p>
           <div id="pxx-count" class="muted" style="margin-bottom:8px;">در حال بارگذاری…</div>
           <label>لینک‌ها (هر کدام در یک خط، یا یک‌جا هرچقدر)</label>
-          <textarea id="pxx-text" rows="6" placeholder="vless://…&#10;vmess://…&#10;trojan://…" style="direction:ltr; text-align:left;"></textarea>
+          <textarea id="pxx-text" rows="6" placeholder="vless://…&#10;vmess://…&#10;یا آدرس فایل لیست: https://raw.githubusercontent.com/…" style="direction:ltr; text-align:left;"></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
             <button class="btn-small" id="btn-pxx-add">افزودن کانفیگ‌ها</button>
             <button class="btn-outline btn-small" id="btn-pxx-file">بارگذاری از فایل</button>
@@ -4225,11 +4226,34 @@ async function pxxLoad() {
 }
 
 async function pxxAdd() {
-  const links = pxxExtract($('pxx-text').value);
-  if (!links.length) { toast('هیچ لینک V2Ray پیدا نشد', 'error'); return; }
+  const raw = $('pxx-text').value;
+  const urls = [...new Set((raw.match(/https?:\/\/[^\s"'<>`]+/gi) || []).map((u) => u.replace(/[,;).]+$/, '')))];
+  const links = pxxExtract(raw);
+  if (!links.length && !urls.length) { toast('هیچ لینک V2Ray یا آدرس لیست پیدا نشد', 'error'); return; }
   const btn = $('btn-pxx-add');
   btn.disabled = true;
   try {
+    let srcAdded = 0;
+    if (urls.length) {
+      const cur = await adsFetch('/rest/v1/proxy_sources?select=url');
+      const have = new Set(cur.ok ? (await cur.json()).map((r) => r.url) : []);
+      for (const url of urls) {
+        if (have.has(url)) continue;
+        const r = await adsFetch('/rest/v1/proxy_sources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ url, type: 'xray', max_count: 300, enabled: true }),
+        });
+        if (!r.ok) throw new Error('ذخیره‌ی منبع ناموفق بود (' + r.status + ') — supabase_xray.sql اجرا شده؟');
+        srcAdded++;
+      }
+      if (typeof pxaLoad === 'function') pxaLoad();
+      if (!links.length) {
+        $('pxx-text').value = '';
+        toast(srcAdded ? srcAdded + ' منبع V2Ray اضافه شد؛ در اجرای بعدی (یا «اجرا همین الان» در کارت بالا) کانفیگ‌ها گرفته می‌شوند' : 'این آدرس‌ها از قبل بودند', 'success');
+        return;
+      }
+    }
     for (let i = 0; i < links.length; i += 200) {
       const chunk = links.slice(i, i + 200).map((link) => ({ link, manual: true }));
       const res = await adsFetch('/rest/v1/xray_links?on_conflict=link', {
