@@ -74,6 +74,15 @@ jobs:
 
           echo "نسخه‌ی قبلی: $CURRENT_NAME ($CURRENT_CODE)  ->  نسخه‌ی جدید: $NEW_NAME ($NEW_CODE)"
 
+      # کتابخانه‌ی بزرگ libv2ray.aar (بیشتر از ۲۵ مگابایت) داخل مخزن نیست؛ از بخش Releases دانلود می‌شود.
+      # اگر فایل دانلود نشود یا خراب باشد، بیلد همین‌جا با پیام روشن متوقف می‌شود.
+      - name: Download libv2ray.aar from release
+        run: |
+          mkdir -p app/libs
+          curl -fL --retry 3 -o app/libs/libv2ray.aar "https://github.com/asanarzz/ASANNET-APP/releases/download/libs-v1/libv2ray.aar"
+          ls -l app/libs/libv2ray.aar
+          unzip -tq app/libs/libv2ray.aar
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
