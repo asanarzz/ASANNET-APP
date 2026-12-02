@@ -50,7 +50,7 @@ class XraySheet(
     companion object {
         private const val MAX_ROWS = 80
         private const val AUTO_TRIES = 40
-        private const val TEST_MAX = 80      // در هر بار «تست همه» حداکثر چند کانفیگ
+        private const val TEST_MAX = 150     // در هر بار «تست همه» حداکثر چند کانفیگ
         private const val TEST_ENOUGH = 10   // با پیدا شدن این تعداد سالم تازه، تست متوقف می‌شود
     }
 
@@ -208,7 +208,16 @@ class XraySheet(
             busy = false
             progressText.text = ""
             if (ms != null) {
-                toast("وصل شد ✓  همه‌ی برنامه حالا از این کانفیگ رد می‌شود.")
+                val we = XrayManager.lastWebError
+                if (we == null) {
+                    toast("وصل شد ✓  همه‌ی برنامه حالا از این کانفیگ رد می‌شود.")
+                } else {
+                    AlertDialog.Builder(activity)
+                        .setTitle("وصل شد، اما…")
+                        .setMessage("اینستاگرام داخل مرورگر برنامه باز نشد.\n\nخطا: $we\n\nاین کانفیگ را رد کن و یک کانفیگ سبز دیگر امتحان کن (یا «اتصال خودکار» را بزن).")
+                        .setPositiveButton("باشه", null)
+                        .show()
+                }
             } else {
                 toast("وصل نشد: ${XrayManager.lastError ?: "نامشخص"}")
             }
@@ -218,6 +227,7 @@ class XraySheet(
     }
 
     private fun toggleTest() {
+        // (تست همه الان هر کانفیگ را داخل مرورگر برنامه هم امتحان می‌کند، پس کمی بیشتر طول می‌کشد)
         if (testJob?.isActive == true) {
             testJob?.cancel()
             return

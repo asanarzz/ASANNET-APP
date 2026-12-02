@@ -1,15 +1,25 @@
 package com.kafinet.asannet
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -21,6 +31,7 @@ import java.net.ServerSocket
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.coroutineContext
+import kotlin.coroutines.resume
 
 /**
  * اتصال با کانفیگ V2Ray: موتور Xray یک پروکسی SOCKS5 محلی (127.0.0.1) بالا می‌آورد و بقیه‌ی برنامه
@@ -45,6 +56,10 @@ object XrayManager {
 
     @Volatile
     var lastError: String? = null
+
+    /** اگر آخرین اتصال تست واقعی «اینستاگرام داخل مرورگر برنامه» را رد کرده باشد، متن خطا اینجاست. */
+    @Volatile
+    var lastWebError: String? = null
 
     val available: Boolean get() = XrayCore.available
 
@@ -116,13 +131,14 @@ object XrayManager {
      * و زمان پاسخ (ms) را برمی‌گرداند؛ وگرنه null ([lastError] علت را دارد).
      * اگر [requireWorking] برابر false باشد، تست را رد می‌کند (برای وقتی که کاربر دستی اصرار دارد).
      */
-    suspend fun connect(context: Context, raw: String, requireWorking: Boolean = true): Long? =
+    suspend fun connect(context: Context, raw: String, requireWorking: Boolean = true, strictWeb: Boolean = false): Long? =
         withContext(Dispatchers.IO) {
-            mutex.withLock { connectLocked(context.applicationContext, raw, requireWorking) }
+            mutex.withLock { connectLocked(context.applicationContext, raw, requireWorking, strictWeb) }
         }
 
-    private suspend fun connectLocked(app: Context, raw: String, requireWorking: Boolean): Long? {
+    private suspend fun connectLocked(app: Context, raw: String, requireWorking: Boolean, strictWeb: Boolean): Long? {
         lastError = null
+        lastWebError = null
         if (!XrayCore.available) {
             lastError = "موتور V2Ray داخل این نسخه‌ی اپ نیست"
             return null
@@ -152,12 +168,10 @@ object XrayManager {
         delay(300)
 
         val ms = if (requireWorking) probe(port) else 0L
-        if (requireWorking) {
-            XrayRepository.reportAsync(app, raw, ms != null)
-            markHealth(app, raw, ms != null, ms ?: 0L)
-        }
         if (ms == null) {
             XrayCore.stop()
+            markHealth(app, raw, false, 0L)
+            XrayRepository.reportAsync(app, raw, false)
             lastError = "اینستاگرام از این کانفیگ باز نشد"
             return null
         }
@@ -167,8 +181,73 @@ object XrayManager {
         val entry = ProxyEntry(NAME_PREFIX + name, "socks5", "127.0.0.1", port)
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_ACTIVE_LINK, raw).apply()
         withContext(Dispatchers.Main) { ProxyManager.setActive(app, entry) }
+
+        if (requireWorking) {
+            // تست واقعی: خودِ مرورگر برنامه (همان WebView صفحه‌ی «لینک») باید اینستاگرام را بالا بیاورد
+            delay(600)
+            val webErr = webCheck(app)
+            lastWebError = webErr
+            markHealth(app, raw, webErr == null, if (webErr == null) ms else 0L)
+            XrayRepository.reportAsync(app, raw, webErr == null)
+            if (webErr != null && strictWeb) {
+                withContext(Dispatchers.Main) { ProxyManager.setActive(app, null) }   // موتور را هم خاموش می‌کند
+                lastError = "اینستاگرام داخل مرورگر برنامه باز نشد: $webErr"
+                return null
+            }
+        }
         return ms
     }
+
+    /**
+     * با پروکسی فعلی، اینستاگرام را داخل یک WebView پنهان باز می‌کند (همان مسیری که صفحه‌های «لینک» می‌روند).
+     * null یعنی بالا آمد؛ وگرنه متن خطا (مثلاً net::ERR_CONNECTION_TIMED_OUT).
+     */
+    private suspend fun webCheck(app: Context, timeoutMs: Long = 20000L): String? =
+        withContext(Dispatchers.Main) {
+            suspendCancellableCoroutine<String?> { cont ->
+                val handler = Handler(Looper.getMainLooper())
+                var wv: WebView? = null
+                var done = false
+                lateinit var timeout: Runnable
+                fun finish(r: String?) {
+                    if (done) return
+                    done = true
+                    handler.removeCallbacks(timeout)
+                    try {
+                        wv?.stopLoading()
+                        wv?.destroy()
+                    } catch (e: Throwable) {
+                    }
+                    if (cont.isActive) cont.resume(r)
+                }
+                timeout = Runnable { finish("زمان تمام شد (صفحه بالا نیامد)") }
+                try {
+                    val w = WebView(app)
+                    wv = w
+                    w.settings.javaScriptEnabled = true
+                    w.settings.domStorageEnabled = true
+                    w.webViewClient = object : WebViewClient() {
+                        override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                            if (request?.isForMainFrame == true) finish("${error?.description ?: "خطا"} (${error?.errorCode})")
+                        }
+
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            finish(null)
+                        }
+                    }
+                    w.webChromeClient = object : WebChromeClient() {
+                        override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                            if (newProgress >= 70) finish(null)
+                        }
+                    }
+                    cont.invokeOnCancellation { handler.post { finish("لغو شد") } }
+                    handler.postDelayed(timeout, timeoutMs)
+                    w.loadUrl("https://www.instagram.com/")
+                } catch (t: Throwable) {
+                    finish("خطا در ساخت وب‌ویو: ${t.message}")
+                }
+            }
+        }
 
     /**
      * از اولین لینک‌های لیست شروع می‌کند و هر کدام را تا وقتی یکی کار کند امتحان می‌کند.
@@ -192,7 +271,7 @@ object XrayManager {
             coroutineContext.ensureActive()
             val nm = XrayLinks.describe(raw)?.name ?: ""
             withContext(Dispatchers.Main) { onProgress(i + 1, candidates.size, nm) }
-            if (connect(context, raw) != null) return raw
+            if (connect(context, raw, requireWorking = true, strictWeb = true) != null) return raw
         }
         return null
     }
@@ -243,7 +322,12 @@ object XrayManager {
         val app = context.applicationContext
         val usable = links.filter { XrayLinks.describe(it) != null }
         val goodStart = usable.count { health(app, it)?.ok == true }
-        val cands = usable.filter { health(app, it) == null }.take(maxTests)
+        val untested = usable.filter { health(app, it) == null }.take(maxTests)
+        if (untested.isEmpty()) return goodStart
+
+        // مرحله‌ی سریع: سرورهایی که اصلاً به پورتشان نمی‌شود وصل شد (بیشترِ مرده‌ها) همین‌جا و هم‌زمان رد می‌شوند
+        withContext(Dispatchers.Main) { onProgress(0, untested.size, "بررسی سریع سرورها…", goodStart, false) }
+        val cands = tcpAlive(app, untested)
         if (cands.isEmpty()) return goodStart
 
         val prev = if (isXrayEntry(ProxyManager.active)) activeLink(app) else null
@@ -268,6 +352,31 @@ object XrayManager {
         return good
     }
 
+    /** هم‌زمان (۴۰ تا ۴۰ تا) فقط وصل شدن TCP به سرور را امتحان می‌کند؛ نرسیده‌ها «خراب» ثبت می‌شوند. */
+    private suspend fun tcpAlive(app: Context, raws: List<String>): List<String> {
+        val alive = ArrayList<String>()
+        for (chunk in raws.chunked(40)) {
+            val res = coroutineScope {
+                chunk.map { raw ->
+                    async(Dispatchers.IO) {
+                        val d = XrayLinks.describe(raw)
+                        val ok = d != null && try {
+                            java.net.Socket().use { it.connect(InetSocketAddress(d.host, d.port), 2500) }
+                            true
+                        } catch (e: Exception) {
+                            false
+                        }
+                        raw to ok
+                    }
+                }.awaitAll()
+            }
+            for ((raw, ok) in res) {
+                if (ok) alive.add(raw) else markHealth(app, raw, false, 0L)
+            }
+        }
+        return alive
+    }
+
     private suspend fun testOne(app: Context, raw: String): Long? = withContext(Dispatchers.IO) {
         mutex.withLock {
             XrayCore.stop()
@@ -278,9 +387,21 @@ object XrayManager {
                 markHealth(app, raw, false, 0L)
                 return@withLock null
             }
-            delay(300)
-            val ms = try {
-                probe(port)
+            delay(150)
+            var ms: Long? = null
+            try {
+                ms = probe(port)
+                if (ms != null) {
+                    // قبول نهایی فقط وقتی که اینستاگرام داخل مرورگر برنامه هم واقعاً بالا بیاید
+                    val name = XrayLinks.describe(raw)?.name ?: "کانفیگ"
+                    val entry = ProxyEntry(NAME_PREFIX + name, "socks5", "127.0.0.1", port)
+                    withContext(Dispatchers.Main) { ProxyManager.setActive(app, entry) }
+                    delay(300)
+                    val webErr = try { webCheck(app, 12000L) } finally {
+                        withContext(NonCancellable + Dispatchers.Main) { ProxyManager.setActive(app, null) }
+                    }
+                    if (webErr != null) ms = null
+                }
             } finally {
                 XrayCore.stop()
             }
@@ -302,15 +423,18 @@ object XrayManager {
      * سه سایت هم‌زمان تست می‌شوند. اینستاگرام حتماً باید باز شود (و واقعاً داده برسد) و حداقل یکی از دو
      * سایت دیگر هم. میانگین زمان (ms) یا null.
      */
-    private suspend fun probe(port: Int): Long? = coroutineScope {
-        val res = PROBES.mapIndexed { i, u ->
-            async(Dispatchers.IO) { probeOne(port, u, 8000, deep = i == 0) }
-        }.awaitAll()
-        val insta = res[0]
-        val others = res.drop(1).filterNotNull()
-        if (insta != null && others.isNotEmpty()) {
-            ((listOf(insta) + others).sum() / (1 + others.size)).coerceAtLeast(1L)
-        } else null
+    private suspend fun probe(port: Int): Long? {
+        // تردهای بلاک‌شونده را با scope جدا می‌اندازیم تا اگر اینستاگرام رد شد، منتظر بقیه نمانیم
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        try {
+            val ds = PROBES.mapIndexed { i, u -> scope.async { probeOne(port, u, 5000, deep = i == 0) } }
+            val insta = ds[0].await() ?: return null          // اینستاگرام رد شد: همین‌جا تمام
+            val others = ds.drop(1).awaitAll().filterNotNull()
+            if (others.isEmpty()) return null
+            return ((insta + others.sum()) / (1 + others.size)).coerceAtLeast(1L)
+        } finally {
+            scope.cancel()
+        }
     }
 
     /** زمان پاسخ (ms) یا null. در حالت deep باید حداقل ۱ کیلوبایت از صفحه هم برسد. */
