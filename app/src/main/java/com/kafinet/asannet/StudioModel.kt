@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -29,6 +31,161 @@ object StudioIds {
     fun next(): Long {
         counter++
         return counter
+    }
+
+    /** بعد از بازکردن پروژه‌ی ذخیره‌شده، شماره‌ی لایه‌ی جدید نباید با لایه‌های قبلی یکی شود. */
+    @Synchronized
+    fun ensureAbove(value: Long) {
+        if (counter < value) counter = value
+    }
+}
+
+/** فیلترها و تنظیمات رنگ عکس؛ همه با ColorMatrix و غیرمخرب (عکس اصلی عوض نمی‌شود). */
+object StudioFilters {
+    val names = listOf(
+        "بدون فیلتر", "سیاه و سفید", "سپیا", "قدیمی", "سینمایی", "گرم",
+        "سرد", "دراماتیک", "محو (Fade)", "پررنگ (Vivid)", "نگاتیو"
+    )
+
+    private fun preset(i: Int): FloatArray? {
+        return when (i) {
+            1 -> {
+                val m = ColorMatrix()
+                m.setSaturation(0f)
+                m.array
+            }
+            2 -> floatArrayOf(
+                0.393f, 0.769f, 0.189f, 0f, 0f,
+                0.349f, 0.686f, 0.168f, 0f, 0f,
+                0.272f, 0.534f, 0.131f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            3 -> floatArrayOf(
+                0.62f, 0.32f, 0.07f, 0f, 12f,
+                0.20f, 0.65f, 0.10f, 0f, 6f,
+                0.15f, 0.25f, 0.50f, 0f, 16f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            4 -> floatArrayOf(
+                1.12f, 0f, -0.05f, 0f, -6f,
+                0f, 1.02f, 0.05f, 0f, 0f,
+                -0.05f, 0.12f, 1.18f, 0f, 8f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            5 -> floatArrayOf(
+                1.10f, 0f, 0f, 0f, 10f,
+                0f, 1.00f, 0f, 0f, 0f,
+                0f, 0f, 0.86f, 0f, -10f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            6 -> floatArrayOf(
+                0.88f, 0f, 0f, 0f, -10f,
+                0f, 1.00f, 0f, 0f, 0f,
+                0f, 0f, 1.14f, 0f, 12f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            7 -> floatArrayOf(
+                1.45f, -0.2f, -0.1f, 0f, -45f,
+                -0.1f, 1.40f, -0.1f, 0f, -45f,
+                -0.1f, -0.2f, 1.45f, 0f, -45f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            8 -> floatArrayOf(
+                0.80f, 0.08f, 0.04f, 0f, 38f,
+                0.04f, 0.84f, 0.04f, 0f, 36f,
+                0.04f, 0.08f, 0.80f, 0f, 40f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            9 -> floatArrayOf(
+                1.45f, -0.25f, -0.2f, 0f, 0f,
+                -0.2f, 1.45f, -0.25f, 0f, 0f,
+                -0.2f, -0.25f, 1.45f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            10 -> floatArrayOf(
+                -1f, 0f, 0f, 0f, 255f,
+                0f, -1f, 0f, 0f, 255f,
+                0f, 0f, -1f, 0f, 255f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            else -> null
+        }
+    }
+
+    fun build(brightness: Int, contrast: Int, saturation: Int, warmth: Int, exposure: Int, filter: Int, strength: Int): ColorMatrix {
+        val m = ColorMatrix()
+        val p = preset(filter)
+        if (p != null) {
+            val k = strength.coerceIn(0, 100) / 100f
+            val id = floatArrayOf(
+                1f, 0f, 0f, 0f, 0f,
+                0f, 1f, 0f, 0f, 0f,
+                0f, 0f, 1f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f
+            )
+            val mix = FloatArray(20)
+            for (i in 0 until 20) mix[i] = id[i] + (p[i] - id[i]) * k
+            m.set(mix)
+        }
+        if (exposure != 0) {
+            val mul = 1f + exposure / 100f
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        mul, 0f, 0f, 0f, 0f,
+                        0f, mul, 0f, 0f, 0f,
+                        0f, 0f, mul, 0f, 0f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+        }
+        if (contrast != 0) {
+            val sc = 1f + contrast / 100f
+            val tr = 128f * (1f - sc)
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        sc, 0f, 0f, 0f, tr,
+                        0f, sc, 0f, 0f, tr,
+                        0f, 0f, sc, 0f, tr,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+        }
+        if (brightness != 0) {
+            val t = brightness * 2.55f
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        1f, 0f, 0f, 0f, t,
+                        0f, 1f, 0f, 0f, t,
+                        0f, 0f, 1f, 0f, t,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+        }
+        if (saturation != 0) {
+            val sm = ColorMatrix()
+            sm.setSaturation(1f + saturation / 100f)
+            m.postConcat(sm)
+        }
+        if (warmth != 0) {
+            val t = warmth * 0.6f
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        1f, 0f, 0f, 0f, t,
+                        0f, 1f, 0f, 0f, 0f,
+                        0f, 0f, 1f, 0f, -t,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+        }
+        return m
     }
 }
 
@@ -154,6 +311,37 @@ class StudioPhotoLayer(val bitmap: Bitmap) : StudioLayer(), StudioStrokeHolder {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private var shader: BitmapShader? = null
 
+    var brightness = 0
+    var contrast = 0
+    var saturation = 0
+    var warmth = 0
+    var exposure = 0
+    var filterIndex = 0
+    var filterStrength = 100
+    private var cachedFilter: ColorMatrixColorFilter? = null
+    private var cachedFilterKey = ""
+
+    private fun colorFilter(): ColorMatrixColorFilter? {
+        if (brightness == 0 && contrast == 0 && saturation == 0 && warmth == 0 && exposure == 0 && filterIndex == 0) return null
+        val key = "" + brightness + "|" + contrast + "|" + saturation + "|" + warmth + "|" + exposure + "|" + filterIndex + "|" + filterStrength
+        val old = cachedFilter
+        if (old != null && key == cachedFilterKey) return old
+        val f = ColorMatrixColorFilter(StudioFilters.build(brightness, contrast, saturation, warmth, exposure, filterIndex, filterStrength))
+        cachedFilter = f
+        cachedFilterKey = key
+        return f
+    }
+
+    fun copyAdjustTo(o: StudioPhotoLayer) {
+        o.brightness = brightness
+        o.contrast = contrast
+        o.saturation = saturation
+        o.warmth = warmth
+        o.exposure = exposure
+        o.filterIndex = filterIndex
+        o.filterStrength = filterStrength
+    }
+
     override fun contentWidth(): Float = bitmap.width.toFloat()
 
     override fun contentHeight(): Float = bitmap.height.toFloat()
@@ -167,6 +355,8 @@ class StudioPhotoLayer(val bitmap: Bitmap) : StudioLayer(), StudioStrokeHolder {
     }
 
     override fun drawContent(canvas: Canvas, alphaValue: Int) {
+        val cf = colorFilter()
+        paint.colorFilter = cf
         if (strokes.isEmpty()) {
             paint.alpha = alphaValue
             canvas.drawBitmap(bitmap, 0f, 0f, paint)
@@ -178,6 +368,7 @@ class StudioPhotoLayer(val bitmap: Bitmap) : StudioLayer(), StudioStrokeHolder {
         paint.alpha = 255
         canvas.drawBitmap(bitmap, 0f, 0f, paint)
         val sp = Paint(Paint.ANTI_ALIAS_FLAG)
+        sp.colorFilter = cf
         sp.style = Paint.Style.STROKE
         sp.strokeCap = Paint.Cap.ROUND
         sp.strokeJoin = Paint.Join.ROUND
@@ -200,6 +391,7 @@ class StudioPhotoLayer(val bitmap: Bitmap) : StudioLayer(), StudioStrokeHolder {
     override fun cloneLayer(): StudioLayer {
         val o = StudioPhotoLayer(bitmap)
         copyBaseTo(o)
+        copyAdjustTo(o)
         o.strokes.addAll(strokes)
         return o
     }
@@ -253,6 +445,8 @@ class StudioShapeLayer(var kind: Int) : StudioLayer() {
     var fillColor = 0xFF4F46E5.toInt()
     var strokeColor = Color.WHITE
     var strokeWidth = 0f
+    var useGradient = false
+    var gradEnd = 0xFF7C3AED.toInt()
 
     override fun contentWidth(): Float = Math.max(2f, w)
 
@@ -316,7 +510,14 @@ class StudioShapeLayer(var kind: Int) : StudioLayer() {
     override fun drawContent(canvas: Canvas, alphaValue: Int) {
         val path = buildPath()
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        if (Color.alpha(fillColor) > 0) {
+        if (useGradient) {
+            p.style = Paint.Style.FILL
+            p.shader = LinearGradient(0f, 0f, 0f, contentHeight(), fillColor, gradEnd, Shader.TileMode.CLAMP)
+            p.color = Color.WHITE
+            p.alpha = alphaValue
+            canvas.drawPath(path, p)
+            p.shader = null
+        } else if (Color.alpha(fillColor) > 0) {
             p.style = Paint.Style.FILL
             p.color = withAlpha(fillColor, alphaValue)
             canvas.drawPath(path, p)
@@ -338,6 +539,8 @@ class StudioShapeLayer(var kind: Int) : StudioLayer() {
         o.fillColor = fillColor
         o.strokeColor = strokeColor
         o.strokeWidth = strokeWidth
+        o.useGradient = useGradient
+        o.gradEnd = gradEnd
         return o
     }
 }

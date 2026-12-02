@@ -3,6 +3,7 @@ package com.kafinet.asannet
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
+import android.provider.OpenableColumns
 import org.json.JSONArray
 import java.io.File
 import java.io.FileOutputStream
@@ -72,6 +73,67 @@ object StudioFonts {
             return tf
         }
         return Typeface.DEFAULT
+    }
+
+    /** فونت‌هایی که کاربر خودش از حافظه‌ی گوشی وارد کرده است. */
+    fun listMine(ctx: Context): List<Entry> {
+        val files = dir(ctx, "my").listFiles() ?: return emptyList()
+        val out = ArrayList<Entry>()
+        for (f in files) {
+            val n = f.name
+            val low = n.lowercase()
+            if (f.isFile && (low.endsWith(".ttf") || low.endsWith(".otf"))) {
+                out.add(Entry("my:" + n, labelOf(n), "my", n))
+            }
+        }
+        out.sortBy { it.label.lowercase() }
+        return out
+    }
+
+    /** یک فایل فونت را از حافظه کپی می‌کند. null یعنی موفق؛ در غیر این صورت متن خطا. باید روی ترد پس‌زمینه صدا زده شود. */
+    fun importFont(ctx: Context, uri: Uri): String? {
+        try {
+            var display = ""
+            val cursor = ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            if (cursor != null) {
+                cursor.use { c ->
+                    if (c.moveToFirst()) display = c.getString(0) ?: ""
+                }
+            }
+            val input = ctx.contentResolver.openInputStream(uri) ?: return "فایل باز نشد"
+            val bytes = input.use { it.readBytes() }
+            if (bytes.size < 1000) return "فایل خیلی کوچک است"
+            if (bytes.size > 30 * 1024 * 1024) return "فایل خیلی بزرگ است"
+            val b0 = bytes[0].toInt() and 0xFF
+            val b1 = bytes[1].toInt() and 0xFF
+            val b2 = bytes[2].toInt() and 0xFF
+            val b3 = bytes[3].toInt() and 0xFF
+            val isTtf = (b0 == 0 && b1 == 1 && b2 == 0 && b3 == 0) || (b0 == 0x74 && b1 == 0x72 && b2 == 0x75 && b3 == 0x65)
+            val isOtf = (b0 == 0x4F && b1 == 0x54 && b2 == 0x54 && b3 == 0x4F)
+            if (!isTtf && !isOtf) return "این فایل فونت TTF یا OTF نیست"
+            val ext = if (isOtf) ".otf" else ".ttf"
+            var base = display.substringBeforeLast('.')
+            if (base.isEmpty()) base = "font_" + System.currentTimeMillis()
+            base = base.replace(Regex("[\\\\/:*?\"<>|\\s]+"), "_")
+            val d = dir(ctx, "my")
+            var target = File(d, base + ext)
+            var k = 2
+            while (target.exists()) {
+                target = File(d, base + "_" + k + ext)
+                k++
+            }
+            target.writeBytes(bytes)
+            return null
+        } catch (ex: Exception) {
+            return "وارد کردن فونت ممکن نشد"
+        }
+    }
+
+    @Synchronized
+    fun deleteMine(ctx: Context, e: Entry) {
+        val name = e.fileName ?: return
+        File(dir(ctx, "my"), name).delete()
+        faces.remove(e.key)
     }
 
     private fun labelOf(name: String): String = name.substringBeforeLast('.').replace('_', ' ')

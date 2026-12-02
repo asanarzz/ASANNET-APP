@@ -117,6 +117,12 @@ class PhotoToolsActivity : PhotoToolActivity() {
             PhotoStudioActivity::class.java
         )
         addTool(
+            container, R.drawable.ic_image, R.color.primary,
+            "ساخت استوری اینستاگرام",
+            "قالب‌های آماده، متن و فونت فارسی، عکس، استیکر و ایموجی؛ خروجی ۱۰۸۰×۱۹۲۰",
+            PhotoStoryActivity::class.java
+        )
+        addTool(
             container, R.drawable.ic_vpn_shield, R.color.danger,
             "واترمارک مدارک",
             "نوشتن «فقط برای ...» روی عکس مدارک تا کسی سوءاستفاده نکند",

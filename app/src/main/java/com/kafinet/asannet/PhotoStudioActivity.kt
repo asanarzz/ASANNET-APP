@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import android.app.AlertDialog
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +32,7 @@ import java.util.Locale
  *  «استودیو»: بوم + لایه‌ها (عکس، متن، ایموجی) با لمس، فونت‌های فارسی و انگلیسی،
  *  برگرداندن/جلو بردن، و خروجی با کیفیت کامل. ویرایشگر قبلی (برش، چرخش، نور) دست‌نخورده است.
  * =================================================================== */
-class PhotoStudioActivity : PhotoToolActivity() {
+open class PhotoStudioActivity : PhotoToolActivity() {
 
     private lateinit var studio: StudioView
     private lateinit var canvasChips: PhotoChips
@@ -60,6 +61,17 @@ class PhotoStudioActivity : PhotoToolActivity() {
     private lateinit var drawModeChips: PhotoChips
     private lateinit var gradientChips: PhotoChips
     private var drawCount = 0
+    private lateinit var photoPanel: LinearLayout
+    private lateinit var brightBar: SeekBar
+    private lateinit var contrastBar: SeekBar
+    private lateinit var satBar: SeekBar
+    private lateinit var warmBar: SeekBar
+    private lateinit var exposureBar: SeekBar
+    private lateinit var filterChips: PhotoChips
+    private lateinit var filterStrengthBar: SeekBar
+    private lateinit var shapeGradientChips: PhotoChips
+    private var saveRunnable: Runnable? = null
+    private var saving = false
     private var shapeCount = 0
 
     private val doc = StudioDoc()
@@ -102,11 +114,18 @@ class PhotoStudioActivity : PhotoToolActivity() {
         "🛒", "💰", "🏷️", "🎯", "📢", "🔔", "🕌", "🇮🇷", "🚗", "✈️", "🍕", "☕"
     )
 
+    private val pickFont = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) importFont(uri)
+    }
+
     private val pickPhotos = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         if (uris != null && uris.isNotEmpty()) addPhotos(uris)
     }
 
-    override fun toolTitle(): String = "استودیو: متن، ایموجی و لایه"
+    /** در حالت استوری، بوم از اول ۱۰۸۰×۱۹۲۰ است و قالب‌های آماده نشان داده می‌شود. */
+    protected open fun storyMode(): Boolean = false
+
+    override fun toolTitle(): String = if (storyMode()) "ساخت استوری اینستاگرام" else "استودیو: متن، ایموجی و لایه"
 
     override fun handleBack() {
         if (doc.layers.isEmpty()) {
@@ -150,7 +169,13 @@ class PhotoStudioActivity : PhotoToolActivity() {
         pinned.addView(bar, barLp)
         pinned.visibility = View.VISIBLE
 
+        if (storyMode()) {
+            doc.w = 1080
+            doc.h = 1920
+            buildTemplateCard(container)
+        }
         buildCanvasCard(container)
+        buildPhotoCard(container)
         buildTextCard(container)
         buildEmojiCard(container)
         buildShapeCard(container)
@@ -174,7 +199,7 @@ class PhotoStudioActivity : PhotoToolActivity() {
         canvasChips = addChips(
             card,
             listOf("اندازه‌ی اولین عکس", "مربع ۱۰۸۰", "استوری ۱۰۸۰×۱۹۲۰", "پست ۱۰۸۰×۱۳۵۰", "بنر ۱۲۰۰×۶۲۸", "پوستر ۱۲۰۰×۱۶۰۰"),
-            0
+            if (storyMode()) 2 else 0
         ) { index -> applyCanvasPreset(index) }
         addLabel(card, "رنگ پس‌زمینه‌ی بوم", 12)
         addColorRow(card, intArrayOf(Color.TRANSPARENT) + palette) { c ->
@@ -183,6 +208,145 @@ class PhotoStudioActivity : PhotoToolActivity() {
             commit()
         }
         addNote(card, "با یک انگشت لایه را بکشید و با دو انگشت بزرگ یا کوچک و بچرخانید. روی هر چیز بزنید تا انتخاب شود.", 10)
+        if (StudioProject.exists(this)) {
+            val resume = PhotoUi.button(this, "ادامه‌ی آخرین پروژه‌ی ذخیره‌شده", false) { resumeProject() }
+            val rlp = LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP)
+            rlp.topMargin = dp(12)
+            card.addView(resume, rlp)
+            addNote(card, "کارتان خودکار ذخیره می‌شود و فقط آخرین پروژه نگه داشته می‌شود.", 6)
+        }
+    }
+
+    /* ---------------------------------------------------------------
+     *  عکس: تنظیمات و فیلتر
+     * --------------------------------------------------------------- */
+    private fun editPhoto(block: (StudioPhotoLayer) -> Unit) {
+        if (updatingUi) return
+        val l = studio.selected
+        if (l is StudioPhotoLayer) {
+            block(l)
+            studio.invalidate()
+            scheduleCommit()
+        }
+    }
+
+    private fun buildPhotoCard(container: LinearLayout) {
+        val card = newCard(container, "عکس: تنظیمات و فیلتر")
+        photoPanel = card
+        addLabel(card, "روشنایی", 4)
+        brightBar = PhotoUi.seekBar(this, -100, 100, 0) { v -> editPhoto { it.brightness = v } }
+        card.addView(brightBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addLabel(card, "کنتراست", 4)
+        contrastBar = PhotoUi.seekBar(this, -100, 100, 0) { v -> editPhoto { it.contrast = v } }
+        card.addView(contrastBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addLabel(card, "اشباع رنگ", 4)
+        satBar = PhotoUi.seekBar(this, -100, 100, 0) { v -> editPhoto { it.saturation = v } }
+        card.addView(satBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addLabel(card, "دمای رنگ (سرد ← گرم)", 4)
+        warmBar = PhotoUi.seekBar(this, -100, 100, 0) { v -> editPhoto { it.warmth = v } }
+        card.addView(warmBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addLabel(card, "نوردهی", 4)
+        exposureBar = PhotoUi.seekBar(this, -100, 100, 0) { v -> editPhoto { it.exposure = v } }
+        card.addView(exposureBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addLabel(card, "فیلتر", 10)
+        filterChips = addChips(card, StudioFilters.names, 0) { i -> editPhoto { it.filterIndex = i } }
+        addLabel(card, "شدت فیلتر", 8)
+        filterStrengthBar = PhotoUi.seekBar(this, 0, 100, 100) { v -> editPhoto { it.filterStrength = v } }
+        card.addView(filterStrengthBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addButtonRow(
+            card,
+            listOf(
+                PhotoUi.button(this, "پر کردن بوم", false) { fitSelectedPhoto(true) },
+                PhotoUi.button(this, "جا دادن در بوم", false) { fitSelectedPhoto(false) },
+                PhotoUi.button(this, "ریست رنگ", false) { resetPhotoAdjust() }
+            )
+        )
+        addNote(card, "همه‌ی این تغییرها غیرمخرب‌اند و عکس اصلی دست نمی‌خورد.", 6)
+        photoPanel.visibility = View.GONE
+    }
+
+    private fun fitSelectedPhoto(fill: Boolean) {
+        val l = studio.selected as? StudioPhotoLayer ?: return
+        val sx = doc.w / l.contentWidth()
+        val sy = doc.h / l.contentHeight()
+        l.scale = if (fill) Math.max(sx, sy) else Math.min(sx, sy)
+        l.cx = doc.w / 2f
+        l.cy = doc.h / 2f
+        l.rotation = 0f
+        studio.invalidate()
+        commit()
+    }
+
+    private fun resetPhotoAdjust() {
+        val l = studio.selected as? StudioPhotoLayer ?: return
+        l.brightness = 0
+        l.contrast = 0
+        l.saturation = 0
+        l.warmth = 0
+        l.exposure = 0
+        l.filterIndex = 0
+        l.filterStrength = 100
+        studio.invalidate()
+        commit()
+        refreshPanels()
+    }
+
+    /* ---------------------------------------------------------------
+     *  ذخیره‌ی خودکار و ادامه‌ی پروژه
+     * --------------------------------------------------------------- */
+    private fun scheduleAutosave() {
+        val pending = saveRunnable
+        if (pending != null) studio.removeCallbacks(pending)
+        val r = Runnable {
+            saveRunnable = null
+            saveProjectNow()
+        }
+        saveRunnable = r
+        studio.postDelayed(r, 2500)
+    }
+
+    private fun saveProjectNow() {
+        if (doc.layers.isEmpty() || saving) return
+        saving = true
+        val snap = doc.snapshot(-1L)
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                StudioProject.save(this@PhotoStudioActivity, snap)
+            }
+            saving = false
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        flushPendingCommit()
+        saveProjectNow()
+    }
+
+    private fun resumeProject() {
+        toast("در حال باز کردن پروژه...")
+        lifecycleScope.launch {
+            val snap = withContext(Dispatchers.IO) {
+                try {
+                    StudioProject.load(this@PhotoStudioActivity)
+                } catch (e: Throwable) {
+                    null
+                }
+            }
+            if (snap == null) {
+                toast("پروژه باز نشد")
+                return@launch
+            }
+            doc.restore(snap)
+            studio.selected = null
+            history.clear()
+            histIndex = -1
+            commit()
+            studio.invalidate()
+            refreshPanels()
+            refreshLayerList()
+            toast("پروژه باز شد")
+        }
     }
 
     private fun buildTextCard(container: LinearLayout) {
@@ -255,7 +419,7 @@ class PhotoStudioActivity : PhotoToolActivity() {
         addColorRow(textPanel, palette) { c -> editText { it.glowColor = c } }
 
         addLabel(textPanel, "فونت", 14)
-        fontSideChips = addChips(textPanel, listOf("فونت‌های فارسی", "فونت‌های انگلیسی"), 0) {
+        fontSideChips = addChips(textPanel, listOf("فونت‌های فارسی", "فونت‌های انگلیسی", "فونت‌های من"), 0) {
             fontLimit = 30
             refreshFontList()
         }
@@ -272,6 +436,10 @@ class PhotoStudioActivity : PhotoToolActivity() {
         slp.topMargin = dp(8)
         textPanel.addView(fontSearch, slp)
         fontNote = PhotoUi.text(this, "", 12.5f, PhotoUi.color(this, R.color.text_muted))
+        val impBtn = PhotoUi.button(this, "افزودن فونت از حافظه‌ی گوشی (TTF یا OTF)", false) { pickFont.launch("*/*") }
+        val ilp = LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP)
+        ilp.topMargin = dp(8)
+        textPanel.addView(impBtn, ilp)
         val nlp = LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP)
         nlp.topMargin = dp(6)
         textPanel.addView(fontNote, nlp)
@@ -303,6 +471,221 @@ class PhotoStudioActivity : PhotoToolActivity() {
         card.addView(flow, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
     }
 
+    /* ---------------------------------------------------------------
+     *  قالب‌های آماده‌ی استوری (همه‌ی بخش‌ها لایه‌ی مستقل و قابل ویرایش‌اند)
+     * --------------------------------------------------------------- */
+    private val templateNames = listOf(
+        "مینیمال", "مدرن", "لوکس", "تبلیغاتی", "فروشگاهی", "خبری", "اطلاعیه",
+        "تخفیف", "معرفی خدمات", "مناسبتی", "تولد و تبریک", "نقل‌قول", "آموزشی"
+    )
+
+    private fun buildTemplateCard(container: LinearLayout) {
+        val card = newCard(container, "قالب‌های آماده‌ی استوری")
+        val flow = PhotoFlowLayout(this)
+        for (i in templateNames.indices) {
+            flow.addView(PhotoUi.button(this, templateNames[i], false) { applyTemplate(i) })
+        }
+        card.addView(flow, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addNote(
+            card,
+            "یک قالب را بزنید، بعد روی هر نوشته بزنید و متنش را عوض کنید. عکس خودتان را با «افزودن عکس» بیاورید؛ زیر متن‌ها قرار می‌گیرد.",
+            8
+        )
+    }
+
+    private fun applyTemplate(i: Int) {
+        if (doc.layers.isEmpty()) {
+            buildTemplate(i)
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("استفاده از قالب")
+            .setMessage("قالب جدید جای کارهای فعلی را می‌گیرد. ادامه می‌دهید؟")
+            .setPositiveButton("ادامه") { _, _ -> buildTemplate(i) }
+            .setNegativeButton("نه", null)
+            .show()
+    }
+
+    private fun tplShape(kind: Int, cxF: Float, cyF: Float, wF: Float, hF: Float, fill: Int, name: String): StudioShapeLayer {
+        val sh = StudioShapeLayer(kind)
+        sh.name = name
+        sh.w = doc.w * wF
+        sh.h = doc.h * hF
+        sh.cx = doc.w * cxF
+        sh.cy = doc.h * cyF
+        sh.fillColor = fill
+        doc.layers.add(sh)
+        return sh
+    }
+
+    private fun tplBg(c1: Int, c2: Int) {
+        val sh = tplShape(0, 0.5f, 0.5f, 1f, 1f, c1, "پس‌زمینه")
+        sh.gradEnd = c2
+        sh.useGradient = c1 != c2
+    }
+
+    private fun tplText(text: String, cyF: Float, sizeF: Float, color: Int, name: String, align: Int = 0, widthF: Float = 0.84f, cxF: Float = 0.5f): StudioTextLayer {
+        val t = StudioTextLayer(text)
+        t.name = name
+        t.fontKey = StudioFonts.KEY_FA_DEFAULT
+        t.face = StudioFonts.resolve(this, t.fontKey)
+        t.sizePx = doc.w * sizeF
+        t.boxWidth = doc.w * widthF
+        t.color = color
+        t.alignMode = align
+        t.cx = doc.w * cxF
+        t.cy = doc.h * cyF
+        doc.layers.add(t)
+        return t
+    }
+
+    private fun tplEmoji(e: String, cxF: Float, cyF: Float, sizeF: Float) {
+        val t = StudioTextLayer(e)
+        t.name = "ایموجی " + e
+        t.fontKey = StudioFonts.KEY_EN_DEFAULT
+        t.face = Typeface.DEFAULT
+        t.sizePx = doc.w * sizeF
+        t.boxWidth = t.sizePx * 1.7f
+        t.cx = doc.w * cxF
+        t.cy = doc.h * cyF
+        doc.layers.add(t)
+    }
+
+    private fun buildTemplate(i: Int) {
+        doc.layers.clear()
+        studio.selected = null
+        doc.w = 1080
+        doc.h = 1920
+        doc.bg = Color.WHITE
+        canvasChips.select(2, false)
+        val white = Color.WHITE
+        when (i) {
+            0 -> {
+                doc.bg = 0xFFF8FAFC.toInt()
+                tplShape(0, 0.5f, 0.36f, 0.14f, 0.005f, 0xFF0F172A.toInt(), "خط")
+                tplText("عنوان شما", 0.45f, 0.11f, 0xFF0F172A.toInt(), "عنوان")
+                tplText("توضیح کوتاه درباره‌ی موضوع", 0.54f, 0.045f, 0xFF64748B.toInt(), "توضیح")
+                tplText("@asannet", 0.92f, 0.035f, 0xFF94A3B8.toInt(), "امضا")
+            }
+            1 -> {
+                tplBg(0xFF4F46E5.toInt(), 0xFF9333EA.toInt())
+                tplShape(2, 0.88f, 0.1f, 0.55f, 0.31f, 0x33FFFFFF, "دایره بالا")
+                tplShape(2, 0.1f, 0.88f, 0.45f, 0.25f, 0x22FFFFFF, "دایره پایین")
+                tplText("عنوان اصلی", 0.42f, 0.12f, white, "عنوان")
+                tplText("زیرعنوان شما اینجا", 0.55f, 0.05f, 0xCCFFFFFF.toInt(), "زیرعنوان")
+                tplShape(1, 0.5f, 0.75f, 0.5f, 0.07f, white, "دکمه")
+                tplText("بیشتر بدانید", 0.75f, 0.045f, 0xFF4F46E5.toInt(), "متن دکمه", 0, 0.46f)
+            }
+            2 -> {
+                tplBg(0xFF0B0B0F.toInt(), 0xFF211B0E.toInt())
+                tplShape(0, 0.5f, 0.27f, 0.5f, 0.003f, 0xFFD4AF37.toInt(), "خط بالا")
+                val t = tplText("عنوان لوکس", 0.38f, 0.12f, 0xFFFDE68A.toInt(), "عنوان")
+                t.useGradient = true
+                t.gradEnd = 0xFFB8860B.toInt()
+                tplText("توضیحات شما اینجا", 0.5f, 0.045f, 0xFFE5E7EB.toInt(), "توضیح")
+                tplShape(0, 0.5f, 0.6f, 0.5f, 0.003f, 0xFFD4AF37.toInt(), "خط پایین")
+                tplText("WWW.SITE.IR", 0.9f, 0.04f, 0xFFD4AF37.toInt(), "آدرس")
+            }
+            3 -> {
+                tplBg(0xFFEF4444.toInt(), 0xFFF97316.toInt())
+                tplShape(5, 0.8f, 0.15f, 0.35f, 0.2f, 0xFFFACC15.toInt(), "ستاره")
+                val t = tplText("فروش ویژه", 0.4f, 0.16f, white, "عنوان")
+                t.outlineColor = Color.BLACK
+                t.outlineWidth = doc.w * 0.012f
+                tplText("فقط تا پایان هفته", 0.54f, 0.06f, white, "توضیح")
+                tplShape(1, 0.5f, 0.75f, 0.6f, 0.09f, 0xFFFACC15.toInt(), "دکمه")
+                tplText("همین حالا بخرید", 0.75f, 0.05f, Color.BLACK, "متن دکمه", 0, 0.56f)
+            }
+            4 -> {
+                doc.bg = 0xFFFFF7ED.toInt()
+                tplShape(1, 0.5f, 0.38f, 0.84f, 0.36f, 0xFFE5E7EB.toInt(), "جای عکس محصول")
+                tplText("جای عکس محصول", 0.38f, 0.05f, 0xFF9CA3AF.toInt(), "راهنما")
+                tplText("نام محصول", 0.65f, 0.075f, 0xFF1F2937.toInt(), "نام محصول")
+                tplShape(2, 0.82f, 0.28f, 0.28f, 0.16f, 0xFFEF4444.toInt(), "قیمت")
+                tplText("۱۲۰ هزار\nتومان", 0.28f, 0.04f, white, "متن قیمت", 0, 0.26f, 0.82f)
+                tplShape(1, 0.5f, 0.82f, 0.6f, 0.08f, 0xFF16A34A.toInt(), "دکمه")
+                tplText("سفارش دهید", 0.82f, 0.05f, white, "متن دکمه", 0, 0.56f)
+            }
+            5 -> {
+                doc.bg = 0xFF0F172A.toInt()
+                tplShape(0, 0.5f, 0.12f, 1f, 0.07f, 0xFFDC2626.toInt(), "نوار")
+                tplText("خبر فوری", 0.12f, 0.05f, white, "برچسب")
+                tplText("تیتر خبر در اینجا قرار می‌گیرد", 0.4f, 0.08f, white, "تیتر", 1)
+                tplText("متن کوتاه خبر را اینجا بنویسید.", 0.62f, 0.045f, 0xFFCBD5E1.toInt(), "متن خبر", 1)
+                tplShape(0, 0.5f, 0.95f, 1f, 0.05f, 0xFF1E293B.toInt(), "نوار پایین")
+                tplText("آسان نت", 0.95f, 0.03f, 0xFF94A3B8.toInt(), "منبع")
+            }
+            6 -> {
+                tplShape(0, 0.5f, 0.1f, 1f, 0.2f, 0xFF2563EB.toInt(), "سربرگ")
+                tplText("اطلاعیه", 0.1f, 0.12f, white, "عنوان")
+                tplText("متن اطلاعیه را اینجا بنویسید.\nتاریخ: ...\nساعت: ...\nمکان: ...", 0.5f, 0.05f, 0xFF1F2937.toInt(), "متن", 1)
+                tplShape(0, 0.5f, 0.88f, 0.84f, 0.003f, 0xFF9CA3AF.toInt(), "خط")
+                tplText("با تشکر", 0.92f, 0.04f, 0xFF6B7280.toInt(), "امضا")
+            }
+            7 -> {
+                tplBg(0xFFEC4899.toInt(), 0xFFEF4444.toInt())
+                tplText("تخفیف ویژه", 0.3f, 0.09f, white, "عنوان")
+                val t = tplText("٪۵۰", 0.5f, 0.4f, 0xFFFACC15.toInt(), "درصد")
+                t.outlineColor = 0xFF7C2D12.toInt()
+                t.outlineWidth = doc.w * 0.015f
+                t.shadow = true
+                tplText("تا پایان این هفته", 0.72f, 0.055f, white, "توضیح")
+                tplShape(1, 0.5f, 0.85f, 0.6f, 0.08f, white, "دکمه")
+                tplText("خرید کنید", 0.85f, 0.05f, 0xFFEF4444.toInt(), "متن دکمه", 0, 0.56f)
+            }
+            8 -> {
+                tplBg(0xFF0D9488.toInt(), 0xFF0F766E.toInt())
+                tplText("خدمات ما", 0.2f, 0.1f, white, "عنوان")
+                val ys = listOf(0.4f, 0.55f, 0.7f)
+                val names = listOf("خدمت اول", "خدمت دوم", "خدمت سوم")
+                for (k in 0 until 3) {
+                    tplShape(2, 0.86f, ys[k], 0.09f, 0.05f, white, "دایره " + (k + 1))
+                    tplText(names[k], ys[k], 0.055f, white, names[k], 1, 0.62f, 0.44f)
+                }
+                tplText("تماس: ۰۹۱۲۰۰۰۰۰۰۰", 0.9f, 0.045f, 0xFFCCFBF1.toInt(), "تماس")
+            }
+            9 -> {
+                tplBg(0xFF065F46.toInt(), 0xFF064E3B.toInt())
+                tplShape(5, 0.5f, 0.2f, 0.22f, 0.12f, 0xFFD4AF37.toInt(), "ستاره")
+                val t = tplText("مناسبت مبارک", 0.45f, 0.12f, 0xFFFDE68A.toInt(), "عنوان")
+                t.useGradient = true
+                t.gradEnd = 0xFFB8860B.toInt()
+                tplText("تبریک و آرزوی بهترین‌ها", 0.58f, 0.05f, white, "متن")
+            }
+            10 -> {
+                tplBg(0xFFF472B6.toInt(), 0xFF8B5CF6.toInt())
+                tplEmoji("🎂", 0.5f, 0.22f, 0.22f)
+                tplEmoji("🎉", 0.15f, 0.82f, 0.16f)
+                tplEmoji("🎈", 0.85f, 0.82f, 0.16f)
+                val t = tplText("تولدت مبارک", 0.5f, 0.13f, white, "عنوان")
+                t.outlineColor = 0xFF6D28D9.toInt()
+                t.outlineWidth = doc.w * 0.01f
+                tplText("نام شما", 0.63f, 0.07f, 0xFFFDE68A.toInt(), "نام")
+            }
+            11 -> {
+                doc.bg = 0xFFFEF3C7.toInt()
+                tplText("“", 0.25f, 0.4f, 0xFFD97706.toInt(), "نقل‌قول")
+                tplText("نقل‌قول یا جمله‌ی الهام‌بخش را اینجا بنویسید.", 0.5f, 0.06f, 0xFF1F2937.toInt(), "متن")
+                tplText("— نام گوینده", 0.7f, 0.04f, 0xFF92400E.toInt(), "گوینده")
+            }
+            else -> {
+                tplBg(0xFF1D4ED8.toInt(), 0xFF1E3A8A.toInt())
+                tplText("آموزش مرحله‌به‌مرحله", 0.15f, 0.085f, white, "عنوان")
+                val ys = listOf(0.35f, 0.5f, 0.65f)
+                val steps = listOf("مرحله‌ی اول", "مرحله‌ی دوم", "مرحله‌ی سوم")
+                val nums = listOf("۱", "۲", "۳")
+                for (k in 0 until 3) {
+                    tplShape(2, 0.86f, ys[k], 0.12f, 0.07f, white, "دایره " + nums[k])
+                    tplText(nums[k], ys[k], 0.06f, 0xFF1D4ED8.toInt(), "عدد " + nums[k], 0, 0.12f, 0.86f)
+                    tplText(steps[k], ys[k], 0.055f, white, steps[k], 1, 0.62f, 0.43f)
+                }
+            }
+        }
+        select(null)
+        studio.invalidate()
+        commit()
+    }
+
     private fun buildShapeCard(container: LinearLayout) {
         val card = newCard(container, "۴) اشکال")
         val names = listOf("مستطیل", "مستطیل گرد", "دایره", "خط", "فلش", "ستاره")
@@ -318,6 +701,10 @@ class PhotoStudioActivity : PhotoToolActivity() {
 
         addLabel(shapePanel, "رنگ داخل شکل", 12)
         addColorRow(shapePanel, intArrayOf(Color.TRANSPARENT) + palette) { c -> editShape { it.fillColor = c } }
+        addLabel(shapePanel, "حالت رنگ داخل", 8)
+        shapeGradientChips = addChips(shapePanel, listOf("رنگ ساده", "گرادیان"), 0) { i -> editShape { it.useGradient = (i == 1) } }
+        addNote(shapePanel, "رنگ دوم گرادیان (پایین شکل)", 4)
+        addColorRow(shapePanel, palette) { c -> editShape { it.gradEnd = c } }
         addLabel(shapePanel, "رنگ حاشیه", 8)
         addColorRow(shapePanel, palette) { c -> editShape { it.strokeColor = c } }
         addLabel(shapePanel, "ضخامت حاشیه", 8)
@@ -606,6 +993,7 @@ class PhotoStudioActivity : PhotoToolActivity() {
         layerPanel.visibility = if (l == null) View.GONE else View.VISIBLE
         textPanel.visibility = if (l is StudioTextLayer) View.VISIBLE else View.GONE
         shapePanel.visibility = if (l is StudioShapeLayer) View.VISIBLE else View.GONE
+        photoPanel.visibility = if (l is StudioPhotoLayer) View.VISIBLE else View.GONE
         if (l != null) {
             opacityBar.progress = (l.alpha * 100 / 255).coerceIn(5, 100) - 5
             lockButton.text = if (l.locked) "باز کردن قفل" else "قفل"
@@ -620,7 +1008,17 @@ class PhotoStudioActivity : PhotoToolActivity() {
             shadowChips.select(if (l.glow) 2 else if (l.shadow) 1 else 0, false)
             gradientChips.select(if (l.useGradient) 1 else 0, false)
         }
+        if (l is StudioPhotoLayer) {
+            brightBar.progress = l.brightness + 100
+            contrastBar.progress = l.contrast + 100
+            satBar.progress = l.saturation + 100
+            warmBar.progress = l.warmth + 100
+            exposureBar.progress = l.exposure + 100
+            filterChips.select(l.filterIndex.coerceIn(0, StudioFilters.names.size - 1), false)
+            filterStrengthBar.progress = l.filterStrength.coerceIn(0, 100)
+        }
         if (l is StudioShapeLayer) {
+            shapeGradientChips.select(if (l.useGradient) 1 else 0, false)
             shapeWidthBar.progress = (l.w * 100f / doc.w).toInt().coerceIn(2, 100) - 2
             shapeHeightBar.progress = (l.h * 100f / doc.h).toInt().coerceIn(1, 100) - 1
             shapeStrokeBar.progress = l.strokeWidth.toInt().coerceIn(0, 40)
@@ -800,7 +1198,12 @@ class PhotoStudioActivity : PhotoToolActivity() {
         layer.cx = doc.w / 2f
         layer.cy = doc.h / 2f
         layer.scale = if (fromPhoto) 1f else Math.min(doc.w * 0.9f / bmp.width, doc.h * 0.9f / bmp.height)
-        doc.layers.add(layer)
+        var insertAt = doc.layers.size
+        if (storyMode()) {
+            val firstText = doc.layers.indexOfFirst { it is StudioTextLayer }
+            if (firstText >= 0) insertAt = firstText
+        }
+        doc.layers.add(insertAt, layer)
         select(layer)
         commit()
     }
@@ -855,6 +1258,7 @@ class PhotoStudioActivity : PhotoToolActivity() {
         if (history.size > 60) history.removeAt(0)
         histIndex = history.size - 1
         refreshLayerList()
+        scheduleAutosave()
     }
 
     private fun scheduleCommit() {
@@ -903,9 +1307,14 @@ class PhotoStudioActivity : PhotoToolActivity() {
     /* ---------------------------------------------------------------
      *  فونت‌ها
      * --------------------------------------------------------------- */
-    private fun currentSide(): String = if (fontSideChips.selected == 0) "fa" else "en"
+    private fun currentSide(): String = when (fontSideChips.selected) {
+        0 -> "fa"
+        1 -> "en"
+        else -> "my"
+    }
 
     private fun ensureIndex(side: String) {
+        if (side == "my") return
         if (fontIndex.containsKey(side) || fontIndexLoading.contains(side)) return
         fontIndexLoading.add(side)
         lifecycleScope.launch {
@@ -933,9 +1342,14 @@ class PhotoStudioActivity : PhotoToolActivity() {
         ensureIndex(side)
         fontList.removeAllViews()
         val all = ArrayList<StudioFonts.Entry>()
-        all.addAll(StudioFonts.builtin(side))
-        val online = fontIndex[side]
-        if (online != null) all.addAll(online)
+        var online: List<StudioFonts.Entry>? = null
+        if (side == "my") {
+            all.addAll(StudioFonts.listMine(this))
+        } else {
+            all.addAll(StudioFonts.builtin(side))
+            online = fontIndex[side]
+            if (online != null) all.addAll(online)
+        }
         val q = fontSearch.text.toString().trim().lowercase()
         val filtered = if (q.isEmpty()) all else all.filter { it.label.lowercase().contains(q) }
         val shown = filtered.take(fontLimit)
@@ -950,6 +1364,7 @@ class PhotoStudioActivity : PhotoToolActivity() {
             fontList.addView(more, lp)
         }
         fontNote.text = when {
+            side == "my" -> if (filtered.isEmpty()) "هنوز فونتی وارد نکرده‌اید." else "فونت‌های شما؛ برای حذف، روی هر فونت نگه دارید."
             fontIndexLoading.contains(side) -> "در حال دریافت فهرست فونت‌ها..."
             online == null && fontIndexFailed.contains(side) -> "برای دیدن فونت‌های بیشتر اینترنت لازم است."
             online != null -> online.size.toString() + " فونت آنلاین در این بخش هست."
@@ -966,12 +1381,18 @@ class PhotoStudioActivity : PhotoToolActivity() {
         val name = PhotoUi.text(this, e.label + if (ready) "" else "  (دانلود نشده)", 12.5f, PhotoUi.color(this, R.color.text_muted))
         row.addView(name)
         val sample = TextView(this)
-        sample.text = if (e.side == "fa") "نمونه متن فارسی ۱۲۳۴" else "Sample Text 1234"
+        sample.text = if (e.side == "en") "Sample Text 1234" else "نمونه متن فارسی ۱۲۳۴ Sample"
         sample.textSize = 20f
         sample.setTextColor(PhotoUi.color(this, R.color.text_main))
         sample.typeface = if (ready) StudioFonts.resolve(this, e.key) else Typeface.DEFAULT
         row.addView(sample)
         row.setOnClickListener { applyFont(e) }
+        if (e.side == "my") {
+            row.setOnLongClickListener {
+                confirmDeleteFont(e)
+                true
+            }
+        }
         val lp = LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP)
         lp.topMargin = dp(6)
         row.layoutParams = lp
@@ -1013,9 +1434,42 @@ class PhotoStudioActivity : PhotoToolActivity() {
         commit()
     }
 
+    private fun importFont(uri: Uri) {
+        toast("در حال وارد کردن فونت...")
+        lifecycleScope.launch {
+            val err = withContext(Dispatchers.IO) {
+                StudioFonts.importFont(this@PhotoStudioActivity, uri)
+            }
+            if (err == null) {
+                toast("فونت اضافه شد")
+                fontSideChips.select(2, false)
+                fontLimit = 30
+                refreshFontList()
+            } else {
+                toast(err)
+            }
+        }
+    }
+
+    private fun confirmDeleteFont(e: StudioFonts.Entry) {
+        AlertDialog.Builder(this)
+            .setTitle("حذف فونت")
+            .setMessage("فونت «" + e.label + "» از لیست حذف شود؟")
+            .setPositiveButton("حذف") { _, _ ->
+                StudioFonts.deleteMine(this, e)
+                refreshFontList()
+            }
+            .setNegativeButton("نه", null)
+            .show()
+    }
+
     private fun downloadAllFonts() {
         if (downloadingAll) return
         val side = currentSide()
+        if (side == "my") {
+            toast("فونت‌های شما از قبل روی گوشی هستند")
+            return
+        }
         val list = fontIndex[side]
         if (list == null) {
             toast("فهرست فونت‌ها هنوز نیامده؛ اینترنت را بررسی کنید")
@@ -1102,4 +1556,10 @@ class PhotoStudioActivity : PhotoToolActivity() {
         bmp.recycle()
         return PhotoResult(file, file.name, format.mime, "", 0L, ow, oh)
     }
+}
+
+
+/** «ساخت استوری اینستاگرام»: همان استودیو، با بوم ۱۰۸۰×۱۹۲۰ و قالب‌های آماده. */
+class PhotoStoryActivity : PhotoStudioActivity() {
+    override fun storyMode(): Boolean = true
 }
