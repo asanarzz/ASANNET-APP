@@ -15,6 +15,16 @@ class StudioView(context: Context) : View(context) {
     var onSelect: ((StudioLayer?) -> Unit)? = null
     var onCommit: (() -> Unit)? = null
 
+    /** ۰ خاموش، ۱ قلم، ۲ ماژیک، ۳ پاک‌کن نقاشی، ۴ پاک‌کن عکس، ۵ بازیابی عکس */
+    var drawMode = 0
+    var brushColor = 0xFF000000.toInt()
+    var brushWidth = 24f
+
+    /** لایه‌ای که خط روی آن کشیده می‌شود؛ اگر null بدهد (مثلاً لایه‌ی مناسب انتخاب نشده)، کاری انجام نمی‌شود. */
+    var strokeTarget: ((Int) -> StudioLayer?)? = null
+    private var activeStroke: StudioStroke? = null
+    private var activeLayer: StudioLayer? = null
+
     private val density = resources.displayMetrics.density
     private var fit = 1f
     private var offX = 0f
@@ -126,7 +136,57 @@ class StudioView(context: Context) : View(context) {
         return Math.toDegrees(Math.atan2(dy.toDouble(), dx.toDouble())).toFloat()
     }
 
+    private fun handleDrawTouch(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
+                computeFit()
+                activeStroke = null
+                activeLayer = null
+                val layer = strokeTarget?.invoke(drawMode)
+                val holder = layer as? StudioStrokeHolder
+                if (layer != null && holder != null) {
+                    val mode = if (drawMode == 5) 2 else if (drawMode == 3 || drawMode == 4) 1 else 0
+                    var color = brushColor
+                    if (drawMode == 2) color = Color.argb(110, Color.red(color), Color.green(color), Color.blue(color))
+                    val w = Math.max(0.5f, brushWidth / layer.scale)
+                    val st = StudioStroke(color, w, mode)
+                    val pt = layer.toLocal((e.x - offX) / fit, (e.y - offY) / fit)
+                    st.add(pt[0], pt[1])
+                    holder.strokes.add(st)
+                    activeStroke = st
+                    activeLayer = layer
+                    invalidate()
+                }
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                val st = activeStroke
+                val layer = activeLayer
+                if (st != null && layer != null && e.pointerCount == 1) {
+                    val pt = layer.toLocal((e.x - offX) / fit, (e.y - offY) / fit)
+                    val dx = pt[0] - st.pts[st.n - 2]
+                    val dy = pt[1] - st.pts[st.n - 1]
+                    if (dx * dx + dy * dy >= 0.25f) {
+                        st.add(pt[0], pt[1])
+                        invalidate()
+                    }
+                }
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (activeStroke != null) {
+                    activeStroke = null
+                    activeLayer = null
+                    onCommit?.invoke()
+                }
+            }
+        }
+        return true
+    }
+
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (drawMode != 0) return handleDrawTouch(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)

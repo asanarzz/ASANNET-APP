@@ -53,6 +53,14 @@ class PhotoStudioActivity : PhotoToolActivity() {
     private lateinit var fontSearch: EditText
     private lateinit var fontList: LinearLayout
     private lateinit var fontNote: TextView
+    private lateinit var shapePanel: LinearLayout
+    private lateinit var shapeWidthBar: SeekBar
+    private lateinit var shapeHeightBar: SeekBar
+    private lateinit var shapeStrokeBar: SeekBar
+    private lateinit var drawModeChips: PhotoChips
+    private lateinit var gradientChips: PhotoChips
+    private var drawCount = 0
+    private var shapeCount = 0
 
     private val doc = StudioDoc()
     private val history = ArrayList<StudioSnapshot>()
@@ -121,6 +129,7 @@ class PhotoStudioActivity : PhotoToolActivity() {
         studio.doc = doc
         studio.onSelect = { onSelectionChanged() }
         studio.onCommit = { commit() }
+        studio.strokeTarget = { mode -> strokeTargetFor(mode) }
         pinned.addView(studio, LinearLayout.LayoutParams(PhotoUi.MATCH, pinnedHeight(0.40f, 220, 460)))
 
         val bar = LinearLayout(this)
@@ -144,6 +153,8 @@ class PhotoStudioActivity : PhotoToolActivity() {
         buildCanvasCard(container)
         buildTextCard(container)
         buildEmojiCard(container)
+        buildShapeCard(container)
+        buildDrawCard(container)
         buildLayerCard(container)
         buildLayerListCard(container)
         buildExportCard(container)
@@ -200,8 +211,21 @@ class PhotoStudioActivity : PhotoToolActivity() {
         })
         textPanel.addView(textInput, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
 
+        addLabel(textPanel, "استایل‌های آماده", 12)
+        val presetFlow = PhotoFlowLayout(this)
+        val presetNames = listOf("ساده", "نئون", "طلایی", "نقره‌ای", "سفید با دورخط", "تبلیغاتی")
+        for (i in presetNames.indices) {
+            presetFlow.addView(PhotoUi.button(this, presetNames[i], false) { applyPreset(i) })
+        }
+        textPanel.addView(presetFlow, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+
         addLabel(textPanel, "رنگ متن", 12)
         addColorRow(textPanel, palette) { c -> editText { it.color = c } }
+
+        addLabel(textPanel, "حالت رنگ", 8)
+        gradientChips = addChips(textPanel, listOf("رنگ ساده", "گرادیان"), 0) { i -> editText { it.useGradient = (i == 1) } }
+        addNote(textPanel, "رنگ دوم گرادیان (پایینِ متن)", 4)
+        addColorRow(textPanel, palette) { c -> editText { it.gradEnd = c } }
 
         addLabel(textPanel, "اندازه‌ی متن", 12)
         sizeBar = PhotoUi.seekBar(this, 10, 600, 90) { v -> editText { it.sizePx = v.toFloat() } }
@@ -221,7 +245,14 @@ class PhotoStudioActivity : PhotoToolActivity() {
         addColorRow(textPanel, palette) { c -> editText { it.outlineColor = c } }
 
         addLabel(textPanel, "سایه", 8)
-        shadowChips = addChips(textPanel, listOf("بدون سایه", "با سایه"), 0) { i -> editText { it.shadow = (i == 1) } }
+        shadowChips = addChips(textPanel, listOf("بدون سایه", "سایه", "درخشش (نئون)"), 0) { i ->
+            editText {
+                it.shadow = (i == 1)
+                it.glow = (i == 2)
+            }
+        }
+        addNote(textPanel, "رنگ درخشش (برای حالت درخشش)", 4)
+        addColorRow(textPanel, palette) { c -> editText { it.glowColor = c } }
 
         addLabel(textPanel, "فونت", 14)
         fontSideChips = addChips(textPanel, listOf("فونت‌های فارسی", "فونت‌های انگلیسی"), 0) {
@@ -272,8 +303,170 @@ class PhotoStudioActivity : PhotoToolActivity() {
         card.addView(flow, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
     }
 
+    private fun buildShapeCard(container: LinearLayout) {
+        val card = newCard(container, "۴) اشکال")
+        val names = listOf("مستطیل", "مستطیل گرد", "دایره", "خط", "فلش", "ستاره")
+        val flow = PhotoFlowLayout(this)
+        for (i in names.indices) {
+            flow.addView(PhotoUi.button(this, names[i], false) { addShape(i) })
+        }
+        card.addView(flow, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+
+        shapePanel = LinearLayout(this)
+        shapePanel.orientation = LinearLayout.VERTICAL
+        card.addView(shapePanel, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+
+        addLabel(shapePanel, "رنگ داخل شکل", 12)
+        addColorRow(shapePanel, intArrayOf(Color.TRANSPARENT) + palette) { c -> editShape { it.fillColor = c } }
+        addLabel(shapePanel, "رنگ حاشیه", 8)
+        addColorRow(shapePanel, palette) { c -> editShape { it.strokeColor = c } }
+        addLabel(shapePanel, "ضخامت حاشیه", 8)
+        shapeStrokeBar = PhotoUi.seekBar(this, 0, 40, 0) { v -> editShape { it.strokeWidth = v.toFloat() } }
+        shapePanel.addView(shapeStrokeBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addLabel(shapePanel, "عرض شکل", 8)
+        shapeWidthBar = PhotoUi.seekBar(this, 2, 100, 40) { v -> editShape { it.w = doc.w * v / 100f } }
+        shapePanel.addView(shapeWidthBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        addLabel(shapePanel, "ارتفاع شکل", 8)
+        shapeHeightBar = PhotoUi.seekBar(this, 1, 100, 40) { v -> editShape { it.h = doc.h * v / 100f } }
+        shapePanel.addView(shapeHeightBar, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
+        shapePanel.visibility = View.GONE
+    }
+
+    private fun buildDrawCard(container: LinearLayout) {
+        val card = newCard(container, "۵) نقاشی و پاک‌کن")
+        drawModeChips = addChips(
+            card,
+            listOf("خاموش (جابه‌جایی)", "قلم", "ماژیک هایلایت", "پاک‌کن نقاشی", "پاک‌کن عکس", "بازیابی عکس"),
+            0
+        ) { i ->
+            studio.drawMode = i
+            studio.invalidate()
+        }
+        addLabel(card, "اندازه‌ی قلم و پاک‌کن", 10)
+        card.addView(
+            PhotoUi.seekBar(this, 2, 300, 24) { v -> studio.brushWidth = v.toFloat() },
+            LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP)
+        )
+        addLabel(card, "رنگ قلم", 8)
+        addColorRow(card, palette) { c -> studio.brushColor = c }
+        addNote(
+            card,
+            "وقتی حالتی غیر از «خاموش» انتخاب شود، با انگشت روی بوم نقاشی یا پاک می‌کنید و لایه‌ها جابه‌جا نمی‌شوند. برای «پاک‌کن عکس» و «بازیابی عکس» اول در حالت خاموش روی عکس بزنید تا انتخاب شود. پاک‌کردن عکس را خراب نمی‌کند و با «بازیابی عکس» برمی‌گردد.",
+            8
+        )
+    }
+
+    private fun editShape(block: (StudioShapeLayer) -> Unit) {
+        if (updatingUi) return
+        val l = studio.selected
+        if (l is StudioShapeLayer) {
+            block(l)
+            studio.invalidate()
+            scheduleCommit()
+        }
+    }
+
+    private fun addShape(kind: Int) {
+        val sh = StudioShapeLayer(kind)
+        shapeCount++
+        val names = listOf("مستطیل", "مستطیل گرد", "دایره", "خط", "فلش", "ستاره")
+        sh.name = names[kind] + " " + shapeCount
+        when (kind) {
+            3 -> {
+                sh.w = doc.w * 0.5f
+                sh.h = doc.h * 0.03f
+            }
+            4 -> {
+                sh.w = doc.w * 0.5f
+                sh.h = doc.h * 0.15f
+            }
+            else -> {
+                sh.w = Math.min(doc.w, doc.h) * 0.4f
+                sh.h = sh.w
+            }
+        }
+        sh.cx = doc.w / 2f
+        sh.cy = doc.h / 2f
+        doc.layers.add(sh)
+        select(sh)
+        commit()
+    }
+
+    /** لایه‌ی مقصدِ قلم یا پاک‌کن را برمی‌گرداند؛ اگر لازم باشد برای قلم لایه‌ی نقاشی جدید می‌سازد. */
+    private fun strokeTargetFor(mode: Int): StudioLayer? {
+        val sel = studio.selected
+        if (mode == 1 || mode == 2) {
+            if (sel is StudioDrawLayer) return sel
+            val d = StudioDrawLayer(doc.w.toFloat(), doc.h.toFloat())
+            drawCount++
+            d.name = "نقاشی " + drawCount
+            d.cx = doc.w / 2f
+            d.cy = doc.h / 2f
+            doc.layers.add(d)
+            select(d)
+            return d
+        }
+        if (mode == 3) {
+            if (sel is StudioDrawLayer) return sel
+            toast("ابتدا لایه‌ی نقاشی را از فهرست لایه‌ها انتخاب کنید")
+            return null
+        }
+        if (sel is StudioPhotoLayer) return sel
+        toast("ابتدا در حالت «خاموش» روی یک عکس بزنید تا انتخاب شود")
+        return null
+    }
+
+    private fun applyPreset(i: Int) {
+        val l = studio.selected as? StudioTextLayer ?: return
+        l.useGradient = false
+        l.shadow = false
+        l.glow = false
+        l.outlineWidth = 0f
+        when (i) {
+            0 -> l.color = if (isDark(doc.bg)) Color.WHITE else Color.BLACK
+            1 -> {
+                l.color = Color.WHITE
+                l.glow = true
+                l.glowColor = 0xFF22D3EE.toInt()
+            }
+            2 -> {
+                l.color = 0xFFFDE68A.toInt()
+                l.gradEnd = 0xFFB8860B.toInt()
+                l.useGradient = true
+                l.shadow = true
+            }
+            3 -> {
+                l.color = Color.WHITE
+                l.gradEnd = 0xFF9CA3AF.toInt()
+                l.useGradient = true
+                l.shadow = true
+            }
+            4 -> {
+                l.color = Color.WHITE
+                l.outlineColor = Color.BLACK
+                l.outlineWidth = l.sizePx * 0.08f
+            }
+            else -> {
+                l.color = 0xFFFACC15.toInt()
+                l.outlineColor = 0xFF7C2D12.toInt()
+                l.outlineWidth = l.sizePx * 0.06f
+                l.shadow = true
+            }
+        }
+        studio.invalidate()
+        commit()
+        refreshPanels()
+    }
+
+    private fun flipSelected(horizontal: Boolean) {
+        val l = studio.selected ?: return
+        if (horizontal) l.flipX = !l.flipX else l.flipY = !l.flipY
+        studio.invalidate()
+        commit()
+    }
+
     private fun buildLayerCard(container: LinearLayout) {
-        val card = newCard(container, "۴) لایه‌ی انتخاب‌شده")
+        val card = newCard(container, "۶) لایه‌ی انتخاب‌شده")
         layerPanel = card
         addLabel(card, "شفافیت", 4)
         opacityBar = PhotoUi.seekBar(this, 5, 100, 100) { v ->
@@ -294,6 +487,13 @@ class PhotoStudioActivity : PhotoToolActivity() {
         addButtonRow(
             card,
             listOf(
+                PhotoUi.button(this, "قرینه افقی", false) { flipSelected(true) },
+                PhotoUi.button(this, "قرینه عمودی", false) { flipSelected(false) }
+            )
+        )
+        addButtonRow(
+            card,
+            listOf(
                 PhotoUi.button(this, "یک مرحله جلو", false) { moveSelected(1) },
                 PhotoUi.button(this, "یک مرحله عقب", false) { moveSelected(-1) }
             )
@@ -309,14 +509,14 @@ class PhotoStudioActivity : PhotoToolActivity() {
     }
 
     private fun buildLayerListCard(container: LinearLayout) {
-        val card = newCard(container, "۵) همه‌ی لایه‌ها")
+        val card = newCard(container, "۷) همه‌ی لایه‌ها")
         layerListBox = LinearLayout(this)
         layerListBox.orientation = LinearLayout.VERTICAL
         card.addView(layerListBox, LinearLayout.LayoutParams(PhotoUi.MATCH, PhotoUi.WRAP))
     }
 
     private fun buildExportCard(container: LinearLayout) {
-        val card = newCard(container, "۶) خروجی")
+        val card = newCard(container, "۸) خروجی")
         addLabel(card, "فرمت", 0)
         formatChips = addChips(card, listOf("JPG", "PNG (پس‌زمینه‌ی شفاف)", "WebP"), 0) {}
         addLabel(card, "کیفیت (برای JPG و WebP)", 10)
@@ -405,6 +605,7 @@ class PhotoStudioActivity : PhotoToolActivity() {
         val l = studio.selected
         layerPanel.visibility = if (l == null) View.GONE else View.VISIBLE
         textPanel.visibility = if (l is StudioTextLayer) View.VISIBLE else View.GONE
+        shapePanel.visibility = if (l is StudioShapeLayer) View.VISIBLE else View.GONE
         if (l != null) {
             opacityBar.progress = (l.alpha * 100 / 255).coerceIn(5, 100) - 5
             lockButton.text = if (l.locked) "باز کردن قفل" else "قفل"
@@ -416,7 +617,13 @@ class PhotoStudioActivity : PhotoToolActivity() {
             widthBar.progress = (l.boxWidth * 100f / doc.w).toInt().coerceIn(10, 100) - 10
             outlineBar.progress = l.outlineWidth.toInt().coerceIn(0, 30)
             alignChips.select(l.alignMode, false)
-            shadowChips.select(if (l.shadow) 1 else 0, false)
+            shadowChips.select(if (l.glow) 2 else if (l.shadow) 1 else 0, false)
+            gradientChips.select(if (l.useGradient) 1 else 0, false)
+        }
+        if (l is StudioShapeLayer) {
+            shapeWidthBar.progress = (l.w * 100f / doc.w).toInt().coerceIn(2, 100) - 2
+            shapeHeightBar.progress = (l.h * 100f / doc.h).toInt().coerceIn(1, 100) - 1
+            shapeStrokeBar.progress = l.strokeWidth.toInt().coerceIn(0, 40)
         }
         updatingUi = false
     }
