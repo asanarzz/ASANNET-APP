@@ -3,6 +3,10 @@ package com.kafinet.asannet
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -48,6 +52,46 @@ object XrayManager {
         e != null && e.host == "127.0.0.1" && e.name.startsWith(NAME_PREFIX)
 
     fun isBad(raw: String): Boolean = (badUntil[raw] ?: 0L) > System.currentTimeMillis()
+
+    // ------------------------------------------------------------------ سلامت کانفیگ‌ها (ماندگار)
+
+    /** نتیجه‌ی آخرین تست یک کانفیگ: سالم بود یا نه، و میانگین زمان پاسخ. */
+    data class Health(val ok: Boolean, val ms: Long, val at: Long)
+
+    private const val HEALTH_PREFS = "xray_health"
+    private const val OK_TTL_MS = 60 * 60 * 1000L   // نشان «سالم» تا یک ساعت می‌ماند
+
+    private fun hkey(raw: String): String =
+        java.security.MessageDigest.getInstance("MD5").digest(raw.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+
+    /** null یعنی هنوز تست نشده یا نتیجه‌ی تست قدیمی شده است. */
+    fun health(context: Context, raw: String): Health? {
+        val s = context.applicationContext.getSharedPreferences(HEALTH_PREFS, Context.MODE_PRIVATE)
+            .getString(hkey(raw), null) ?: return null
+        val p = s.split("|")
+        if (p.size < 3) return null
+        val at = p[1].toLongOrNull() ?: return null
+        val ok = p[0] == "ok"
+        val ttl = if (ok) OK_TTL_MS else BAD_TTL_MS
+        if (System.currentTimeMillis() - at > ttl) return null
+        return Health(ok, p[2].toLongOrNull() ?: 0L, at)
+    }
+
+    private fun markHealth(app: Context, raw: String, ok: Boolean, ms: Long) {
+        val sp = app.getSharedPreferences(HEALTH_PREFS, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val ed = sp.edit().putString(hkey(raw), (if (ok) "ok" else "bad") + "|" + now + "|" + ms)
+        if (ok) badUntil.remove(raw) else badUntil[raw] = now + BAD_TTL_MS
+        // نتیجه‌های خیلی قدیمی را پاک کن تا فایل بزرگ نشود
+        if (sp.all.size > 800) {
+            sp.all.forEach { (k, v) ->
+                val at = (v as? String)?.split("|")?.getOrNull(1)?.toLongOrNull() ?: 0L
+                if (now - at > OK_TTL_MS) ed.remove(k)
+            }
+        }
+        ed.apply()
+    }
 
     /** لینکی که الان وصل است (اگر باشد). */
     fun activeLink(context: Context): String? =
@@ -102,17 +146,19 @@ object XrayManager {
         val err = XrayCore.start(app, cfg)
         if (err != null) {
             lastError = err
-            badUntil[raw] = System.currentTimeMillis() + BAD_TTL_MS
+            markHealth(app, raw, false, 0L)
             return null
         }
         delay(300)
 
         val ms = if (requireWorking) probe(port) else 0L
-        if (requireWorking) XrayRepository.reportAsync(app, raw, ms != null)
+        if (requireWorking) {
+            XrayRepository.reportAsync(app, raw, ms != null)
+            markHealth(app, raw, ms != null, ms ?: 0L)
+        }
         if (ms == null) {
             XrayCore.stop()
-            badUntil[raw] = System.currentTimeMillis() + BAD_TTL_MS
-            lastError = "به سایت‌های فیلترشده نرسید"
+            lastError = "اینستاگرام از این کانفیگ باز نشد"
             return null
         }
         badUntil.remove(raw)
@@ -134,7 +180,14 @@ object XrayManager {
         maxTries: Int,
         onProgress: (tried: Int, total: Int, name: String) -> Unit
     ): String? {
-        val candidates = links.filter { !isBad(it) && XrayLinks.describe(it) != null }.take(maxTries)   // ترتیب لیست (سالم‌ها اول) حفظ می‌شود
+        val app = context.applicationContext
+        val usable = links.filter { XrayLinks.describe(it) != null }
+        // اول آن‌هایی که تست شده و سالم‌اند (سریع‌ترها اول)، بعد تست‌نشده‌ها به ترتیب لیست؛ خراب‌ها رد می‌شوند
+        val good = usable.mapNotNull { r -> health(app, r)?.takeIf { it.ok }?.let { r to it.ms } }
+            .sortedBy { it.second }.map { it.first }
+        val goodSet = good.toSet()
+        val rest = usable.filter { it !in goodSet && !isBad(it) && health(app, it) == null }
+        val candidates = (good + rest).take(maxTries)
         for ((i, raw) in candidates.withIndex()) {
             coroutineContext.ensureActive()
             val nm = XrayLinks.describe(raw)?.name ?: ""
@@ -173,6 +226,70 @@ object XrayManager {
         }
     }
 
+    // ------------------------------------------------------------------ تست همه (بدون وصل شدن)
+
+    /**
+     * کانفیگ‌هایی که هنوز تست نشده‌اند را یکی‌یکی امتحان می‌کند و نتیجه را (سالم/خراب) ذخیره می‌کند تا در لیست
+     * با نشان سبز دیده شود. وقتی [enough] کانفیگ سالم تازه پیدا شد متوقف می‌شود. اگر با V2Ray وصل بودی،
+     * موقع تست موقتاً قطع می‌شود و بعد دوباره وصل می‌شود. تعداد کل سالم‌ها را برمی‌گرداند.
+     */
+    suspend fun testAll(
+        context: Context,
+        links: List<String>,
+        maxTests: Int,
+        enough: Int,
+        onProgress: (i: Int, n: Int, name: String, good: Int, found: Boolean) -> Unit
+    ): Int {
+        val app = context.applicationContext
+        val usable = links.filter { XrayLinks.describe(it) != null }
+        val goodStart = usable.count { health(app, it)?.ok == true }
+        val cands = usable.filter { health(app, it) == null }.take(maxTests)
+        if (cands.isEmpty()) return goodStart
+
+        val prev = if (isXrayEntry(ProxyManager.active)) activeLink(app) else null
+        if (prev != null) withContext(Dispatchers.Main) { ProxyManager.setActive(app, null) }
+
+        var good = goodStart
+        try {
+            for ((i, raw) in cands.withIndex()) {
+                coroutineContext.ensureActive()
+                val nm = XrayLinks.describe(raw)?.name ?: ""
+                withContext(Dispatchers.Main) { onProgress(i + 1, cands.size, nm, good, false) }
+                val ms = testOne(app, raw)
+                if (ms != null) {
+                    good++
+                    withContext(Dispatchers.Main) { onProgress(i + 1, cands.size, nm, good, true) }
+                    if (good - goodStart >= enough) break
+                }
+            }
+        } finally {
+            if (prev != null) withContext(NonCancellable) { connect(app, prev, false) }
+        }
+        return good
+    }
+
+    private suspend fun testOne(app: Context, raw: String): Long? = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            XrayCore.stop()
+            val port = freePort()
+            val cfg = XrayLinks.toConfig(raw, port)
+            val err = if (cfg == null) "cfg" else XrayCore.start(app, cfg)
+            if (err != null) {
+                markHealth(app, raw, false, 0L)
+                return@withLock null
+            }
+            delay(300)
+            val ms = try {
+                probe(port)
+            } finally {
+                XrayCore.stop()
+            }
+            markHealth(app, raw, ms != null, ms ?: 0L)
+            XrayRepository.reportAsync(app, raw, ms != null)
+            ms
+        }
+    }
+
     // ------------------------------------------------------------------ تست از طریق موتور
 
     private val PROBES = listOf(
@@ -181,25 +298,24 @@ object XrayManager {
         "https://telegram.org/"
     )
 
-    /** حداقل ۲ تا از ۳ سایت فیلترشده باید باز شوند. میانگین زمان (ms) یا null. */
-    private fun probe(port: Int): Long? {
-        var ok = 0
-        var fail = 0
-        var total = 0L
-        for (u in PROBES) {
-            val t0 = System.currentTimeMillis()
-            if (probeOne(port, u, 8000)) {
-                ok++
-                total += System.currentTimeMillis() - t0
-            } else {
-                fail++
-            }
-            if (ok >= 2 || fail >= 2) break
-        }
-        return if (ok >= 2) (total / ok).coerceAtLeast(1L) else null
+    /**
+     * سه سایت هم‌زمان تست می‌شوند. اینستاگرام حتماً باید باز شود (و واقعاً داده برسد) و حداقل یکی از دو
+     * سایت دیگر هم. میانگین زمان (ms) یا null.
+     */
+    private suspend fun probe(port: Int): Long? = coroutineScope {
+        val res = PROBES.mapIndexed { i, u ->
+            async(Dispatchers.IO) { probeOne(port, u, 8000, deep = i == 0) }
+        }.awaitAll()
+        val insta = res[0]
+        val others = res.drop(1).filterNotNull()
+        if (insta != null && others.isNotEmpty()) {
+            ((listOf(insta) + others).sum() / (1 + others.size)).coerceAtLeast(1L)
+        } else null
     }
 
-    private fun probeOne(port: Int, url: String, timeoutMs: Int): Boolean = try {
+    /** زمان پاسخ (ms) یا null. در حالت deep باید حداقل ۱ کیلوبایت از صفحه هم برسد. */
+    private fun probeOne(port: Int, url: String, timeoutMs: Int, deep: Boolean): Long? = try {
+        val t0 = System.currentTimeMillis()
         val proxy = Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", port))
         val c = URL(url).openConnection(proxy) as HttpURLConnection
         c.connectTimeout = timeoutMs
@@ -210,10 +326,24 @@ object XrayManager {
             "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
         )
         val code = c.responseCode
+        var ok = code in 200..399
+        if (ok && deep && code == 200) {
+            val n = c.inputStream.use { ins ->
+                val buf = ByteArray(8192)
+                var tot = 0
+                while (tot < 4096) {
+                    val r = ins.read(buf)
+                    if (r < 0) break
+                    tot += r
+                }
+                tot
+            }
+            ok = n >= 1024
+        }
         c.disconnect()
-        code in 200..399
+        if (ok) System.currentTimeMillis() - t0 else null
     } catch (e: Exception) {
-        false
+        null
     }
 
     // ------------------------------------------------------------------ گرفتن لیست

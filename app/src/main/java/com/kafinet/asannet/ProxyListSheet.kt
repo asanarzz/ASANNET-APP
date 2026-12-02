@@ -155,13 +155,15 @@ class ProxyListSheet(
 
         // فقط وقتی موتور V2Ray داخل اپ باشد (فایل app/libs/libv2ray.aar) این گزینه نشان داده می‌شود
         if (XrayManager.available) {
-            root.addView(text("اتصال قوی‌تر با کانفیگ V2Ray (برای اینستاگرام و ...)", 13f, cPrimary, bold = true).apply {
-                setPadding(0, dp(12), 0, dp(2))
-                setOnClickListener {
+            root.addView(
+                pill("اتصال قوی‌تر با کانفیگ V2Ray (برای اینستاگرام)", filled = false, color = cPrimary) {
                     dialog.dismiss()
                     XraySheet(activity) { onChanged() }.show()
+                },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(10)
                 }
-            })
+            )
         }
 
         clearCustomLink = text("حذف همه‌ی پروکسی‌هایی که خودم اضافه کرده‌ام", 12f, cRed, bold = true).apply {

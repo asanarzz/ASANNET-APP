@@ -38,14 +38,20 @@ class XraySheet(
     private lateinit var progressText: TextView
     private lateinit var listBox: LinearLayout
     private lateinit var autoBtn: TextView
+    private lateinit var testBtn: TextView
+    private lateinit var summaryText: TextView
+    private lateinit var scroll: ScrollView
 
     private var links: List<XrayLink> = emptyList()
     private var autoJob: Job? = null
+    private var testJob: Job? = null
     private var busy = false
 
     companion object {
         private const val MAX_ROWS = 80
         private const val AUTO_TRIES = 40
+        private const val TEST_MAX = 80      // در هر بار «تست همه» حداکثر چند کانفیگ
+        private const val TEST_ENOUGH = 10   // با پیدا شدن این تعداد سالم تازه، تست متوقف می‌شود
     }
 
     fun show() {
@@ -59,9 +65,11 @@ class XraySheet(
         statusText = text("", 13f, cMuted).apply { setPadding(0, dp(6), 0, 0) }
         root.addView(statusText)
         root.addView(text(
-            "روش بقیه‌ی فیلترشکن‌ها. لیست رایگان را بگیر و «اتصال خودکار» را بزن؛ اپ کانفیگ‌ها را یکی‌یکی امتحان می‌کند تا یکی را پیدا کند که اینستاگرام و بقیه‌ی سایت‌های فیلترشده را باز کند. ممکن است چند دقیقه طول بکشد.",
+            "روش بقیه‌ی فیلترشکن‌ها. لیست رایگان را بگیر و «تست همه» را بزن؛ کانفیگ‌هایی که اینستاگرام را واقعاً باز می‌کنند با نشان سبز می‌آیند بالای لیست. بعد فقط روی یکی از سبزها بزن. «اتصال خودکار» هم خودش یکی را پیدا و وصل می‌کند.",
             12f, cMuted
-        ).apply { setPadding(0, dp(6), 0, dp(10)); setLineSpacing(0f, 1.2f) })
+        ).apply { setPadding(0, dp(6), 0, dp(6)); setLineSpacing(0f, 1.2f) })
+        summaryText = text("", 12f, cGreen, bold = true).apply { setPadding(0, 0, 0, dp(8)) }
+        root.addView(summaryText)
 
         val row1 = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         autoBtn = pill("اتصال خودکار", true, cPrimary) { toggleAuto() }
@@ -70,9 +78,12 @@ class XraySheet(
         root.addView(row1, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
 
         val row2 = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        testBtn = pill("تست همه", false, cGreen) { toggleTest() }
+        row2.addView(testBtn, pillLp())
         row2.addView(pill("افزودن دستی", false, cPrimary) { addDialog() }, pillLp())
         row2.addView(pill("قطع اتصال", false, cRed) {
             autoJob?.cancel()
+            testJob?.cancel()
             XrayManager.disconnect(activity)
             toast("قطع شد.")
             refresh(); onChanged()
@@ -83,7 +94,7 @@ class XraySheet(
         root.addView(progressText)
 
         listBox = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-        val scroll = ScrollView(activity).apply { addView(listBox) }
+        scroll = ScrollView(activity).apply { addView(listBox) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, dp(360)))
 
         root.addView(text("حذف همه‌ی کانفیگ‌ها", 12f, cRed, bold = true).apply {
@@ -92,7 +103,7 @@ class XraySheet(
         })
 
         dialog.setContentView(root)
-        dialog.setOnDismissListener { autoJob?.cancel() }
+        dialog.setOnDismissListener { autoJob?.cancel(); testJob?.cancel() }
         refresh()
         dialog.show()
         // خودکار: لیست تازه‌ی سالم‌ها را از سرور می‌گیریم (بدون اینکه کاربر چیزی بزند)
@@ -115,6 +126,7 @@ class XraySheet(
         statusText.setTextColor(if (connected) cGreen else cMuted)
 
         listBox.removeAllViews()
+        summaryText.text = ""
         if (links.isEmpty()) {
             listBox.addView(text(
                 "هنوز کانفیگی نیست.\n«دریافت لیست آماده» را بزن، یا لینک‌هایی که با vless:// ، vmess:// ، trojan:// یا ss:// شروع می‌شوند را با «افزودن دستی» بچسبان.",
@@ -123,29 +135,57 @@ class XraySheet(
             return
         }
 
-        val sorted = links.sortedBy { if (XrayManager.isBad(it.raw)) 1 else 0 }
+        val hs = links.associate { it.raw to XrayManager.health(activity, it.raw) }
+        val goodN = hs.values.count { it?.ok == true }
+        val testedN = hs.values.count { it != null }
+        summaryText.text = if (testedN == 0) "" else "● سالم: $goodN   •   تست‌شده: $testedN از ${links.size}"
+
+        // اول وصل‌شده، بعد سالم‌ها (سریع‌ترها اول)، بعد تست‌نشده‌ها، آخر خراب‌ها
+        fun rank(l: XrayLink): Long {
+            val h = hs[l.raw]
+            return when {
+                connected && active == l.raw -> -1L
+                h?.ok == true -> h!!.ms
+                h == null -> 1_000_000L
+                else -> 2_000_000L
+            }
+        }
+        val sorted = links.sortedBy { rank(it) }
         sorted.take(MAX_ROWS).forEach { l ->
             val isActive = connected && active == l.raw
-            val bad = XrayManager.isBad(l.raw)
+            val h = hs[l.raw]
+            val good = h?.ok == true
+            val bad = h?.ok == false || XrayManager.isBad(l.raw)
             val row = LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(12), dp(10), dp(12), dp(10))
-                alpha = if (bad) 0.5f else 1f
+                alpha = if (bad && !good) 0.5f else 1f
                 background = GradientDrawable().apply {
                     cornerRadius = dp(12).toFloat()
-                    setColor(if (isActive) Color.parseColor("#ECFDF5") else Color.WHITE)
-                    setStroke(dp(1), if (isActive) cGreen else cBorder)
+                    setColor(if (isActive || good) Color.parseColor("#ECFDF5") else Color.WHITE)
+                    setStroke(dp(1), if (isActive || good) cGreen else cBorder)
                 }
+            }
+            if (good) {
+                // نقطه‌ی سبز: این کانفیگ اینستاگرام را باز کرد
+                row.addView(View(activity).apply {
+                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(cGreen) }
+                }, LinearLayout.LayoutParams(dp(12), dp(12)).apply { marginEnd = dp(10) })
             }
             val col = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
             col.addView(text(l.name, 13f, cText, bold = true).apply { maxLines = 1 })
             col.addView(text("${l.protocol.uppercase()}  •  ${l.host}:${l.port}", 11f, cMuted).apply { maxLines = 1 })
             row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(text(
-                when { isActive -> "✓ وصل است"; bad -> "کار نکرد"; else -> "" }, 12f,
-                if (isActive) cGreen else cRed, bold = true
+                when {
+                    isActive -> "✓ وصل است"
+                    good -> "سالم • ${h!!.ms}ms"
+                    bad -> "کار نکرد"
+                    else -> ""
+                }, 12f,
+                if (isActive || good) cGreen else cRed, bold = true
             ))
             row.setOnClickListener { connectOne(l) }
             row.setOnLongClickListener { confirmRemove(l); true }
@@ -171,6 +211,51 @@ class XraySheet(
                 toast("وصل شد ✓  همه‌ی برنامه حالا از این کانفیگ رد می‌شود.")
             } else {
                 toast("وصل نشد: ${XrayManager.lastError ?: "نامشخص"}")
+            }
+            if (dialog.isShowing) refresh()
+            onChanged()
+        }
+    }
+
+    private fun toggleTest() {
+        if (testJob?.isActive == true) {
+            testJob?.cancel()
+            return
+        }
+        if (busy) return
+        val raws = XrayLinks.loadAll(activity)
+        if (raws.isEmpty()) {
+            toast("اول «دریافت لیست آماده» را بزن.")
+            return
+        }
+        busy = true
+        testBtn.text = "توقف"
+        testJob = activity.lifecycleScope.launch {
+            var good = 0
+            var cancelled = false
+            try {
+                good = XrayManager.testAll(activity, raws, TEST_MAX, TEST_ENOUGH) { i, n, name, g, found ->
+                    if (dialog.isShowing) {
+                        progressText.text = "در حال تست $i از $n  •  سالم تا الان: $g  •  $name"
+                        if (found) {
+                            val y = scroll.scrollY
+                            refresh()
+                            scroll.post { scroll.scrollTo(0, y) }
+                        }
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                cancelled = true
+            } finally {
+                busy = false
+                if (dialog.isShowing) {
+                    testBtn.text = "تست همه"
+                    progressText.text = ""
+                }
+            }
+            if (!cancelled) {
+                toast(if (good > 0) "$good کانفیگ سالم پیدا شد (نشان سبز). روی یکی از سبزها بزن."
+                      else "کانفیگ سالمی پیدا نشد. چند دقیقه بعد دوباره امتحان کن یا لیست جدید بگیر.")
             }
             if (dialog.isShowing) refresh()
             onChanged()
@@ -278,6 +363,7 @@ class XraySheet(
             .setMessage("همه‌ی کانفیگ‌ها پاک شوند؟")
             .setPositiveButton("پاک کن") { _, _ ->
                 autoJob?.cancel()
+                testJob?.cancel()
                 if (ProxyManager.active?.let { XrayManager.isXrayEntry(it) } == true) XrayManager.disconnect(activity)
                 XrayLinks.clear(activity)
                 refresh(); onChanged()
