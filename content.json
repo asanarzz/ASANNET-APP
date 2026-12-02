@@ -83793,9 +83793,10 @@
     "id": "item_1796156721952",
     "type": "video",
     "title": "اعتراف میکنم",
-    "description": "سریال #اعتراف_میکنم \n🎭 ژانر: #معمایی | #درام \n📆 سال تولید: ۱۴۰۴ \n📆 سال انتشار: ۱۴۰۵\n⏰ روز انتشار: دوشنبه\n💎 بازیگران: مهدی هاشمی - پوریا پورسرخ - علیرضا ثانی‌فر - بهار کاتوزی - روژان رضوانیان - محمدرضا مالکی - لیلا زارع - مانیا علیجانی - ستاره پسیانی - حامد بهداد - مریم سعادت - بابک حمیدیان - شبنم دادخواه - آزاده صمدی - پاشا رستمی - روح الله حقگوی لسان - علی مصفا\n👤 کارگردان: پویا سعیدی\n\n📖 خلاصه داستان:ماجرای یک گروه تحقیق و بازجویی است که در هر قسمت پرونده‌‌ای پیچیده را بررسی می‌کنند تا مجرمان خطرناکی را وادار به اعتراف کنند",
+    "description": "سریال اعتراف میکنم \n🎭 ژانر: #معمایی | #درام \n📆 سال تولید: ۱۴۰۴ \n📆 سال انتشار: ۱۴۰۵\n⏰ روز انتشار: دوشنبه\n💎 بازیگران: مهدی هاشمی - پوریا پورسرخ - علیرضا ثانی‌فر - بهار کاتوزی - روژان رضوانیان - محمدرضا مالکی - لیلا زارع - مانیا علیجانی - ستاره پسیانی - حامد بهداد - مریم سعادت - بابک حمیدیان - شبنم دادخواه - آزاده صمدی - پاشا رستمی - روح الله حقگوی لسان - علی مصفا\n👤 کارگردان: پویا سعیدی\n\n📖 خلاصه داستان:ماجرای یک گروه تحقیق و بازجویی است که در هر قسمت پرونده‌‌ای پیچیده را بررسی می‌کنند تا مجرمان خطرناکی را وادار به اعتراف کنند",
     "url": "",
     "addedAt": 1796156721952,
+    "episodeAt": 1796244178110,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1796156717718-0-img-20261201-230622-750.jpg"
@@ -83809,6 +83810,46 @@
       {
         "label": "CriminalPersianStyle_S01E02-480",
         "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/CriminalPersianStyle_S01E02-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "CriminalPersianStyle_S01E03-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/CriminalPersianStyle_S01E03-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "CriminalPersianStyle_S01E04-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/CriminalPersianStyle_S01E04-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Criminal-Persian-Style-S01E05-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Criminal-Persian-Style-S01E05-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Criminal-Persian-Style-S01E06-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Criminal-Persian-Style-S01E06-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Criminal-Persian-Style-S01E07-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Criminal-Persian-Style-S01E07-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Criminal-Persian-Style-S01E08-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Criminal-Persian-Style-S01E08-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "eteraf-mikonam-s01-e09.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/eteraf-mikonam-s01-e09.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "eteraf-mikonam-s01-e10.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/eteraf-mikonam-s01-e10.480.mp4",
         "season": 1
       }
     ],
