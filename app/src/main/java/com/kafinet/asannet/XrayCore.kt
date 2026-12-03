@@ -85,5 +85,47 @@ object XrayCore {
         }
     }
 
+    /**
+     * یک موتور جدا و مستقل از اتصال اصلی (برای تست هم‌زمان چند کانفیگ). null یعنی روشن نشد.
+     * حتماً بعدش [stopDetached] صدا زده شود.
+     */
+    fun startDetached(context: Context, configJson: String): Any? {
+        val l = lib ?: return null
+        return try {
+            synchronized(this) {
+                if (!envReady) {
+                    envReady = true
+                    try {
+                        l.getMethod("initCoreEnv", String::class.java, String::class.java)
+                            .invoke(null, context.applicationContext.filesDir.absolutePath, "")
+                    } catch (e: Throwable) {
+                    }
+                }
+            }
+            val handlerCls = Class.forName("libv2ray.CoreCallbackHandler")
+            val handler = Proxy.newProxyInstance(handlerCls.classLoader, arrayOf(handlerCls)) { _, m, _ ->
+                when (m.returnType) {
+                    java.lang.Long.TYPE -> 0L
+                    java.lang.Integer.TYPE -> 0
+                    java.lang.Boolean.TYPE -> false
+                    else -> null
+                }
+            }
+            val ctl = l.getMethod("newCoreController", handlerCls).invoke(null, handler) ?: return null
+            ctl.javaClass.getMethod("startLoop", String::class.java, Integer.TYPE).invoke(ctl, configJson, 0)
+            ctl
+        } catch (e: Throwable) {
+            null
+        }
+    }
+
+    fun stopDetached(handle: Any?) {
+        if (handle == null) return
+        try {
+            handle.javaClass.getMethod("stopLoop").invoke(handle)
+        } catch (e: Throwable) {
+        }
+    }
+
     fun isRunning(): Boolean = synchronized(this) { controller != null }
 }

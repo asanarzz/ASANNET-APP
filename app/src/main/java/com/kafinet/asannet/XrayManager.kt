@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -237,7 +238,7 @@ object XrayManager {
                     }
                     w.webChromeClient = object : WebChromeClient() {
                         override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                            if (newProgress >= 70) finish(null)
+                            if (newProgress >= 60) finish(null)
                         }
                     }
                     cont.invokeOnCancellation { handler.post { finish("لغو شد") } }
@@ -319,37 +320,154 @@ object XrayManager {
         enough: Int,
         onProgress: (i: Int, n: Int, name: String, good: Int, found: Boolean) -> Unit
     ): Int {
+        val t0 = System.currentTimeMillis()
         val app = context.applicationContext
         val usable = links.filter { XrayLinks.describe(it) != null }
         val goodStart = usable.count { health(app, it)?.ok == true }
         val untested = usable.filter { health(app, it) == null }.take(maxTests)
         if (untested.isEmpty()) return goodStart
+        lastError = null
 
-        // مرحله‌ی سریع: سرورهایی که اصلاً به پورتشان نمی‌شود وصل شد (بیشترِ مرده‌ها) همین‌جا و هم‌زمان رد می‌شوند
-        withContext(Dispatchers.Main) { onProgress(0, untested.size, "بررسی سریع سرورها…", goodStart, false) }
-        val cands = tcpAlive(app, untested)
-        if (cands.isEmpty()) return goodStart
+        // مرحله ۱ (چند ثانیه): سرورهایی که اصلاً به پورتشان نمی‌شود وصل شد، هم‌زمان رد می‌شوند
+        withContext(Dispatchers.Main) { onProgress(0, untested.size, "مرحله ۱: بررسی سریع سرورها", goodStart, false) }
+        val alive = tcpAlive(app, untested)
+        if (alive.isEmpty()) return goodStart
 
         val prev = if (isXrayEntry(ProxyManager.active)) activeLink(app) else null
         if (prev != null) withContext(Dispatchers.Main) { ProxyManager.setActive(app, null) }
 
         var good = goodStart
         try {
-            for ((i, raw) in cands.withIndex()) {
-                coroutineContext.ensureActive()
-                val nm = XrayLinks.describe(raw)?.name ?: ""
-                withContext(Dispatchers.Main) { onProgress(i + 1, cands.size, nm, good, false) }
-                val ms = testOne(app, raw)
-                if (ms != null) {
-                    good++
-                    withContext(Dispatchers.Main) { onProgress(i + 1, cands.size, nm, good, true) }
-                    if (good - goodStart >= enough) break
+            mutex.withLock {
+                XrayCore.stop()
+                // مرحله ۲ (حداکثر حدود ۳۰ ثانیه): چند موتور هم‌زمان، فقط تست اینستاگرام
+                val passers = parallelProbe(app, alive, t0, good, onProgress)
+                // مرحله ۳: هر کدام که رد شد، داخل مرورگر برنامه امتحان می‌شود (فقط همین‌ها «سالم» حساب می‌شوند)
+                for ((i, pr) in passers.withIndex()) {
+                    coroutineContext.ensureActive()
+                    if (System.currentTimeMillis() - t0 > TEST_BUDGET_MS) break
+                    val nm = XrayLinks.describe(pr.first)?.name ?: ""
+                    withContext(Dispatchers.Main) { onProgress(i + 1, passers.size, "مرحله ۳: تست مرورگر برنامه • $nm", good, false) }
+                    if (webTest(app, pr.first, pr.second)) {
+                        good++
+                        withContext(Dispatchers.Main) { onProgress(i + 1, passers.size, nm, good, true) }
+                        if (good - goodStart >= enough) break
+                    }
                 }
             }
         } finally {
             if (prev != null) withContext(NonCancellable) { connect(app, prev, false) }
         }
         return good
+    }
+
+    private const val TEST_BUDGET_MS = 52_000L       // بعد از این، کانفیگ تازه‌ای وارد مرحله‌ی ۳ نمی‌شود
+    private const val PARALLEL_DEADLINE_MS = 28_000L // بعد از این، مرحله‌ی ۲ کانفیگ تازه‌ای شروع نمی‌کند
+    private const val PARALLEL_N = 8
+
+    private val portLock = Any()
+    private val usedPorts = HashSet<Int>()
+
+    private fun reservePort(): Int = synchronized(portLock) {
+        var p: Int
+        do { p = freePort() } while (!usedPorts.add(p))
+        p
+    }
+
+    private fun releasePort(p: Int) {
+        synchronized(portLock) { usedPorts.remove(p) }
+    }
+
+    /** ۸ موتور هم‌زمان؛ لیست (لینک، ms) آن‌هایی که اینستاگرام را باز کردند، سریع‌ترها اول. */
+    private suspend fun parallelProbe(
+        app: Context,
+        raws: List<String>,
+        t0: Long,
+        good0: Int,
+        onProgress: (i: Int, n: Int, name: String, good: Int, found: Boolean) -> Unit
+    ): List<Pair<String, Long>> {
+        val passers = java.util.concurrent.ConcurrentLinkedQueue<Pair<String, Long>>()
+        val sem = kotlinx.coroutines.sync.Semaphore(PARALLEL_N)
+        val done = java.util.concurrent.atomic.AtomicInteger(0)
+        val starts = java.util.concurrent.atomic.AtomicInteger(0)
+        val failedStarts = java.util.concurrent.atomic.AtomicInteger(0)
+        coroutineScope {
+            raws.map { raw ->
+                async(Dispatchers.IO) {
+                    sem.withPermit {
+                        if (System.currentTimeMillis() - t0 > PARALLEL_DEADLINE_MS) return@withPermit
+                        val ms = quickTest(app, raw, starts, failedStarts)
+                        if (ms != null) passers.add(raw to ms)
+                        val d = done.incrementAndGet()
+                        withContext(Dispatchers.Main) { onProgress(d, raws.size, "مرحله ۲: تست سریع کانفیگ‌ها", good0, false) }
+                    }
+                }
+            }.awaitAll()
+        }
+        if (starts.get() > 0 && starts.get() == failedStarts.get()) {
+            lastError = "موتور V2Ray اجرای هم‌زمان را قبول نکرد"
+        }
+        return passers.sortedBy { it.second }
+    }
+
+    private suspend fun quickTest(
+        app: Context,
+        raw: String,
+        starts: java.util.concurrent.atomic.AtomicInteger,
+        failedStarts: java.util.concurrent.atomic.AtomicInteger
+    ): Long? {
+        val port = reservePort()
+        var h: Any? = null
+        try {
+            val cfg = XrayLinks.toConfig(raw, port)
+            if (cfg == null) {
+                markHealth(app, raw, false, 0L)
+                return null
+            }
+            starts.incrementAndGet()
+            h = XrayCore.startDetached(app, cfg)
+            if (h == null) {
+                failedStarts.incrementAndGet()   // علت از طرف ما نیست؛ خراب ثبت نمی‌شود
+                return null
+            }
+            delay(120)
+            val ms = withContext(Dispatchers.IO) { probeOne(port, PROBES[0], 5000, deep = true) }
+            if (ms == null) markHealth(app, raw, false, 0L)
+            return ms
+        } finally {
+            XrayCore.stopDetached(h)
+            releasePort(port)
+        }
+    }
+
+    /** تست نهایی: کانفیگ را روشن می‌کند و اینستاگرام را داخل مرورگر برنامه باز می‌کند. */
+    private suspend fun webTest(app: Context, raw: String, ms: Long): Boolean {
+        XrayCore.stop()
+        val port = reservePort()
+        try {
+            val cfg = XrayLinks.toConfig(raw, port)
+            if (cfg == null || XrayCore.start(app, cfg) != null) {
+                markHealth(app, raw, false, 0L)
+                return false
+            }
+            delay(150)
+            val name = XrayLinks.describe(raw)?.name ?: "کانفیگ"
+            val entry = ProxyEntry(NAME_PREFIX + name, "socks5", "127.0.0.1", port)
+            withContext(Dispatchers.Main) { ProxyManager.setActive(app, entry) }
+            delay(300)
+            val err = try {
+                webCheck(app, 7000L)
+            } finally {
+                withContext(NonCancellable + Dispatchers.Main) { ProxyManager.setActive(app, null) }
+            }
+            val ok = err == null
+            markHealth(app, raw, ok, if (ok) ms else 0L)
+            XrayRepository.reportAsync(app, raw, ok)
+            return ok
+        } finally {
+            releasePort(port)
+            XrayCore.stop()
+        }
     }
 
     /** هم‌زمان (۴۰ تا ۴۰ تا) فقط وصل شدن TCP به سرور را امتحان می‌کند؛ نرسیده‌ها «خراب» ثبت می‌شوند. */
@@ -375,40 +493,6 @@ object XrayManager {
             }
         }
         return alive
-    }
-
-    private suspend fun testOne(app: Context, raw: String): Long? = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            XrayCore.stop()
-            val port = freePort()
-            val cfg = XrayLinks.toConfig(raw, port)
-            val err = if (cfg == null) "cfg" else XrayCore.start(app, cfg)
-            if (err != null) {
-                markHealth(app, raw, false, 0L)
-                return@withLock null
-            }
-            delay(150)
-            var ms: Long? = null
-            try {
-                ms = probe(port)
-                if (ms != null) {
-                    // قبول نهایی فقط وقتی که اینستاگرام داخل مرورگر برنامه هم واقعاً بالا بیاید
-                    val name = XrayLinks.describe(raw)?.name ?: "کانفیگ"
-                    val entry = ProxyEntry(NAME_PREFIX + name, "socks5", "127.0.0.1", port)
-                    withContext(Dispatchers.Main) { ProxyManager.setActive(app, entry) }
-                    delay(300)
-                    val webErr = try { webCheck(app, 12000L) } finally {
-                        withContext(NonCancellable + Dispatchers.Main) { ProxyManager.setActive(app, null) }
-                    }
-                    if (webErr != null) ms = null
-                }
-            } finally {
-                XrayCore.stop()
-            }
-            markHealth(app, raw, ms != null, ms ?: 0L)
-            XrayRepository.reportAsync(app, raw, ms != null)
-            ms
-        }
     }
 
     // ------------------------------------------------------------------ تست از طریق موتور

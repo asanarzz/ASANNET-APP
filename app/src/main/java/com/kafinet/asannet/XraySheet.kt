@@ -51,7 +51,7 @@ class XraySheet(
         private const val MAX_ROWS = 80
         private const val AUTO_TRIES = 40
         private const val TEST_MAX = 150     // در هر بار «تست همه» حداکثر چند کانفیگ
-        private const val TEST_ENOUGH = 10   // با پیدا شدن این تعداد سالم تازه، تست متوقف می‌شود
+        private const val TEST_ENOUGH = 6   // با پیدا شدن این تعداد سالم تازه، تست متوقف می‌شود
     }
 
     fun show() {
@@ -227,7 +227,7 @@ class XraySheet(
     }
 
     private fun toggleTest() {
-        // (تست همه الان هر کانفیگ را داخل مرورگر برنامه هم امتحان می‌کند، پس کمی بیشتر طول می‌کشد)
+        // (تست همه حداکثر حدود یک دقیقه طول می‌کشد؛ اگر کانفیگ تست‌نشده مانده بود، دوباره بزن)
         if (testJob?.isActive == true) {
             testJob?.cancel()
             return
@@ -265,7 +265,7 @@ class XraySheet(
             }
             if (!cancelled) {
                 toast(if (good > 0) "$good کانفیگ سالم پیدا شد (نشان سبز). روی یکی از سبزها بزن."
-                      else "کانفیگ سالمی پیدا نشد. چند دقیقه بعد دوباره امتحان کن یا لیست جدید بگیر.")
+                      else (XrayManager.lastError ?: "کانفیگ سالمی پیدا نشد. چند دقیقه بعد دوباره امتحان کن یا لیست جدید بگیر."))
             }
             if (dialog.isShowing) refresh()
             onChanged()
