@@ -84189,5 +84189,15 @@
     "section": "قیمت خودرو",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050913_0801",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 08:01",
+    "description": "جمعه 13 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk2MzU4Njc0LCJpIjpbWyJ1c2QiLDI5ODYyNV0sWyIxOGF5YXIiLDI2NzYxOTgzXSxbInNla2tlaCIsMjY4OTkzXSxbImJhaGFyIiwyNjEwMTVdLFsibmltIiwxNDA5OTVdLFsicm9iIiw3NzAwMF0sWyJ1c2RfYnRjIiwxNTQ4MTM0MTE0MF0sWyJ1c2RfZXRoIiw0NzI2NzI2MDldLFsidXNkX3VzZHQiLDMwNDI4MF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
