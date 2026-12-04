@@ -73,12 +73,8 @@ object XrayLinks {
     /** سرور + دستیِ خود کاربر، بدون تکرار؛ ترتیب سرور حفظ می‌شود. */
     // ---- «مستقیم + شکستن بسته» (بدون هیچ سرور و کانفیگی؛ همان fragment مهسا ان‌جی). چند حالت برای امتحان.
     const val FRAG_PREFIX = "fragment://"
-    private val FRAGMENTS = listOf(
-        FRAG_PREFIX + "direct?pk=tlshello&len=100-200&int=10-20#بدون سرور: شکستن بسته (۱)",
-        FRAG_PREFIX + "direct?pk=tlshello&len=10-30&int=10-20#بدون سرور: شکستن بسته (۲)",
-        FRAG_PREFIX + "direct?pk=tlshello&len=50-100&int=5-10#بدون سرور: شکستن بسته (۳)",
-        FRAG_PREFIX + "direct?pk=1-3&len=100-200&int=10-20#بدون سرور: شکستن بسته (۴)"
-    )
+    // روی اپراتورِ کاربر جواب نداد؛ فعلاً در لیست نمایش داده نمی‌شود (برای برگرداندن، چهار خط لینک fragment:// اینجا گذاشته شود)
+    private val FRAGMENTS: List<String> = emptyList()
 
     fun isFragment(raw: String): Boolean = raw.startsWith(FRAG_PREFIX)
 
