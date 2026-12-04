@@ -14,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -24,6 +25,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -46,9 +49,12 @@ object XrayManager {
 
     /** لیست‌های رایگان و عمومی که با «دریافت لیست آماده» خوانده می‌شود. */
     val DEFAULT_SOURCES = listOf(
-        "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/vless.txt",
-        "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/trojan.txt",
-        "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/vmess.txt"
+        "https://raw.githubusercontent.com/itsyebekhe/Simorgh/main/subscriptions/normal/high_speed",
+        "https://raw.githubusercontent.com/itsyebekhe/Simorgh/main/subscriptions/normal/mixed",
+        "https://raw.githubusercontent.com/itsyebekhe/PSG/main/subscriptions/xray/mix",
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/reality.txt",
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/vless.txt",
+        "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt"
     )
 
     private val mutex = Mutex()
@@ -61,6 +67,14 @@ object XrayManager {
     /** اگر آخرین اتصال تست واقعی «اینستاگرام داخل مرورگر برنامه» را رد کرده باشد، متن خطا اینجاست. */
     @Volatile
     var lastWebError: String? = null
+
+    /** گزارش کوتاه آخرین «تست همه» (برای اینکه معلوم شود کار در کدام مرحله گیر کرده). */
+    @Volatile
+    var lastReport: String? = null
+    @Volatile private var dbgStarted = false
+    @Volatile private var dbgPassed = 0
+    @Volatile private var dbgWebTried = 0
+    @Volatile private var dbgWebErr: String? = null
 
     val available: Boolean get() = XrayCore.available
 
@@ -327,11 +341,16 @@ object XrayManager {
         val untested = usable.filter { health(app, it) == null }.take(maxTests)
         if (untested.isEmpty()) return goodStart
         lastError = null
+        lastReport = null
+        dbgStarted = false; dbgPassed = 0; dbgWebTried = 0; dbgWebErr = null
 
         // مرحله ۱ (چند ثانیه): سرورهایی که اصلاً به پورتشان نمی‌شود وصل شد، هم‌زمان رد می‌شوند
         withContext(Dispatchers.Main) { onProgress(0, untested.size, "مرحله ۱: بررسی سریع سرورها", goodStart, false) }
         val alive = tcpAlive(app, untested)
-        if (alive.isEmpty()) return goodStart
+        if (alive.isEmpty()) {
+            lastReport = "از ${untested.size} کانفیگ، هیچ سروری به پورتش وصل نشد (شاید اینترنت یا فیلترینگ شدید)."
+            return goodStart
+        }
 
         val prev = if (isXrayEntry(ProxyManager.active)) activeLink(app) else null
         if (prev != null) withContext(Dispatchers.Main) { ProxyManager.setActive(app, null) }
@@ -341,7 +360,8 @@ object XrayManager {
             mutex.withLock {
                 XrayCore.stop()
                 // مرحله ۲ (حداکثر حدود ۳۰ ثانیه): چند موتور هم‌زمان، فقط تست اینستاگرام
-                val passers = parallelProbe(app, alive, t0, good, onProgress)
+                val passers = batchProbe(app, alive, t0, good, onProgress)
+                dbgPassed = passers.size
                 // مرحله ۳: هر کدام که رد شد، داخل مرورگر برنامه امتحان می‌شود (فقط همین‌ها «سالم» حساب می‌شوند)
                 for ((i, pr) in passers.withIndex()) {
                     coroutineContext.ensureActive()
@@ -358,12 +378,17 @@ object XrayManager {
         } finally {
             if (prev != null) withContext(NonCancellable) { connect(app, prev, false) }
         }
+        lastReport = "بررسی‌شده: ${untested.size}\n" +
+            "سرور زنده (وصل شدن به پورت): ${alive.size}\n" +
+            "موتور V2Ray روشن شد: " + (if (dbgStarted) "بله" else "نه") + "\n" +
+            "اینستاگرام از طریق کانفیگ باز شد (تست سریع): $dbgPassed\n" +
+            "در مرورگر برنامه امتحان شد: $dbgWebTried  •  تأیید شد: ${good - goodStart}" +
+            (dbgWebErr?.let { "\nنمونه خطای مرورگر: $it" } ?: "")
         return good
     }
 
     private const val TEST_BUDGET_MS = 52_000L       // بعد از این، کانفیگ تازه‌ای وارد مرحله‌ی ۳ نمی‌شود
     private const val PARALLEL_DEADLINE_MS = 28_000L // بعد از این، مرحله‌ی ۲ کانفیگ تازه‌ای شروع نمی‌کند
-    private const val PARALLEL_N = 8
 
     private val portLock = Any()
     private val usedPorts = HashSet<Int>()
@@ -378,65 +403,119 @@ object XrayManager {
         synchronized(portLock) { usedPorts.remove(p) }
     }
 
-    /** ۸ موتور هم‌زمان؛ لیست (لینک، ms) آن‌هایی که اینستاگرام را باز کردند، سریع‌ترها اول. */
-    private suspend fun parallelProbe(
+    // ------------------------------------------------------------------ تست دسته‌ای (یک موتور، ده‌ها کانفیگ)
+
+    /** یک رشته‌ی نخ بزرگ برای تست‌های شبکه (Dispatchers.IO فقط ۶۴ کار هم‌زمان را قبول می‌کند). */
+    private val netDispatcher by lazy {
+        val ex = java.util.concurrent.Executors.newFixedThreadPool(300) as java.util.concurrent.ThreadPoolExecutor
+        ex.setKeepAliveTime(5, java.util.concurrent.TimeUnit.SECONDS)
+        ex.allowCoreThreadTimeOut(true)
+        ex.asCoroutineDispatcher()
+    }
+
+    private const val BATCH_SIZE = 250
+
+    private class Piece(val raw: String, val port: Int, val inbound: JSONObject, val outbound: JSONObject)
+
+    /** چند کانفیگ را در «یک» فایل Xray می‌گذارد: هر کانفیگ یک پورت SOCKS جدا دارد و فقط به خروجی خودش می‌رود. */
+    private fun assemble(ps: List<Piece>): String {
+        val inbounds = JSONArray()
+        val outbounds = JSONArray()
+        val rules = JSONArray()
+        for ((i, p) in ps.withIndex()) {
+            p.inbound.put("tag", "i$i")
+            p.outbound.put("tag", "o$i")
+            inbounds.put(p.inbound)
+            outbounds.put(p.outbound)
+            rules.put(JSONObject().put("type", "field")
+                .put("inboundTag", JSONArray().put("i$i")).put("outboundTag", "o$i"))
+        }
+        outbounds.put(JSONObject().put("tag", "direct").put("protocol", "freedom"))
+        return JSONObject()
+            .put("log", JSONObject().put("loglevel", "none"))
+            // فقط DNS رمزنگاری‌شده؛ DNS معمولی در ایران جواب جعلی می‌دهد (برای حالت «بدون سرور» لازم است)
+            .put("dns", JSONObject().put("servers", JSONArray().put("https+local://1.1.1.1/dns-query").put("https+local://8.8.8.8/dns-query")).put("queryStrategy", "UseIPv4"))
+            .put("inbounds", inbounds)
+            .put("outbounds", outbounds)
+            .put("routing", JSONObject().put("domainStrategy", "AsIs").put("rules", rules))
+            .toString()
+    }
+
+    /**
+     * مرحله‌ی ۲: کانفیگ‌ها دسته‌های ۲۵۰تایی می‌شوند؛ هر دسته با یک موتور روشن و هر ۱۰۰ تا هم‌زمان با اینستاگرام
+     * تست می‌شوند (حدود ۵ ثانیه برای هر دسته). خروجی: (لینک، ms) آن‌هایی که اینستاگرام را باز کردند، سریع‌ترها اول.
+     */
+    private suspend fun batchProbe(
         app: Context,
         raws: List<String>,
         t0: Long,
         good0: Int,
         onProgress: (i: Int, n: Int, name: String, good: Int, found: Boolean) -> Unit
     ): List<Pair<String, Long>> {
-        val passers = java.util.concurrent.ConcurrentLinkedQueue<Pair<String, Long>>()
-        val sem = kotlinx.coroutines.sync.Semaphore(PARALLEL_N)
-        val done = java.util.concurrent.atomic.AtomicInteger(0)
-        val starts = java.util.concurrent.atomic.AtomicInteger(0)
-        val failedStarts = java.util.concurrent.atomic.AtomicInteger(0)
-        coroutineScope {
-            raws.map { raw ->
-                async(Dispatchers.IO) {
-                    sem.withPermit {
-                        if (System.currentTimeMillis() - t0 > PARALLEL_DEADLINE_MS) return@withPermit
-                        val ms = quickTest(app, raw, starts, failedStarts)
-                        if (ms != null) passers.add(raw to ms)
-                        val d = done.incrementAndGet()
-                        withContext(Dispatchers.Main) { onProgress(d, raws.size, "مرحله ۲: تست سریع کانفیگ‌ها", good0, false) }
-                    }
+        val passers = ArrayList<Pair<String, Long>>()
+        val started = BooleanArray(1)
+        var done = 0
+        for (batch in raws.chunked(BATCH_SIZE)) {
+            coroutineContext.ensureActive()
+            if (System.currentTimeMillis() - t0 > PARALLEL_DEADLINE_MS) break
+            withContext(Dispatchers.Main) { onProgress(done, raws.size, "مرحله ۲: تست سریع کانفیگ‌ها", good0, false) }
+
+            val ports = ArrayList<Int>()
+            try {
+                val pieces = coroutineScope {
+                    batch.map { raw ->
+                        val port = reservePort()
+                        ports.add(port)
+                        async(netDispatcher) {
+                            val cfg = XrayLinks.toConfig(raw, port)
+                            if (cfg == null) {
+                                markHealth(app, raw, false, 0L)
+                                null
+                            } else {
+                                val j = JSONObject(cfg)
+                                Piece(raw, port,
+                                    j.getJSONArray("inbounds").getJSONObject(0),
+                                    j.getJSONArray("outbounds").getJSONObject(0))
+                            }
+                        }
+                    }.awaitAll().filterNotNull()
                 }
-            }.awaitAll()
+                passers.addAll(probePieces(app, pieces, started))
+            } finally {
+                ports.forEach { releasePort(it) }
+            }
+            done += batch.size
         }
-        if (starts.get() > 0 && starts.get() == failedStarts.get()) {
-            lastError = "موتور V2Ray اجرای هم‌زمان را قبول نکرد"
-        }
+        dbgStarted = started[0]
+        if (!started[0]) lastError = "موتور V2Ray روشن نشد"
         return passers.sortedBy { it.second }
     }
 
-    private suspend fun quickTest(
-        app: Context,
-        raw: String,
-        starts: java.util.concurrent.atomic.AtomicInteger,
-        failedStarts: java.util.concurrent.atomic.AtomicInteger
-    ): Long? {
-        val port = reservePort()
-        var h: Any? = null
+    private suspend fun probePieces(app: Context, ps: List<Piece>, started: BooleanArray): List<Pair<String, Long>> {
+        if (ps.isEmpty()) return emptyList()
+        val h = XrayCore.startDetached(app, assemble(ps))
+        if (h == null) {
+            // یک کانفیگ ناسازگار کل دسته را خراب می‌کند؛ دسته را نصف می‌کنیم تا خراب پیدا شود
+            if (ps.size == 1) {
+                if (started[0]) markHealth(app, ps[0].raw, false, 0L)
+                return emptyList()
+            }
+            val mid = ps.size / 2
+            return probePieces(app, ps.subList(0, mid), started) + probePieces(app, ps.subList(mid, ps.size), started)
+        }
+        started[0] = true
         try {
-            val cfg = XrayLinks.toConfig(raw, port)
-            if (cfg == null) {
-                markHealth(app, raw, false, 0L)
-                return null
+            delay(150)
+            val res = coroutineScope {
+                ps.map { p -> async(netDispatcher) { p to probeOne(p.port, PROBES[0], 6000, deep = true) } }.awaitAll()
             }
-            starts.incrementAndGet()
-            h = XrayCore.startDetached(app, cfg)
-            if (h == null) {
-                failedStarts.incrementAndGet()   // علت از طرف ما نیست؛ خراب ثبت نمی‌شود
-                return null
+            val out = ArrayList<Pair<String, Long>>()
+            for ((p, ms) in res) {
+                if (ms != null) out.add(p.raw to ms) else markHealth(app, p.raw, false, 0L)
             }
-            delay(120)
-            val ms = withContext(Dispatchers.IO) { probeOne(port, PROBES[0], 5000, deep = true) }
-            if (ms == null) markHealth(app, raw, false, 0L)
-            return ms
+            return out
         } finally {
             XrayCore.stopDetached(h)
-            releasePort(port)
         }
     }
 
@@ -461,6 +540,8 @@ object XrayManager {
                 withContext(NonCancellable + Dispatchers.Main) { ProxyManager.setActive(app, null) }
             }
             val ok = err == null
+            dbgWebTried++
+            if (!ok && dbgWebErr == null) dbgWebErr = err
             markHealth(app, raw, ok, if (ok) ms else 0L)
             XrayRepository.reportAsync(app, raw, ok)
             return ok
@@ -470,27 +551,25 @@ object XrayManager {
         }
     }
 
-    /** هم‌زمان (۴۰ تا ۴۰ تا) فقط وصل شدن TCP به سرور را امتحان می‌کند؛ نرسیده‌ها «خراب» ثبت می‌شوند. */
+    /** هم‌زمان (۳۰۰ تا) فقط وصل شدن TCP به سرور را امتحان می‌کند؛ نرسیده‌ها «خراب» ثبت می‌شوند. */
     private suspend fun tcpAlive(app: Context, raws: List<String>): List<String> {
-        val alive = ArrayList<String>()
-        for (chunk in raws.chunked(40)) {
-            val res = coroutineScope {
-                chunk.map { raw ->
-                    async(Dispatchers.IO) {
-                        val d = XrayLinks.describe(raw)
-                        val ok = d != null && try {
-                            java.net.Socket().use { it.connect(InetSocketAddress(d.host, d.port), 2500) }
-                            true
-                        } catch (e: Exception) {
-                            false
-                        }
-                        raw to ok
+        val res = coroutineScope {
+            raws.map { raw ->
+                async(netDispatcher) {
+                    val d = XrayLinks.describe(raw)
+                    val ok = XrayLinks.isFragment(raw) || d != null && try {
+                        java.net.Socket().use { it.connect(InetSocketAddress(d.host, d.port), 1800) }
+                        true
+                    } catch (e: Exception) {
+                        false
                     }
-                }.awaitAll()
-            }
-            for ((raw, ok) in res) {
-                if (ok) alive.add(raw) else markHealth(app, raw, false, 0L)
-            }
+                    raw to ok
+                }
+            }.awaitAll()
+        }
+        val alive = ArrayList<String>()
+        for ((raw, ok) in res) {
+            if (ok) alive.add(raw) else markHealth(app, raw, false, 0L)
         }
         return alive
     }
@@ -589,7 +668,7 @@ object XrayManager {
             val usable = server.filter { XrayLinks.describe(it) != null }
             return Pair(usable.size, usable.count { it !in before })
         }
-        return importFrom(context, DEFAULT_SOURCES.joinToString("\n"), 150)
+        return importFrom(context, DEFAULT_SOURCES.joinToString("\n"), 400)
     }
 
     private fun fetchText(url: String): String? = try {

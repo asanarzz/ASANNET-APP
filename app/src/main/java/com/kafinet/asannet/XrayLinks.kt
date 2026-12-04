@@ -71,7 +71,49 @@ object XrayLinks {
     }
 
     /** سرور + دستیِ خود کاربر، بدون تکرار؛ ترتیب سرور حفظ می‌شود. */
-    fun loadAll(context: Context): List<String> = (loadServer(context) + load(context)).distinct()
+    // ---- «مستقیم + شکستن بسته» (بدون هیچ سرور و کانفیگی؛ همان fragment مهسا ان‌جی). چند حالت برای امتحان.
+    const val FRAG_PREFIX = "fragment://"
+    private val FRAGMENTS = listOf(
+        FRAG_PREFIX + "direct?pk=tlshello&len=100-200&int=10-20#بدون سرور: شکستن بسته (۱)",
+        FRAG_PREFIX + "direct?pk=tlshello&len=10-30&int=10-20#بدون سرور: شکستن بسته (۲)",
+        FRAG_PREFIX + "direct?pk=tlshello&len=50-100&int=5-10#بدون سرور: شکستن بسته (۳)",
+        FRAG_PREFIX + "direct?pk=1-3&len=100-200&int=10-20#بدون سرور: شکستن بسته (۴)"
+    )
+
+    fun isFragment(raw: String): Boolean = raw.startsWith(FRAG_PREFIX)
+
+    private fun fragDescribe(raw: String): XrayLink =
+        XrayLink(raw, raw.substringAfter('#', "مستقیم"), "fragment", "مستقیم", 0)
+
+    private fun fragConfig(raw: String, socksPort: Int): String {
+        val q = parseQuery(raw.substringAfter('?', "").substringBefore('#'))
+        val frag = JSONObject()
+            .put("packets", q["pk"] ?: "tlshello")
+            .put("length", q["len"] ?: "100-200")
+            .put("interval", q["int"] ?: "10-20")
+        val inbound = JSONObject()
+            .put("tag", "in")
+            .put("listen", "127.0.0.1")
+            .put("port", socksPort)
+            .put("protocol", "socks")
+            .put("settings", JSONObject().put("auth", "noauth").put("udp", false))
+        val out = JSONObject()
+            .put("tag", "proxy")
+            .put("protocol", "freedom")
+            .put("settings", JSONObject().put("domainStrategy", "UseIPv4").put("fragment", frag))
+        // DNS رمزنگاری‌شده (DoH): DNS معمولی در ایران جواب جعلی می‌دهد
+        val dns = JSONObject()
+            .put("servers", JSONArray().put("https+local://1.1.1.1/dns-query").put("https+local://8.8.8.8/dns-query"))
+            .put("queryStrategy", "UseIPv4")
+        return JSONObject()
+            .put("log", JSONObject().put("loglevel", "none"))
+            .put("dns", dns)
+            .put("inbounds", JSONArray().put(inbound))
+            .put("outbounds", JSONArray().put(out))
+            .toString()
+    }
+
+    fun loadAll(context: Context): List<String> = (FRAGMENTS + loadServer(context) + load(context)).distinct()
 
     private fun save(context: Context, list: List<String>) {
         val arr = JSONArray()
@@ -117,6 +159,7 @@ object XrayLinks {
 
     /** لینک را می‌خواند و اگر پشتیبانی‌شده بود برای نمایش در لیست برمی‌گرداند؛ وگرنه null. */
     fun describe(raw: String): XrayLink? {
+        if (isFragment(raw)) return fragDescribe(raw)
         val p = parse(raw) ?: return null
         if (!supported(p)) return null
         val nm = p.name.trim().ifBlank { "${p.host}:${p.port}" }
@@ -300,6 +343,7 @@ object XrayLinks {
      * باید در ترد پس‌زمینه صدا زده شود (DNS دارد). null یعنی این لینک قابل‌استفاده نیست.
      */
     fun toConfig(raw: String, socksPort: Int): String? {
+        if (isFragment(raw)) return fragConfig(raw, socksPort)
         val p = parse(raw) ?: return null
         if (!supported(p)) return null
         val net = networkOf(p) ?: return null

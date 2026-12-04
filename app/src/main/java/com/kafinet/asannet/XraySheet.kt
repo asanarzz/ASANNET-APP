@@ -50,7 +50,7 @@ class XraySheet(
     companion object {
         private const val MAX_ROWS = 80
         private const val AUTO_TRIES = 40
-        private const val TEST_MAX = 150     // در هر بار «تست همه» حداکثر چند کانفیگ
+        private const val TEST_MAX = 1200     // در هر بار «تست همه» حداکثر چند کانفیگ
         private const val TEST_ENOUGH = 6   // با پیدا شدن این تعداد سالم تازه، تست متوقف می‌شود
     }
 
@@ -176,7 +176,10 @@ class XraySheet(
             }
             val col = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
             col.addView(text(l.name, 13f, cText, bold = true).apply { maxLines = 1 })
-            col.addView(text("${l.protocol.uppercase()}  •  ${l.host}:${l.port}", 11f, cMuted).apply { maxLines = 1 })
+            col.addView(text(
+                if (l.protocol == "fragment") "بدون سرور  •  مستقیم با شکستن بسته" else "${l.protocol.uppercase()}  •  ${l.host}:${l.port}",
+                11f, cMuted
+            ).apply { maxLines = 1 })
             row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(text(
                 when {
@@ -264,6 +267,13 @@ class XraySheet(
                 }
             }
             if (!cancelled) {
+                XrayManager.lastReport?.let { rep ->
+                    if (dialog.isShowing) AlertDialog.Builder(activity)
+                        .setTitle("گزارش تست")
+                        .setMessage(rep)
+                        .setPositiveButton("باشه", null)
+                        .show()
+                }
                 toast(if (good > 0) "$good کانفیگ سالم پیدا شد (نشان سبز). روی یکی از سبزها بزن."
                       else (XrayManager.lastError ?: "کانفیگ سالمی پیدا نشد. چند دقیقه بعد دوباره امتحان کن یا لیست جدید بگیر."))
             }
