@@ -1294,10 +1294,8 @@
     "type": "radio",
     "title": "Radio Iran international",
     "description": "خبری سیاسی",
-    "url": "",
+    "url": "https://radio.iraninternational.app/iintl_c",
     "section": "VIP",
-    "locked": true,
-    "lockGroup": "folder:radio|VIP",
     "pinned": true
   },
   {
