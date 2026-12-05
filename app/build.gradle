@@ -11,8 +11,8 @@ android {
         applicationId "com.kafinet.asannet"
         minSdk 26
         targetSdk 34
-        versionCode 308
-        versionName "5.6.8"
+        versionCode 309
+        versionName "5.6.9"
 
         // موتور V2Ray (در صورت وجود app/libs/libv2ray.aar) فقط برای گوشی‌های ARM نگه داشته شود تا حجم اپ نصف شود
         ndk {
