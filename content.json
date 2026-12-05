@@ -84440,5 +84440,15 @@
     "section": "موسیقی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1796494318358",
+    "type": "radio",
+    "title": "رادیو ریمیکس",
+    "description": "موسیقی",
+    "url": "https://api.radiomusic.app/v3/Mix/radio_live.m3u8",
+    "section": "موسیقی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
