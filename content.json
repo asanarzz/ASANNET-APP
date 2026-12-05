@@ -84390,5 +84390,15 @@
     "section": "موسیقی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1796493961254",
+    "type": "radio",
+    "title": "رادیو کودکانه",
+    "description": "",
+    "url": "https://api.radiomusic.app/v3/Koodakaneh/radio_live.m3u8",
+    "section": "موسیقی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
