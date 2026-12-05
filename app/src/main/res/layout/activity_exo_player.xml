@@ -31,6 +31,22 @@
         android:textSize="15sp"
         android:visibility="gone"/>
 
+    <!-- شمارنده‌ی حجم مصرفی (از پنل مدیریت قابل خاموش شدن است) -->
+    <TextView
+        android:id="@+id/txt_usage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="12dp"
+        android:layout_marginBottom="96dp"
+        android:background="#99000000"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textDirection="ltr"
+        android:visibility="gone"/>
+
     <!-- نوار بالا: همزمان با کنترل‌های پخش دیده یا مخفی می‌شود -->
     <LinearLayout
         android:id="@+id/header"
@@ -63,6 +79,16 @@
             android:ellipsize="end"
             tools:text="IRIB3"
             android:textStyle="bold"/>
+
+        <ImageView
+            android:id="@+id/btn_quality"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="9dp"
+            android:src="@drawable/ic_quality"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:visibility="gone"
+            android:contentDescription="@null"/>
 
         <ImageView
             android:id="@+id/btn_zoom"
