@@ -84460,5 +84460,17 @@
     "section": "موسیقی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1796497691062",
+    "type": "tv",
+    "title": "Iran National Revolution TV",
+    "description": "",
+    "url": "",
+    "section": "VIP",
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "locked": true,
+    "lockGroup": "folder:tv|VIP"
   }
 ]
