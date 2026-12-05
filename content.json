@@ -84536,5 +84536,15 @@
     "section": "ورزشی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1796498283749",
+    "type": "tv",
+    "title": "Persiana junior tv",
+    "description": "",
+    "url": "https://junhls.persiana.live/hls/stream.m3u8",
+    "section": "کودک و نوجوان",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
