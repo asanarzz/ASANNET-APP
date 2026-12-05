@@ -4,23 +4,32 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.kafinet.asannet.databinding.ActivityExoPlayerBinding
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * پخش‌کننده‌ی جدید بر پایه‌ی ExoPlayer (پخش‌کننده‌ی رسمی گوگل).
@@ -34,6 +43,21 @@ class ExoPlayerActivity : AppCompatActivity() {
     private var player: ExoPlayer? = null
     private var url: String = ""
     private var triedHlsMime = false
+
+    // --- شمارنده‌ی حجم مصرفی و انتخاب کیفیت (از پنل مدیریت قابل خاموش/روشن‌اند) ---
+    private val usageBytes = AtomicLong(0L)
+    private val rateMeter = UsageRateMeter()
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private var flags = PlayerFeatureFlags.Flags()
+    private var qualityOptions: List<QualityOption> = emptyList()
+    private var selectedQualityLabel: String? = null
+
+    private val usageTask = object : Runnable {
+        override fun run() {
+            updateUsageText()
+            uiHandler.postDelayed(this, 1000)
+        }
+    }
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -116,6 +140,16 @@ class ExoPlayerActivity : AppCompatActivity() {
             }
         }
 
+        // کلیدهای پنل مدیریت: اول مقدار ذخیره‌شده، بعد مقدار تازه از اینترنت
+        flags = PlayerFeatureFlags.cached(this)
+        applyFlags()
+        PlayerFeatureFlags.refresh(this) { fresh ->
+            flags = fresh
+            applyFlags()
+        }
+        binding.btnQuality.setOnClickListener { showQualityDialog() }
+        uiHandler.post(usageTask)
+
         // نوار بالا و دکمه‌های گوشی همزمان با کنترل‌های پخش دیده یا مخفی می‌شوند (با لمس صفحه)
         binding.playerView.setControllerVisibilityListener(
             PlayerView.ControllerVisibilityListener { visibility ->
@@ -142,6 +176,14 @@ class ExoPlayerActivity : AppCompatActivity() {
             .setConnectTimeoutMs(15000)
             .setReadTimeoutMs(15000)
             .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36")
+            .setTransferListener(object : TransferListener {
+                override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {}
+                override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {}
+                override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
+                    if (isNetwork) usageBytes.addAndGet(bytesTransferred.toLong())
+                }
+                override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {}
+            })
 
         val exo = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(httpFactory))
@@ -159,11 +201,81 @@ class ExoPlayerActivity : AppCompatActivity() {
                     binding.txtError.visibility = View.GONE
                 }
             }
+
+            override fun onTracksChanged(tracks: Tracks) {
+                qualityOptions = buildQualityOptions(tracks)
+                applyFlags()
+            }
         })
 
         exo.setMediaItem(MediaItem.fromUri(url))
         exo.prepare()
         exo.playWhenReady = true
+    }
+
+    /** کلیدهای پنل مدیریت را روی صفحه اعمال می‌کند: شمارنده و دکمه‌ی کیفیت. */
+    private fun applyFlags() {
+        binding.txtUsage.visibility = if (flags.tvUsageMeter) View.VISIBLE else View.GONE
+        binding.btnQuality.visibility =
+            if (flags.tvQuality && qualityOptions.isNotEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun updateUsageText() {
+        if (!flags.tvUsageMeter) return
+        val total = usageBytes.get()
+        val rate = rateMeter.update(total)
+        binding.txtUsage.text = "مصرف: " + DataUsageFormat.bytes(total) + "  •  " + DataUsageFormat.rate(rate)
+    }
+
+    /**
+     * کیفیت‌های موجود را از خودِ استریم می‌خواند (فقط وقتی سرور چند کیفیت داده باشد).
+     * برای هر ارتفاع تصویر، بهترین بیت‌ریت آن ارتفاع نگه داشته می‌شود. کمتر از دو کیفیت = دکمه مخفی.
+     */
+    private fun buildQualityOptions(tracks: Tracks): List<QualityOption> {
+        val best = HashMap<Int, Pair<TrackSelectionOverride, Int>>()
+        for (group in tracks.groups) {
+            if (group.type != C.TRACK_TYPE_VIDEO) continue
+            for (i in 0 until group.length) {
+                if (!group.isTrackSupported(i)) continue
+                val f = group.getTrackFormat(i)
+                if (f.height <= 0) continue
+                val cur = best[f.height]
+                if (cur == null || f.bitrate > cur.second) {
+                    best[f.height] = TrackSelectionOverride(group.mediaTrackGroup, i) to f.bitrate
+                }
+            }
+        }
+        if (best.size < 2) return emptyList()
+        return best.entries.sortedByDescending { it.key }
+            .map { QualityOption(it.key.toString() + "p", it.value.first) }
+    }
+
+    private fun showQualityDialog() {
+        val options = qualityOptions
+        if (options.isEmpty()) return
+        val labels = ArrayList<CharSequence>()
+        labels.add(if (selectedQualityLabel == null) "✓ خودکار" else "خودکار")
+        options.forEach { labels.add(if (it.label == selectedQualityLabel) "✓ " + it.label else it.label) }
+        StyledDialog.Builder(this)
+            .setTitle("کیفیت پخش")
+            .setItems(labels.toTypedArray()) { _, which ->
+                val exo = player ?: return@setItems
+                val builder = exo.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                if (which == 0) {
+                    selectedQualityLabel = null
+                } else {
+                    val opt = options[which - 1]
+                    selectedQualityLabel = opt.label
+                    opt.override?.let { builder.addOverride(it) }
+                }
+                exo.trackSelectionParameters = builder.build()
+                Toast.makeText(
+                    this,
+                    "کیفیت: " + (selectedQualityLabel ?: "خودکار"),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .show()
     }
 
     private fun handleError(error: PlaybackException) {
@@ -233,6 +345,16 @@ class ExoPlayerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        uiHandler.removeCallbacksAndMessages(null)
+        // موقع بستن پخش، کل حجم مصرف‌شده را نشان بده
+        val total = usageBytes.get()
+        if (isFinishing && flags.tvUsageMeter && total > 0L) {
+            Toast.makeText(
+                applicationContext,
+                "مصرف اینترنت این پخش: " + DataUsageFormat.bytes(total),
+                Toast.LENGTH_LONG
+            ).show()
+        }
         binding.playerView.player = null
         player?.release()
         player = null

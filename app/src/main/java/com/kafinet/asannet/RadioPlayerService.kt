@@ -19,8 +19,11 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.ExoPlayer
 import java.io.File
@@ -53,6 +56,11 @@ class RadioPlayerService : Service() {
 
         @JvmStatic
         var currentPlayer: ExoPlayer? = null
+
+        // حجم اینترنتِ مصرف‌شده در این نوبت گوش دادن به رادیو (بایت). فقط برای رادیوی زنده شمرده می‌شود.
+        val sessionBytes = java.util.concurrent.atomic.AtomicLong(0L)
+        @Volatile var meterActive = false
+            private set
     }
 
     private var exoPlayer: ExoPlayer? = null
@@ -86,6 +94,9 @@ class RadioPlayerService : Service() {
                 val url = intent.getStringExtra(EXTRA_URL)
                 val title = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.cat_radio)
                 isDownloadableSource = intent.getBooleanExtra(EXTRA_DOWNLOADABLE, false)
+                meterActive = !isDownloadableSource
+                // ایستگاه جدید = شمارنده از صفر؛ ادامه‌ی همان ایستگاه = ادامه‌ی شمارش
+                if (!url.isNullOrBlank() && url != streamUrl) sessionBytes.set(0L)
                 if (!url.isNullOrBlank()) startStream(url, title)
             }
             ACTION_TOGGLE -> if (isPlayingNow) pausePlayback() else resumeOrStart()
@@ -177,6 +188,14 @@ class RadioPlayerService : Service() {
                 .setConnectTimeoutMs(15000)
                 .setReadTimeoutMs(15000)
                 .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36")
+                .setTransferListener(object : TransferListener {
+                    override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {}
+                    override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {}
+                    override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
+                        if (isNetwork) sessionBytes.addAndGet(bytesTransferred.toLong())
+                    }
+                    override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {}
+                })
             val player = ExoPlayer.Builder(applicationContext)
                 .setMediaSourceFactory(
                     DefaultMediaSourceFactory(DefaultDataSource.Factory(applicationContext, httpFactory))
@@ -289,6 +308,15 @@ class RadioPlayerService : Service() {
     }
 
     private fun stopPlayback() {
+        // موقع قطع رادیو، کل حجم مصرف‌شده را نشان بده
+        val total = sessionBytes.getAndSet(0L)
+        if (meterActive && total > 0L && PlayerFeatureFlags.cached(this).radioUsageMeter) {
+            android.widget.Toast.makeText(
+                applicationContext,
+                "مصرف اینترنت این رادیو: " + DataUsageFormat.bytes(total),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
         releasePlayerOnly()
         releaseWifiLock()
         stopForeground(true)
