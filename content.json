@@ -84405,7 +84405,7 @@
     "id": "item_1796494009473",
     "type": "radio",
     "title": "رادیو سنتی",
-    "description": "",
+    "description": "موسیقی",
     "url": "https://api.radiomusic.app/v3/Sonati/radio_live.m3u8",
     "section": "موسیقی",
     "allowExternalBrowser": false,
