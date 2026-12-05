@@ -262,6 +262,7 @@
       <div class="main-tab" id="main-tab-locks">قفل و توکن</div>
       <div class="main-tab" id="main-tab-proxy">پروکسی</div>
       <div class="main-tab" id="main-tab-cleanup">پاکسازی فایل‌ها</div>
+      <div class="main-tab" id="main-tab-player">تنظیمات پخش</div>
     </div>
 
     <div id="section-content">
@@ -745,6 +746,50 @@
           <span class="muted" id="cl-selected" style="margin:0;"></span>
         </div>
         <div id="cl-list"></div>
+      </div>
+    </div>
+
+    <!-- Player settings section (تلویزیون و رادیو) -->
+    <div id="section-player" class="hidden">
+      <div class="card">
+        <h2>تنظیمات پخش‌کننده‌ی تلویزیون و رادیو <button class="link-btn" id="btn-ps-reload" style="float:left;">بارگذاری مجدد</button></h2>
+        <p class="muted">
+          هر کلید که خاموش بشه، همون قابلیت از برنامه‌ی کاربرها برداشته می‌شه. تغییرات با زدن کلید همان لحظه ذخیره می‌شن
+          و برنامه‌ها معمولاً ظرف چند دقیقه (حداکثر بار بعدیِ باز کردن پخش‌کننده) مقدار جدید رو می‌گیرن.
+        </p>
+        <div id="ps-status" class="muted" style="margin-bottom:6px;">در حال بارگذاری…</div>
+
+        <h3 style="margin:14px 0 4px; font-size:15px;">📺 تلویزیون</h3>
+        <div class="switch-row">
+          <span class="switch-label">نمایش حجم اینترنت مصرفی (شمارنده‌ی زنده و مجموع موقع بستن پخش)</span>
+          <label class="switch">
+            <input type="checkbox" id="ps-tvUsageMeter" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <span class="switch-label">انتخاب کیفیت پخش (فقط برای شبکه‌هایی که چند کیفیت دارن)</span>
+          <label class="switch">
+            <input type="checkbox" id="ps-tvQuality" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <h3 style="margin:14px 0 4px; font-size:15px;">📻 رادیو</h3>
+        <div class="switch-row">
+          <span class="switch-label">نمایش حجم اینترنت مصرفی (شمارنده‌ی زنده و مجموع موقع قطع رادیو)</span>
+          <label class="switch">
+            <input type="checkbox" id="ps-radioUsageMeter" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <span class="switch-label">انتخاب کیفیت صدا (فقط برای رادیوهایی که چند کیفیت دارن)</span>
+          <label class="switch">
+            <input type="checkbox" id="ps-radioQuality" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
     </div>
 
@@ -2536,6 +2581,9 @@ function initTabs() {
   $('main-tab-locks').addEventListener('click', () => switchMainTab('locks'));
   $('main-tab-proxy').addEventListener('click', () => switchMainTab('proxy'));
   $('main-tab-cleanup').addEventListener('click', () => switchMainTab('cleanup'));
+  $('main-tab-player').addEventListener('click', () => switchMainTab('player'));
+  $('btn-ps-reload').addEventListener('click', () => playerSettingsLoad());
+  PS_KEYS.forEach((k) => $('ps-' + k).addEventListener('change', () => playerSettingsSaveQueued(k)));
 }
 
 // ---------- Supabase: معرفی‌ها (دعوت دوستان) ----------
@@ -2635,6 +2683,78 @@ async function setReferralReward(id, value) {
   }
 }
 
+// ---------- تنظیمات پخش‌کننده (player_settings.json) ----------
+// اپ این فایل را کنار content.json می‌خواند. پیش‌فرضِ همه‌ی کلیدها روشن است.
+const PS_KEYS = ['tvUsageMeter', 'tvQuality', 'radioUsageMeter', 'radioQuality'];
+let psSha = null;
+let psLoaded = false;
+let psQueue = Promise.resolve();
+
+function psSetStatus(msg, isError) {
+  const el = $('ps-status');
+  el.textContent = msg;
+  el.style.color = isError ? '#d33' : '';
+}
+
+async function playerSettingsLoad() {
+  psSetStatus('در حال بارگذاری…');
+  try {
+    const f = await ghGetFileText('player_settings.json');
+    const obj = f.sha ? ghParseJson('player_settings.json', f.text, {}) : {};
+    psSha = f.sha || null;
+    PS_KEYS.forEach((k) => { $('ps-' + k).checked = obj[k] !== false; });
+    psLoaded = true;
+    psSetStatus(f.sha ? 'تنظیمات فعلی بارگذاری شد.' : 'هنوز ذخیره‌ای نیست؛ همه‌ی قابلیت‌ها پیش‌فرض روشن‌اند.');
+  } catch (e) {
+    psLoaded = false;
+    psSetStatus('بارگذاری نشد: ' + e.message, true);
+  }
+}
+
+function psCollect() {
+  const o = {};
+  PS_KEYS.forEach((k) => { o[k] = $('ps-' + k).checked; });
+  return o;
+}
+
+function playerSettingsSaveQueued(changedKey) {
+  if (!psLoaded) {
+    // تا تنظیمات قبلی بارگذاری نشده، چیزی نمی‌نویسیم که مقدار ذخیره‌شده خراب نشه
+    const el = $('ps-' + changedKey);
+    el.checked = !el.checked;
+    toast('اول تنظیمات بارگذاری نشده؛ «بارگذاری مجدد» را بزن', 'error');
+    return;
+  }
+  psQueue = psQueue.then(playerSettingsSave).catch(() => {});
+}
+
+async function playerSettingsSave() {
+  const text = JSON.stringify(psCollect(), null, 2);
+  const put = async () => {
+    const r = await ghPutFile('player_settings.json', b64EncodeUnicode(text), 'تنظیمات پخش‌کننده', psSha);
+    psSha = r.content.sha;
+  };
+  try {
+    try {
+      await put();
+    } catch (e) {
+      // تداخل نسخه (۴۰۹ یا ۴۲۲): sha تازه را می‌گیریم و دوباره می‌نویسیم
+      if (/\((409|422)\)/.test(String(e.message))) {
+        const f = await ghGetFile('player_settings.json');
+        psSha = f ? f.sha : null;
+        await put();
+      } else {
+        throw e;
+      }
+    }
+    psSetStatus('ذخیره شد ✓');
+    toast('ذخیره شد ✓', 'success');
+  } catch (e) {
+    psSetStatus('ذخیره نشد: ' + e.message, true);
+    toast('ذخیره نشد: ' + e.message, 'error');
+  }
+}
+
 let docsLoaded = false;
 let statsLoaded = false;
 let supportPollTimer = null;
@@ -2654,6 +2774,9 @@ function switchMainTab(which) {
   if (which === 'proxy') pxOnOpen();
   $('main-tab-cleanup').classList.toggle('active', which === 'cleanup');
   $('section-cleanup').classList.toggle('hidden', which !== 'cleanup');
+  $('main-tab-player').classList.toggle('active', which === 'player');
+  $('section-player').classList.toggle('hidden', which !== 'player');
+  if (which === 'player') playerSettingsLoad();
   $('section-locks').classList.toggle('hidden', which !== 'locks');
   if (which === 'locks') lkOnOpen();
   $('section-ads').classList.toggle('hidden', which !== 'ads');
