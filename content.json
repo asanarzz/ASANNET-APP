@@ -84385,7 +84385,7 @@
     "id": "item_1796493907485",
     "type": "radio",
     "title": "رادیو مذهبی",
-    "description": "",
+    "description": "مداحی",
     "url": "https://api.radiomusic.app/v3/Mazhabi/radio_live.m3u8",
     "section": "موسیقی",
     "allowExternalBrowser": false,
