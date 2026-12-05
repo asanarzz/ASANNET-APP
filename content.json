@@ -84472,5 +84472,17 @@
     "desktopMode": false,
     "locked": true,
     "lockGroup": "folder:tv|VIP"
+  },
+  {
+    "id": "item_1796497757955",
+    "type": "tv",
+    "title": "Kanale jadid tv",
+    "description": "",
+    "url": "",
+    "section": "VIP",
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "locked": true,
+    "lockGroup": "folder:tv|VIP"
   }
 ]
