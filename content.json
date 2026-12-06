@@ -84516,5 +84516,15 @@
       "https://static.jaaar.com/assets/images/pishkhan/1405/9/15/193002e6.jpg",
       "https://static.jaaar.com/assets/images/pishkhan/1405/9/15/b2f627ff.jpg"
     ]
+  },
+  {
+    "id": "item_priceauto_14050915_0800",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 08:00",
+    "description": "یکشنبه 15 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk2NTMxNDQ0LCJpIjpbWyJ1c2QiLDI5NDcwMF0sWyIxOGF5YXIiLDI2MDQ4NzcyXSxbInNla2tlaCIsMjYzNDQ4XSxbImJhaGFyIiwyNTc4MjVdLFsibmltIiwxMzg1MDVdLFsicm9iIiw3NDc0MF0sWyJ1c2RfYnRjIiwxMzA3Mjg4NjEwNl0sWyJ1c2RfZXRoIiw0MTE1NDg1NTBdLFsidXNkX3VzZHQiLDMwMDE0N11dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
