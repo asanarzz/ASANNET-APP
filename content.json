@@ -83865,6 +83865,7 @@
     "description": "سریال هزار و یک شب \n\nژانر: درام | معمایی \nسال تولید: 1403\nسال انتشار: 1404\n\nبازیگران:‌ پرویز پرستویی، بهرام رادان، محسن کیایی، سحر دولتشاهی، پدرام شریفی، پانته‌آ پناهی‌ها، حبیب رضایی، بانیپال شومون، جمال هونال، بلچیم بیلگین، گیزم کاراجا، لونت اوزدیلک، سوگل خلیق\n\nخلاصه داستان: اگر يكی از اين زن‌ها شهرزاد باشد جهان من نجات پيدا می‌كند از اين همه ظلم و خونريزی...",
     "url": "",
     "addedAt": 1796244279537,
+    "episodeAt": 1796554587243,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1796244276140-0-img-20261203-000611-783.jpg"
@@ -83878,6 +83879,56 @@
       {
         "label": "Hezaro.Yek.Shab-e02-480",
         "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab-e02-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab-e03-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab-e03-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab-e04-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab-e04-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab-e05-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab-e05-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab-e06-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab-e06-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab_07_480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab_07_480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab_08_480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab_08_480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab_09_480.mp4",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab_09_480.mp4.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab-e10-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab-e10-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab-e11-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab-e11-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Hezaro.Yek.Shab_12_480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Hezaro.Yek.Shab_12_480.mp4",
         "season": 1
       }
     ],
