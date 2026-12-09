@@ -84712,5 +84712,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050918_1800",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 18:00",
+    "description": "چهارشنبه 18 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk2ODI2NjM1LCJpIjpbWyJ1c2QiLDI5MTQ0NV0sWyIxOGF5YXIiLDI2NDIwNzY1XSxbInNla2tlaCIsMjY0MDU1XSxbImJhaGFyIiwyNTc1MjhdLFsibmltIiwxMzcxNTVdLFsicm9iIiw3NDU2NV0sWyJ1c2RfYnRjIiwxNDQxNDM3NzE1OF0sWyJ1c2RfZXRoIiw0Mjk0MDYzMjBdLFsidXNkX3VzZHQiLDI5NjA0NF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
