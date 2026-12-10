@@ -84553,5 +84553,34 @@
     "section": "قیمت خودرو",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_newsauto_14050919",
+    "type": "newspaper",
+    "title": "پنجشنبه",
+    "description": "صفحه نخست روزنامه های کشور پنجشنبه 19 آذر 1405",
+    "url": "",
+    "images": [
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/f29c21d4.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/0e01938f.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/816b112c.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/5ef698cd.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/9b861925.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/82161242.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/bf822969.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/96da2f59.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/f61d6947.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/140f6969.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/bd686fd6.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/c75b6f11.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/44c4c173.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/193002e6.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/42ffcf05.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/7e7e69ea.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/00e26af6.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/c26820b8.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/8c01a759.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/9/19/7ffd85d9.jpg"
+    ]
   }
 ]
