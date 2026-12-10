@@ -67,6 +67,9 @@ data class ContentItem(
             val result = mutableListOf<ContentItem>()
             for (i in 0 until array.length()) {
                 val obj: JSONObject = array.getJSONObject(i)
+                // آیتمی که از پنل مدیریت «خاموش» شده، در برنامه اصلاً نمایش داده نمی‌شود
+                // (بدون اینکه از content.json حذف شود تا هر وقت خواستی دوباره روشنش کنی).
+                if (obj.optBoolean("disabled", false)) continue
                 val sectionValue = FolderPath.normalize(obj.optString("section", "")).orEmpty()
                 val imagesArray = obj.optJSONArray("images")
                 val images = mutableListOf<String>()
