@@ -1952,13 +1952,62 @@ async function toggleSectionPin(type, section) {
     loadContentList();
   }
 }
+// ---------- خاموش / روشن کردن ----------
+// روی خودِ content.json ذخیره می‌شه (فیلد disabled روی هر آیتم). آیتم خاموش حذف نمی‌شه؛
+// فقط اپ نشونش نمی‌ده. با روشن‌کردن، همون‌جا (با همون عکس و تنظیمات) برمی‌گرده.
+function isItemDisabled(item) { return !!item.disabled; }
+
+function withDisabledFlag(item, value) {
+  const copy = Object.assign({}, item);
+  if (value) copy.disabled = true; else delete copy.disabled;
+  return copy;
+}
+
+async function toggleItemDisabled(id) {
+  const current = contentItems.find((i) => i.id === id);
+  if (!current) return;
+  const newValue = !current.disabled;
+  const apply = (items) => items.map((i) => (i.id === id ? withDisabledFlag(i, newValue) : i));
+  contentItems = apply(contentItems);
+  renderList();
+  try {
+    await saveContentList(newValue ? 'خاموش کردن محتوا: ' + id : 'روشن کردن محتوا: ' + id, apply);
+    toast(newValue ? 'خاموش شد؛ دیگر در برنامه نمایش داده نمی‌شود' : 'روشن شد؛ دوباره در برنامه نمایش داده می‌شود', 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+    loadContentList();
+  }
+}
+
+async function toggleSectionDisabled(type, section) {
+  const members = secMembers(type, section);
+  if (!members.length) return;
+  const newValue = !members.every((i) => i.disabled);
+  const apply = (items) =>
+    items.map((i) => (i.type === type && secIsUnder(secOf(i), section) ? withDisabledFlag(i, newValue) : i));
+  contentItems = apply(contentItems);
+  renderList();
+  try {
+    await saveContentList(newValue ? 'خاموش کردن پوشه: ' + section : 'روشن کردن پوشه: ' + section, apply);
+    toast(newValue ? 'پوشه خاموش شد' : 'پوشه روشن شد', 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+    loadContentList();
+  }
+}
+
 function renderListFilters() {
   const box = $('list-filter-tabs');
   if (!box) return;
   if (!contentItems.length) { box.innerHTML = ''; return; }
   const counts = {};
   contentItems.forEach((i) => { counts[i.type] = (counts[i.type] || 0) + 1; });
-  if (listFilterType !== 'all' && !counts[listFilterType]) listFilterType = 'all';
+  const offCount = contentItems.filter(isItemDisabled).length;
+  if (listFilterType === '__off') {
+    if (!offCount) listFilterType = 'all';
+  } else if (listFilterType !== 'all' && !counts[listFilterType]) {
+    listFilterType = 'all';
+  }
   // ترتیب دسته‌ها دقیقاً مثل تب‌های «نوع محتوا» بالای صفحه
   const order = Array.from(document.querySelectorAll('#type-tabs .type-tab'))
     .map((t) => t.getAttribute('data-type'))
@@ -1969,7 +2018,8 @@ function renderListFilters() {
     order.map((k) => {
       const label = (TYPE_META[k] || TYPE_META.link).label;
       return `<div class="type-tab${listFilterType === k ? ' active' : ''}" data-ft="${escapeHtml(k)}">${escapeHtml(label)} (${counts[k]})</div>`;
-    }).join('');
+    }).join('') +
+    (offCount ? `<div class="type-tab${listFilterType === '__off' ? ' active' : ''}" data-ft="__off">⏸ خاموش‌شده (${offCount})</div>` : '');
   box.querySelectorAll('[data-ft]').forEach((el) => {
     el.addEventListener('click', () => {
       listFilterType = el.getAttribute('data-ft');
@@ -1988,13 +2038,15 @@ function buildItemRow(item, inTree) {
   const row = document.createElement('div');
   row.className = 'item content-row' + (pinned ? ' pinned' : '');
   if (pinned) row.style.cssText = 'border:2px solid #7C3AED; background:#FAF5FF;';
+  if (isItemDisabled(item)) { row.style.opacity = '0.55'; row.style.borderStyle = 'dashed'; }
   row.innerHTML = `
     <div class="badge" style="background:${meta.color}">${meta.abbr}</div>
     <div class="info">
-      <div class="t">${pinned ? '📌 ' : ''}${item.locked ? '🔒 ' : ''}${escapeHtml(item.title || '(بدون عنوان)')}${(!inTree && item.section) ? ' <span style="color:#7C3AED; font-weight:600;">— ' + escapeHtml(item.section) + '</span>' : ''}${item.images && item.images.length ? ' <span style="color:#059669; font-weight:600;">📷 ' + item.images.length + '</span>' : ''}${item.links && item.links.length ? ' <span style="color:#2563EB; font-weight:600;">🔗 ' + item.links.length + '</span>' : ''}</div>
+      <div class="t">${pinned ? '📌 ' : ''}${isItemDisabled(item) ? '⏸ ' : ''}${item.locked ? '🔒 ' : ''}${escapeHtml(item.title || '(بدون عنوان)')}${(!inTree && item.section) ? ' <span style="color:#7C3AED; font-weight:600;">— ' + escapeHtml(item.section) + '</span>' : ''}${item.images && item.images.length ? ' <span style="color:#059669; font-weight:600;">📷 ' + item.images.length + '</span>' : ''}${item.links && item.links.length ? ' <span style="color:#2563EB; font-weight:600;">🔗 ' + item.links.length + '</span>' : ''}</div>
       <div class="d">${escapeHtml(item.description || item.url || '')}</div>
     </div>
     <div class="actions">
+      <button class="btn-outline btn-small" data-toggle-off="${item.id}" style="${isItemDisabled(item) ? 'border-color:#059669; color:#059669; font-weight:700;' : ''}">${isItemDisabled(item) ? '▶️ روشن کردن' : '⏸ خاموش کردن'}</button>
       <button class="btn-outline btn-small" data-pin="${item.id}">${pinned ? '📌 برداشتن پین' : '📍 پین کردن'}</button>
       ${(!inTree && item.section) ? `<button class="btn-outline btn-small" data-pinfolder-type="${escapeHtml(item.type)}" data-pinfolder-section="${escapeHtml(sec)}">${sectionPinned ? '📁📌 برداشتن پین پوشه' : '📁📍 پین کردن کل پوشه'}</button>` : ''}
       <button class="btn-outline btn-small" data-lock="${item.id}">${item.locked ? '🔓 باز کردن قفل' : '🔒 قفل'}</button>
@@ -2038,6 +2090,7 @@ function renderFolderNode(node, type) {
   el.className = 'ftree-folder' + (openFolderKeys.has(key) ? ' open' : '');
   const anyPinned = node.all.some((i) => i.pinned);
   const allPinned = node.all.length > 0 && node.all.every((i) => i.pinned);
+  const allOff = node.all.length > 0 && node.all.every((i) => i.disabled);
   const group = lkFolderGroupFor(type, node.path);
   const lockedSelf = group === lkGroupId(type, node.path);
   const subCount = node.children.size;
@@ -2050,6 +2103,7 @@ function renderFolderNode(node, type) {
     <span class="fcount">${isEmpty ? 'خالی' : node.all.length + ' مورد'}${subCount ? ' · ' + subCount + ' زیرپوشه' : ''}</span>
     <div class="factions">
       <button class="btn-outline btn-small" data-fadd data-ft="${escapeHtml(type)}" data-fp="${escapeHtml(node.path)}">➕ افزودن به این پوشه</button>
+      ${isEmpty ? '' : `<button class="btn-outline btn-small" data-foff data-ft="${escapeHtml(type)}" data-fp="${escapeHtml(node.path)}">${allOff ? '📁▶️ روشن کردن پوشه' : '📁⏸ خاموش کردن پوشه'}</button>`}
       ${isEmpty ? '' : `<button class="btn-outline btn-small" data-fpin data-ft="${escapeHtml(type)}" data-fp="${escapeHtml(node.path)}">${allPinned ? '📁📌 برداشتن پین' : '📁📍 پین کردن'}</button>`}
       ${isEmpty ? '' : group && !lockedSelf ? '<span class="muted" style="align-self:center;">🔒 قفل از پوشه‌ی والد</span>'
         : `<button class="btn-outline btn-small" data-flock data-ft="${escapeHtml(type)}" data-fp="${escapeHtml(node.path)}">${lockedSelf ? '📁🔓 باز کردن قفل' : '📁🔒 قفل پوشه'}</button>`}
@@ -2083,7 +2137,8 @@ function renderList() {
     area.innerHTML = '<div class="empty-msg">هنوز محتوایی اضافه نشده — از فرم بالا شروع کن</div>';
     return;
   }
-  const visibleItems = contentItems.filter((i) => listFilterType === 'all' || i.type === listFilterType);
+  const visibleItems = contentItems.filter((i) =>
+    listFilterType === 'all' || (listFilterType === '__off' ? isItemDisabled(i) : i.type === listFilterType));
   const visibleMeta = folderMeta.filter((f) => listFilterType === 'all' || f.type === listFilterType);
   if (!visibleItems.length && !visibleMeta.length) {
     area.innerHTML = '<div class="empty-msg">موردی در این دسته نیست</div>';
@@ -2118,6 +2173,12 @@ function renderList() {
 
   area.querySelectorAll('[data-pin]').forEach((btn) => {
     btn.addEventListener('click', () => toggleItemPin(btn.getAttribute('data-pin')));
+  });
+  area.querySelectorAll('[data-toggle-off]').forEach((btn) => {
+    btn.addEventListener('click', () => toggleItemDisabled(btn.getAttribute('data-toggle-off')));
+  });
+  area.querySelectorAll('[data-foff]').forEach((btn) => {
+    btn.addEventListener('click', () => toggleSectionDisabled(btn.getAttribute('data-ft'), btn.getAttribute('data-fp')));
   });
   area.querySelectorAll('[data-pinfolder-type]').forEach((btn) => {
     btn.addEventListener('click', () =>
@@ -2294,6 +2355,7 @@ async function handleAdd() {
       if (prevItem.addedAt) updatedItem.addedAt = prevItem.addedAt;
       if (prevItem.episodeAt) updatedItem.episodeAt = prevItem.episodeAt;
       if (prevItem.pinned) updatedItem.pinned = true;
+      if (prevItem.disabled) updatedItem.disabled = true;
       // اگه تعداد قسمت‌های یه سریال بیشتر شد، یعنی قسمت جدید اضافه شده (برای بنر «جدیدها» تو اپ)
       if (selectedType === 'video' && (sectionValue === 'سریال' || sectionValue === 'سریال ایرانی')) {
         const prevCount = (Array.isArray(prevItem.links) ? prevItem.links.length : 0) || (prevItem.url ? 1 : 0);
