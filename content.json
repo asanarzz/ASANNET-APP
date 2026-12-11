@@ -84257,6 +84257,7 @@
     "description": "سریال کلاغ\n\nژانر: #عاشقانه #معمایی \n سال انتشار: ۱۴۰۵\n\nبازیگران:  هادی حجازی فر، محسن قصابیان، مهران غفوریان، حبیب دهقان نسب، مینا وحید، نیک آفرید سماواتی، مهدی زمین پرداز، سید جواد یحیوی، شادی خلیلی، محمدعلی مشکیان، آیسان لایق، آرشیدا فرتاش و امیرعلی موسوی و ....\n\nکارگردان: محمدحسین مهدویان\n\nخلاصه داستان:  مردی میان سال، عاشق دختری جوان می شود؛ عشقی که او را به تاریکی فرا می خواند.",
     "url": "",
     "addedAt": 1796937846837,
+    "episodeAt": 1796982256281,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1796937843854-0-img-20261211-003807-017.jpg"
@@ -84310,6 +84311,11 @@
       {
         "label": "Kalagh_E10-480",
         "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Kalagh_E10-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Kalagh_E11-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Kalagh_E11-480.mp4",
         "season": 1
       }
     ],
