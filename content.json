@@ -84633,5 +84633,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050920_1001",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 10:01",
+    "description": "جمعه 20 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk2OTcwNjY1LCJpIjpbWyJ1c2QiLDI5MjEwMF0sWyIxOGF5YXIiLDI1OTc2MDU1XSxbInNla2tlaCIsMjYyNjYwXSxbImJhaGFyIiwyNTgwOTVdLFsibmltIiwxMzc2MTBdLFsicm9iIiw3NDY0NV0sWyJ1c2RfYnRjIiwxMzYwNDQ5MDMxN10sWyJ1c2RfZXRoIiw0MjA3OTA0OTddLFsidXNkX3VzZHQiLDI5ODU3OV1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
