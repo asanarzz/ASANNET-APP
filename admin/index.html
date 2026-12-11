@@ -1963,6 +1963,57 @@ function withDisabledFlag(item, value) {
   return copy;
 }
 
+// ذخیره‌ی خاموش/روشن به‌صورت «صف»: چند کلیک پشت‌سرهم یکی‌یکی و هر بار روی تازه‌ترین نسخه‌ی
+// content.json در گیت‌هاب ذخیره می‌شن، پس هیچ تغییری با تداخل (۴۰۹) گم نمی‌شه.
+let contentOpChain = Promise.resolve();
+let contentPending = 0;
+function contentOpSerial(fn) {
+  const p = contentOpChain.then(fn, fn);
+  contentOpChain = p.catch(() => {});
+  return p;
+}
+
+async function saveContentFresh(commitMessage, mutateFn) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const file = await ghGetFileText('content.json');
+    const fresh = file.sha ? ghParseJson('content.json', file.text, []) : [];
+    const next = mutateFn(fresh);
+    try {
+      const result = await ghPutFile('content.json', b64EncodeUnicode(JSON.stringify(next, null, 2)), commitMessage, file.sha);
+      contentSha = result.content.sha;
+      return next;
+    } catch (e) {
+      const m = String(e.message);
+      if (!(m.includes('(409)') || m.includes('(422)')) || attempt === 3) throw e;
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+    }
+  }
+  throw new Error('ذخیره انجام نشد');
+}
+
+async function applyDisabledChange(commitMessage, apply, okText) {
+  contentPending++;
+  let saved = null;
+  let err = null;
+  try {
+    saved = await contentOpSerial(() => saveContentFresh(commitMessage, apply));
+  } catch (e) {
+    err = e;
+  }
+  contentPending--;
+  if (err) {
+    alert('ذخیره در گیت‌هاب ناموفق بود، تغییر اعمال نشد:\n' + err.message);
+    if (contentPending === 0) loadContentList();
+    return;
+  }
+  const offNow = saved.filter((i) => i.disabled).length;
+  toast(okText + ' ✓ ذخیره شد در گیت‌هاب (الان ' + offNow + ' مورد خاموش است)', 'success');
+  if (contentPending === 0) {
+    contentItems = saved;
+    renderList();
+  }
+}
+
 async function toggleItemDisabled(id) {
   const current = contentItems.find((i) => i.id === id);
   if (!current) return;
@@ -1970,13 +2021,11 @@ async function toggleItemDisabled(id) {
   const apply = (items) => items.map((i) => (i.id === id ? withDisabledFlag(i, newValue) : i));
   contentItems = apply(contentItems);
   renderList();
-  try {
-    await saveContentList(newValue ? 'خاموش کردن محتوا: ' + id : 'روشن کردن محتوا: ' + id, apply);
-    toast(newValue ? 'خاموش شد؛ دیگر در برنامه نمایش داده نمی‌شود' : 'روشن شد؛ دوباره در برنامه نمایش داده می‌شود', 'success');
-  } catch (e) {
-    toast(e.message, 'error');
-    loadContentList();
-  }
+  await applyDisabledChange(
+    newValue ? 'خاموش کردن محتوا: ' + id : 'روشن کردن محتوا: ' + id,
+    apply,
+    newValue ? 'خاموش شد' : 'روشن شد'
+  );
 }
 
 async function toggleSectionDisabled(type, section) {
@@ -1987,13 +2036,11 @@ async function toggleSectionDisabled(type, section) {
     items.map((i) => (i.type === type && secIsUnder(secOf(i), section) ? withDisabledFlag(i, newValue) : i));
   contentItems = apply(contentItems);
   renderList();
-  try {
-    await saveContentList(newValue ? 'خاموش کردن پوشه: ' + section : 'روشن کردن پوشه: ' + section, apply);
-    toast(newValue ? 'پوشه خاموش شد' : 'پوشه روشن شد', 'success');
-  } catch (e) {
-    toast(e.message, 'error');
-    loadContentList();
-  }
+  await applyDisabledChange(
+    newValue ? 'خاموش کردن پوشه: ' + section : 'روشن کردن پوشه: ' + section,
+    apply,
+    newValue ? 'پوشه خاموش شد' : 'پوشه روشن شد'
+  );
 }
 
 function renderListFilters() {
