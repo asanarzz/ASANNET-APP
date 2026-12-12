@@ -84710,36 +84710,6 @@
     "desktopMode": false
   },
   {
-    "id": "item_priceauto_14050921_0800",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 08:00",
-    "description": "شنبه 21 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MDQ5ODUxLCJpIjpbWyJ1c2QiLDI5MTAwMF0sWyIxOGF5YXIiLDI1ODAyMjA2XSxbInNla2tlaCIsMjYyMDAwXSxbImJhaGFyIiwyNTgwMDBdLFsibmltIiwxMzgwMDBdLFsicm9iIiw3NTAwMF0sWyJ1c2RfYnRjIiwxMzgxNjY1NjcyMF0sWyJ1c2RfZXRoIiw0MjQ2MjcyMDBdLFsidXNkX3VzZHQiLDI5NTMzMF1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050921_1000",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 10:00",
-    "description": "شنبه 21 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MDU3MDMxLCJpIjpbWyJ1c2QiLDI5MTAwMF0sWyIxOGF5YXIiLDI1NzIxNDA5XSxbInNla2tlaCIsMjYxMDAwXSxbImJhaGFyIiwyNTUwMDBdLFsibmltIiwxMzc1MDBdLFsicm9iIiw3NTAwMF0sWyJ1c2RfYnRjIiwxMzg1NTQ3OTAzMF0sWyJ1c2RfZXRoIiw0MjUzMTk3ODBdLFsidXNkX3VzZHQiLDI5NTMwMl1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050921_1200",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 12:00",
-    "description": "شنبه 21 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MDY0MjM1LCJpIjpbWyJ1c2QiLDI4OTM1MF0sWyIxOGF5YXIiLDI1NjUzNjQwXSxbInNla2tlaCIsMjU4MDcwXSxbImJhaGFyIiwyNTIxNjBdLFsibmltIiwxMzU5OTVdLFsicm9iIiw3Mzk4MF0sWyJ1c2RfYnRjIiwxMzc1MTg5OTgzNV0sWyJ1c2RfZXRoIiw0MjMxMDc4MjVdLFsidXNkX3VzZHQiLDI5Mjk1OV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
     "id": "item_1797067603155",
     "type": "video",
     "title": "Tokyo Vice 2022",
@@ -85060,46 +85030,6 @@
         "season": 1
       }
     ],
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050921_1400",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 14:00",
-    "description": "شنبه 21 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MDcxNDM1LCJpIjpbWyJ1c2QiLDI4OTAwMF0sWyIxOGF5YXIiLDI1NjU3NTczXSxbInNla2tlaCIsMjU2MTk4XSxbImJhaGFyIiwyNTIxNDVdLFsibmltIiwxMzU2NTVdLFsicm9iIiw3MzgzMF0sWyJ1c2RfYnRjIiwxMzc4NjA5MTg2MF0sWyJ1c2RfZXRoIiw0MjI4NDQ1NzBdLFsidXNkX3VzZHQiLDI5MzE2OV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050921_1600",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 16:00",
-    "description": "شنبه 21 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MDc4NjM2LCJpIjpbWyJ1c2QiLDI4ODc1MF0sWyIxOGF5YXIiLDI1NjIxNzY3XSxbInNla2tlaCIsMjU3NjA1XSxbImJhaGFyIiwyNTIxMjBdLFsibmltIiwxMzU1OTBdLFsicm9iIiw3MzgzMF0sWyJ1c2RfYnRjIiwxMzc3NDE2NjE3NV0sWyJ1c2RfZXRoIiw0MjMyNjk5NjJdLFsidXNkX3VzZHQiLDI5MjUzOF1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050921_1801",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 18:01",
-    "description": "شنبه 21 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MDg1ODYyLCJpIjpbWyJ1c2QiLDI4ODM5MF0sWyIxOGF5YXIiLDI1NTg3MzkxXSxbInNla2tlaCIsMjU2MTMzXSxbImJhaGFyIiwyNTIxMjNdLFsibmltIiwxMzU1NTBdLFsicm9iIiw3MzQ3NV0sWyJ1c2RfYnRjIiwxMzg0MDg4NTg0MF0sWyJ1c2RfZXRoIiw0MjQyNTYyOTddLFsidXNkX3VzZHQiLDI5MTcxNV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14050921_2000",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 20:00",
-    "description": "شنبه 21 آذر 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MDkzMDQxLCJpIjpbWyJ1c2QiLDI4ODc1NV0sWyIxOGF5YXIiLDI1NTk4NDk2XSxbInNla2tlaCIsMjU3MDU1XSxbImJhaGFyIiwyNTIxNjVdLFsibmltIiwxMzU5OTVdLFsicm9iIiw3MzM2MF0sWyJ1c2RfYnRjIiwxMzkxNjMzNjQzNF0sWyJ1c2RfZXRoIiw0MjUwODQ4OThdLFsidXNkX3VzZHQiLDI5MjM2MV1dfQ",
-    "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
   }
