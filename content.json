@@ -84329,7 +84329,7 @@
     "description": "سریال بدنام\n\n📌 موضوع: درام | عاشقانه | خانوادگی\n📆 سال تولید: ۱۴۰۴ \n📆 سال انتشار: ۱۴۰۴\n\nبازیگران: حسن پورشیرازی، امیر آقایی، سینا مهراد، لعیا زنگنه، ستایش رجایی نیا، سولماز غنی،\n\nکارگردان: احسان سجادی حسینی \n\nخلاصه داستان: یلدا نمی داند که درست وقتی که می خواهد خود را بیندازد چه عشقی آغوشش را گشوده. ولی می داند که او را چه به عاشقی. گرگ ها برای دریدنش رقابت می کنند. ....",
     "url": "",
     "addedAt": 1796982179283,
-    "episodeAt": 1797066472114,
+    "episodeAt": 1797195567054,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1796982176115-0-images-1-.jpeg"
@@ -84428,6 +84428,46 @@
       {
         "label": "BadNam-E19-480",
         "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BadNam-E19-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BadNam-E20-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BadNam-E20-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BadNam-E21-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BadNam-E21-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BadNam-E22-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BadNam-E22-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BadNam-E23-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BadNam-E23-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BadNam-E24-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BadNam-E24-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BadNam-E25-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BadNam-E25-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BdNm-E26-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BdNm-E26-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BdNm-E27-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BdNm-E27-480.mp4",
         "season": 1
       }
     ],
