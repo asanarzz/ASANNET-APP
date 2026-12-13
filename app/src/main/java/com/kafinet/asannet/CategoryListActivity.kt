@@ -7,6 +7,8 @@ import android.os.Handler
 import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -23,6 +25,11 @@ class CategoryListActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_TYPE = "extra_type"
         const val EXTRA_LABEL = "extra_label"
+        // صفحه‌ی «مشاهده همه»: کدام ردیف فیلم/سریال
+        private const val EXTRA_GRID = "extra_grid"
+        private const val ROW_LIMIT = 20
+        // بخش‌هایی که جدیدترین آپلودشان اول میاد (رادیو و تلویزیون عمداً نیستند)
+        private val NEWEST_FIRST_TYPES = setOf(ContentType.MUSIC, ContentType.FILE, ContentType.SOFTWARE)
         private const val SECTION_MISC = "__misc__"
         // فیلم/سریال/قسمتی که تو این تعداد روز اخیر اضافه شده، تو بنر «جدیدها» میاد
         private const val NEW_ARRIVAL_DAYS = 10L
@@ -31,6 +38,9 @@ class CategoryListActivity : AppCompatActivity() {
     }
 
     private lateinit var binding: ActivityCategoryListBinding
+    private var gridKey: String? = null
+    private var grid: VideoGridPage? = null
+    private val seeAllButtons = mutableMapOf<String, TextView>()
     private lateinit var adapter: ContentAdapter
     private lateinit var sectionAdapter: SectionFolderAdapter
     // پوشه‌ی داخل پوشه: بالا زیرپوشه‌ها، زیرشان آیتم‌هایی که مستقیم داخل همین پوشه‌اند
@@ -77,7 +87,8 @@ class CategoryListActivity : AppCompatActivity() {
 
         val typeKey = intent.getStringExtra(EXTRA_TYPE)
         typeFilter = if (typeKey != null) ContentType.fromKey(typeKey) else null
-        isVideoGalleryMode = typeFilter == ContentType.VIDEO
+        gridKey = intent.getStringExtra(EXTRA_GRID)
+        isVideoGalleryMode = typeFilter == ContentType.VIDEO && gridKey == null
         categoryLabel = intent.getStringExtra(EXTRA_LABEL).orEmpty()
         binding.txtTitle.text = categoryLabel
         lifecycleScope.launch { SupabaseClient.logVisit(this@CategoryListActivity, categoryLabel) }
@@ -98,10 +109,17 @@ class CategoryListActivity : AppCompatActivity() {
 
         binding.recyclerContent.layoutManager = LinearLayoutManager(this)
         binding.recyclerContent.adapter = adapter
+        if (gridKey != null) {
+            grid = VideoGridPage(binding.recyclerContent, categoryLabel) { item -> openVideoDetail(item) }
+        }
 
         if (isVideoGalleryMode) {
             binding.layoutListMode.visibility = android.view.View.GONE
             binding.scrollVideoGallery.visibility = android.view.View.VISIBLE
+            addSeeAllButton(binding.sectionMovies, binding.txtMoviesHeader, "movies")
+            addSeeAllButton(binding.sectionSeries, binding.txtSeriesHeader, "series")
+            addSeeAllButton(binding.sectionMoviesIr, binding.txtMoviesIrHeader, "movies_ir")
+            addSeeAllButton(binding.sectionSeriesIr, binding.txtSeriesIrHeader, "series_ir")
             binding.recyclerMovies.layoutManager =
                 LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
             binding.recyclerMovies.adapter = moviesAdapter
@@ -182,9 +200,11 @@ class CategoryListActivity : AppCompatActivity() {
             applyVideoFilters()
             return
         }
+        gridKey?.let { showGrid(it); return }
 
         var typeFiltered = allItems
         typeFilter?.let { type -> typeFiltered = typeFiltered.filter { it.type == type } }
+        if (typeFilter in NEWEST_FIRST_TYPES) typeFiltered = typeFiltered.newestFirst()
 
         hasSections = typeFiltered.any { !it.section.isNullOrBlank() }
 
@@ -199,27 +219,25 @@ class CategoryListActivity : AppCompatActivity() {
      *  section == "سریال" میره تو ردیف سریال، بقیه (فیلم یا خالی) میرن تو ردیف فیلم)،
      *  و جستجو رو رو عنوان/توضیحات هر دو ردیف همزمان اعمال می‌کنه. */
     private fun applyVideoFilters() {
-        var videos = allItems.filter { it.type == ContentType.VIDEO }
+        var videos = allItems.filter { it.type == ContentType.VIDEO }.newestFirst()
+        if (currentQuery.isNotBlank()) videos = videos.filter { matchesQuery(it) }
 
-        if (currentQuery.isNotBlank()) {
-            val q = currentQuery.trim()
-            videos = videos.filter {
-                it.title.contains(q, ignoreCase = true) || it.description.contains(q, ignoreCase = true)
+        val series = videoGroup(videos, "series")
+        val seriesIr = videoGroup(videos, "series_ir")
+        val moviesIr = videoGroup(videos, "movies_ir")
+        val movies = videoGroup(videos, "movies")
+
+        // موقع جستجو همه‌ی نتیجه‌ها؛ وگرنه فقط ۲۰ تای آخر
+        val limit = if (currentQuery.isBlank()) ROW_LIMIT else Int.MAX_VALUE
+        moviesAdapter.updateItems(movies.take(limit))
+        seriesAdapter.updateItems(series.take(limit))
+        moviesIrAdapter.updateItems(moviesIr.take(limit))
+        seriesIrAdapter.updateItems(seriesIr.take(limit))
+
+        mapOf("movies" to movies, "series" to series, "movies_ir" to moviesIr, "series_ir" to seriesIr)
+            .forEach { (key, list) ->
+                seeAllButtons[key]?.text = forceEnglishDigits("مشاهده همه (${list.size})")
             }
-        }
-
-        val series = videos.filter { it.section?.trim() == "سریال" }
-        val seriesIr = videos.filter { it.section?.trim() == "سریال ایرانی" }
-        val moviesIr = videos.filter { it.section?.trim() == "فیلم ایرانی" }
-        val movies = videos.filter {
-            val s = it.section?.trim()
-            s != "سریال" && s != "سریال ایرانی" && s != "فیلم ایرانی"
-        }
-
-        moviesAdapter.updateItems(movies)
-        seriesAdapter.updateItems(series)
-        moviesIrAdapter.updateItems(moviesIr)
-        seriesIrAdapter.updateItems(seriesIr)
 
         binding.sectionMovies.visibility = if (movies.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
         binding.sectionSeries.visibility = if (series.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
@@ -228,6 +246,55 @@ class CategoryListActivity : AppCompatActivity() {
         binding.layoutVideoEmpty.visibility = if (videos.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
 
         updateNewArrivals()
+    }
+
+    private fun matchesQuery(item: ContentItem): Boolean {
+        val q = currentQuery.trim()
+        return item.title.contains(q, ignoreCase = true) || item.description.contains(q, ignoreCase = true)
+    }
+
+    private fun videoGroup(items: List<ContentItem>, key: String): List<ContentItem> = items.filter {
+        val s = it.section?.trim()
+        when (key) {
+            "series" -> s == "سریال"
+            "series_ir" -> s == "سریال ایرانی"
+            "movies_ir" -> s == "فیلم ایرانی"
+            else -> s != "سریال" && s != "سریال ایرانی" && s != "فیلم ایرانی"
+        }
+    }
+
+    private fun showGrid(key: String) {
+        var items = videoGroup(allItems.filter { it.type == ContentType.VIDEO }, key).newestFirst()
+        if (currentQuery.isNotBlank()) items = items.filter { matchesQuery(it) }
+        grid?.show(items, currentQuery.trim())
+        binding.layoutEmpty.visibility = if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
+    /** عنوان ردیف (سمت راست) + دکمه‌ی «مشاهده همه» (سمت چپ)؛ ردیف هم از راست شروع می‌شه. */
+    private fun addSeeAllButton(section: LinearLayout, header: TextView, key: String) {
+        val side = (16 * resources.displayMetrics.density).toInt()
+        section.layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+        section.removeView(header)
+        val row = LinearLayout(this)
+        row.gravity = android.view.Gravity.CENTER_VERTICAL
+        val headerParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        headerParams.marginStart = side
+        row.addView(header, headerParams)
+
+        val button = TextView(this)
+        button.textSize = 14f
+        button.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.primary))
+        button.setPadding(side, side / 3, side, side / 3)
+        button.setOnClickListener {
+            val next = Intent(this, CategoryListActivity::class.java)
+            next.putExtra(EXTRA_TYPE, ContentType.VIDEO.key)
+            next.putExtra(EXTRA_LABEL, header.text.toString())
+            next.putExtra(EXTRA_GRID, key)
+            startActivity(next)
+        }
+        row.addView(button)
+        section.addView(row, 0)
+        seeAllButtons[key] = button
     }
 
     /** بنر «جدیدها» رو می‌سازه؛ وقتی کاربر داره جستجو می‌کنه یا چیزی تازه نیست، مخفی می‌شه. */
