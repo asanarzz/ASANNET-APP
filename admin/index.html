@@ -263,6 +263,7 @@
       <div class="main-tab" id="main-tab-proxy">پروکسی</div>
       <div class="main-tab" id="main-tab-cleanup">پاکسازی فایل‌ها</div>
       <div class="main-tab" id="main-tab-player">تنظیمات پخش</div>
+      <div class="main-tab" id="main-tab-contact">راه‌های ارتباطی</div>
     </div>
 
     <div id="section-content">
@@ -790,6 +791,18 @@
             <span class="slider"></span>
           </label>
         </div>
+      </div>
+    </div>
+
+    <!-- راه‌های ارتباطی -->
+    <div id="section-contact" class="hidden">
+      <div class="card">
+        <h2>راه‌های ارتباطی <button class="link-btn" id="btn-ct-reload" style="float:left;">بارگذاری مجدد</button></h2>
+        <p class="muted">برای شبکه‌ی اجتماعی لینک کامل یا آیدی بذار (واتس‌اپ: شماره). بعد از تغییر، «ذخیره» رو بزن.</p>
+        <div id="ct-status" class="muted"></div>
+        <div id="ct-list"></div>
+        <button type="button" class="btn-outline btn-full" id="btn-ct-add">+ افزودن</button>
+        <button type="button" class="btn-primary btn-full" id="btn-ct-save">ذخیره</button>
       </div>
     </div>
 
@@ -2708,6 +2721,10 @@ function initTabs() {
   $('main-tab-proxy').addEventListener('click', () => switchMainTab('proxy'));
   $('main-tab-cleanup').addEventListener('click', () => switchMainTab('cleanup'));
   $('main-tab-player').addEventListener('click', () => switchMainTab('player'));
+$('main-tab-contact').addEventListener('click', () => switchMainTab('contact'));
+$('btn-ct-reload').addEventListener('click', () => contactsLoad());
+$('btn-ct-add').addEventListener('click', () => ctAddRow({}));
+$('btn-ct-save').addEventListener('click', () => contactsSave());
   $('btn-ps-reload').addEventListener('click', () => playerSettingsLoad());
   PS_KEYS.forEach((k) => $('ps-' + k).addEventListener('change', () => playerSettingsSaveQueued(k)));
 }
@@ -2822,6 +2839,65 @@ function psSetStatus(msg, isError) {
   el.style.color = isError ? '#d33' : '';
 }
 
+const CT_TYPES = { instagram: 'اینستاگرام', telegram: 'تلگرام', eitaa: 'ایتا', bale: 'بله', whatsapp: 'واتس‌اپ', phone: 'تماس تلفنی', email: 'ایمیل' };
+let ctSha = null;
+let ctLoaded = false;
+
+function ctAddRow(item) {
+  const box = document.createElement('div');
+  box.className = 'ct-row';
+  box.style.cssText = 'border:1px solid #e5e7eb; border-radius:12px; padding:10px; margin-bottom:10px;';
+  const sel = document.createElement('select');
+  Object.keys(CT_TYPES).forEach((k) => sel.add(new Option(CT_TYPES[k], k)));
+  sel.value = item.type || 'instagram';
+  const val = document.createElement('input');
+  val.type = 'text';
+  val.dir = 'ltr';
+  val.value = item.value || '';
+  val.placeholder = 'لینک، آیدی، شماره یا ایمیل';
+  val.style.margin = '8px 0';
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'btn-danger btn-small';
+  del.textContent = 'حذف';
+  del.onclick = () => box.remove();
+  box.append(sel, val, del);
+  $('ct-list').appendChild(box);
+}
+
+async function contactsLoad() {
+  ctLoaded = false;
+  $('ct-list').innerHTML = '';
+  $('ct-status').textContent = 'در حال بارگذاری…';
+  try {
+    const f = await ghGetFileText('contacts.json');
+    const list = f.sha ? ghParseJson('contacts.json', f.text, []) : [{ type: 'eitaa', value: 'ASAN_NETT' }];
+    ctSha = f.sha || null;
+    $('ct-list').innerHTML = '';
+    list.forEach(ctAddRow);
+    ctLoaded = true;
+    $('ct-status').textContent = '';
+  } catch (e) {
+    $('ct-status').textContent = 'بارگذاری نشد: ' + e.message;
+  }
+}
+
+async function contactsSave() {
+  if (!ctLoaded) return toast('اول «بارگذاری مجدد» رو بزن', 'error');
+  const list = [...document.querySelectorAll('#ct-list .ct-row')]
+    .map((r) => ({ type: r.querySelector('select').value, value: r.querySelector('input').value.trim() }))
+    .filter((x) => x.value);
+  $('btn-ct-save').disabled = true;
+  try {
+    const r = await ghPutFile('contacts.json', b64EncodeUnicode(JSON.stringify(list, null, 2)), 'راه‌های ارتباطی', ctSha);
+    ctSha = r.content.sha;
+    toast('ذخیره شد ✅');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+  $('btn-ct-save').disabled = false;
+}
+
 async function playerSettingsLoad() {
   psSetStatus('در حال بارگذاری…');
   try {
@@ -2903,6 +2979,9 @@ function switchMainTab(which) {
   $('main-tab-player').classList.toggle('active', which === 'player');
   $('section-player').classList.toggle('hidden', which !== 'player');
   if (which === 'player') playerSettingsLoad();
+  $('main-tab-contact').classList.toggle('active', which === 'contact');
+  $('section-contact').classList.toggle('hidden', which !== 'contact');
+  if (which === 'contact') contactsLoad();
   $('section-locks').classList.toggle('hidden', which !== 'locks');
   if (which === 'locks') lkOnOpen();
   $('section-ads').classList.toggle('hidden', which !== 'ads');
