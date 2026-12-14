@@ -87240,6 +87240,7 @@
     "description": "سریال صفا با خانواده \n \nژانر: ماجراجویی | اجتماعی | کمدی     \n\nسال تولید و انتشار:1404 / 1405\n\nستارگان:‌ احمد مهرانفر \nآشا محرابی | بهرنگ علوی \nفاطیما بهارمست | نفس بازغی \nروح الله زمانی | لادن ژافه وند \nو بهنام شرفی\n\nچکیده ای از داستان:درباره مردی به نام صفا است که زندگی‌اش درگیر ماجراهای پیچیده و سوءبرداشت‌های مختلف می‌شود..",
     "url": "",
     "addedAt": 1797195778048,
+    "episodeAt": 1797243284486,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1797195770184-0-img-20261214-002359-306.jpg"
@@ -87253,6 +87254,56 @@
       {
         "label": "2_Safa_Ba_Khanevadeh_Part",
         "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/2_Safa_Ba_Khanevadeh_Part.mp4",
+        "season": 1
+      },
+      {
+        "label": "3_Safa_Ba_Khanevadeh",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/3_Safa_Ba_Khanevadeh.mp4",
+        "season": 1
+      },
+      {
+        "label": "4_Safa_Ba_Khanevadeh_Part",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/4_Safa_Ba_Khanevadeh_Part.mp4",
+        "season": 1
+      },
+      {
+        "label": "5_Safa_Ba_Khanevadeh_Part",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/5_Safa_Ba_Khanevadeh_Part.mp4",
+        "season": 1
+      },
+      {
+        "label": "6_Safa_Ba_Khanevadeh",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/6_Safa_Ba_Khanevadeh.mp4",
+        "season": 1
+      },
+      {
+        "label": "7_Safa_Ba_Khanevadeh",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/7_Safa_Ba_Khanevadeh.mp4",
+        "season": 1
+      },
+      {
+        "label": "8_Safa_Ba_Khanevadeh_Part",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/8_Safa_Ba_Khanevadeh_Part.mp4",
+        "season": 1
+      },
+      {
+        "label": "9_Safa_Ba_Khanevadeh_Part",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/9_Safa_Ba_Khanevadeh_Part.mp4",
+        "season": 1
+      },
+      {
+        "label": "10_Safa_Ba_Khanevadeh",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/10_Safa_Ba_Khanevadeh.mp4",
+        "season": 1
+      },
+      {
+        "label": "11_Safa_Ba_Khanevadeh",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/11_Safa_Ba_Khanevadeh.mp4",
+        "season": 1
+      },
+      {
+        "label": "12_Safa_Ba_Khanevadeh",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/12_Safa_Ba_Khanevadeh.mp4",
         "season": 1
       }
     ],
