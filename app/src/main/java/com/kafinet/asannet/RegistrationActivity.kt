@@ -93,16 +93,21 @@ class RegistrationActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                val success = SupabaseClient.loginUser(this@RegistrationActivity, nationalCode, password)
-                if (success) {
-                    SessionManager.setRegistered(this@RegistrationActivity, nationalCode)
-                    val name = SupabaseClient.fetchUserName(this@RegistrationActivity, nationalCode)
-                    if (name != null) {
-                        SessionManager.saveUserName(this@RegistrationActivity, name.first, name.second)
+                val outcome = SupabaseClient.loginUser(this@RegistrationActivity, nationalCode, password)
+                when {
+                    outcome.ok -> {
+                        SessionManager.setRegistered(this@RegistrationActivity, nationalCode)
+                        goToMain()
                     }
-                    goToMain()
-                } else {
-                    showError(getString(R.string.err_invalid_login))
+                    outcome.status == "locked" ->
+                        showError(getString(R.string.err_login_locked, outcome.minutes))
+                    outcome.status == "bad" ->
+                        showError(
+                            if (outcome.attemptsLeft in 1..4)
+                                getString(R.string.err_invalid_login_left, outcome.attemptsLeft)
+                            else getString(R.string.err_invalid_login)
+                        )
+                    else -> showError(getString(R.string.err_network))
                 }
             } catch (e: Exception) {
                 showError(e.message ?: getString(R.string.err_network))
@@ -118,13 +123,14 @@ class RegistrationActivity : AppCompatActivity() {
         val nationalCode = binding.inNationalCode.text.toString().trim()
         val phone = binding.inPhone.text.toString().trim()
         val birthDate = birthDateValue
+        val serial = binding.inSerial.text.toString().trim()
         val password = binding.inPassword.text.toString()
         val passwordConfirm = binding.inPasswordConfirm.text.toString()
         // کد معرف (اختیاری): حروف کوچک و بزرگ فرقی ندارد
         val referralCode = SupabaseClient.normalizeReferralCode(binding.inReferral.text.toString())
 
         if (firstName.isBlank() || lastName.isBlank() || nationalCode.isBlank() ||
-            phone.isBlank() || birthDate.isBlank() || password.isBlank() || passwordConfirm.isBlank()
+            phone.isBlank() || birthDate.isBlank() || serial.isBlank() || password.isBlank() || passwordConfirm.isBlank()
         ) {
             showError(getString(R.string.err_required_fields))
             return
@@ -184,9 +190,8 @@ class RegistrationActivity : AppCompatActivity() {
                     showError(getString(R.string.err_network))
                     return@launch
                 }
-                val passwordHash = PasswordHasher.hash(password)
                 val result = SupabaseClient.registerUser(
-                    this@RegistrationActivity, firstName, lastName, nationalCode, phone, birthDate, passwordHash, photoUrl
+                    this@RegistrationActivity, firstName, lastName, nationalCode, phone, birthDate, serial, password, photoUrl
                 )
                 when (result) {
                     RegisterResult.SUCCESS -> {

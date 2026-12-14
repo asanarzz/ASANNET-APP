@@ -30,10 +30,11 @@ class ForgotPasswordActivity : AppCompatActivity() {
         val nationalCode = binding.inNationalCode.text.toString().trim()
         val phone = binding.inPhone.text.toString().trim()
         val hasBirthDate = pickedYear != 0
+        val serial = binding.inSerial.text.toString().trim()
         val newPassword = binding.inNewPassword.text.toString()
         val newPasswordConfirm = binding.inNewPasswordConfirm.text.toString()
 
-        if (nationalCode.isBlank() || phone.isBlank() || !hasBirthDate ||
+        if (nationalCode.isBlank() || phone.isBlank() || !hasBirthDate || serial.isBlank() ||
             newPassword.isBlank() || newPasswordConfirm.isBlank()
         ) {
             showError(getString(R.string.err_required_fields))
@@ -61,21 +62,26 @@ class ForgotPasswordActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                val newHash = PasswordHasher.hash(newPassword)
-                // کاربرانی که قبلاً تاریخ را تایپی (با ارقام فارسی یا بدون صفر) ثبت کرده‌اند هم
-                // کار کنند: چند شکل رایج تاریخ را به‌ترتیب امتحان می‌کنیم تا یکی بخورد.
-                var success = false
-                for (candidate in birthDateCandidates()) {
-                    success = SupabaseClient.resetPassword(
-                        this@ForgotPasswordActivity, nationalCode, phone, candidate, newHash
+                // فقط یک درخواست؛ سرور خودش فرمت تاریخ و ارقام را یکدست می‌کند.
+                // (تلاش چندباره نداریم چون هر تلاش اشتباه از سهمیه‌ی ۵ بار در روز کم می‌شود.)
+                val outcome = SupabaseClient.resetPassword(
+                    this@ForgotPasswordActivity, nationalCode, phone,
+                    PersianDateUtils.formatDate(pickedYear, pickedMonth, pickedDay), serial, newPassword
+                )
+                when (outcome.status) {
+                    "ok" -> {
+                        showError(getString(R.string.forgot_password_success), isSuccess = true)
+                        binding.btnReset.postDelayed({ finish() }, 1600)
+                    }
+                    "locked" -> showError(getString(R.string.forgot_password_locked))
+                    "no_serial" -> showError(getString(R.string.forgot_password_no_serial))
+                    "weak" -> showError(getString(R.string.err_password_short))
+                    "bad" -> showError(
+                        if (outcome.attemptsLeft in 1..4)
+                            getString(R.string.forgot_password_no_match_left, outcome.attemptsLeft)
+                        else getString(R.string.forgot_password_no_match)
                     )
-                    if (success) break
-                }
-                if (success) {
-                    showError(getString(R.string.forgot_password_success), isSuccess = true)
-                    binding.btnReset.postDelayed({ finish() }, 1600)
-                } else {
-                    showError(getString(R.string.forgot_password_no_match))
+                    else -> showError(getString(R.string.err_network))
                 }
             } catch (e: Exception) {
                 showError(e.message ?: getString(R.string.err_network))
@@ -98,18 +104,6 @@ class ForgotPasswordActivity : AppCompatActivity() {
                 PersianDateUtils.toPersianDigits(PersianDateUtils.formatDate(year, month, day))
             )
         }.show()
-    }
-
-    /** شکل‌های ممکنِ ذخیره‌ی تاریخ تولد: اول فرمت جدید (1380/05/12)، بعد ارقام فارسی و بدون صفر. */
-    private fun birthDateCandidates(): List<String> {
-        val padded = PersianDateUtils.formatDate(pickedYear, pickedMonth, pickedDay)
-        val plain = "$pickedYear/$pickedMonth/$pickedDay"
-        return listOf(
-            padded,
-            PersianDateUtils.toPersianDigits(padded),
-            plain,
-            PersianDateUtils.toPersianDigits(plain)
-        ).distinct()
     }
 
     private fun setLoading(loading: Boolean) {
