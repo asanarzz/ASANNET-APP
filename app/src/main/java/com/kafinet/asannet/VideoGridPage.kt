@@ -52,6 +52,13 @@ private val TITLE_PATTERN = Regex(
     "^(.+?)[\\s\\-–|(]+((?:19|20)\\d\\d|1[34]\\d\\d)\\)?(?:[\\s\\-–|]+(10|\\d(?:\\.\\d)?)(?:\\s*[/⁄]\\s*10)?)?$"
 )
 
+// دوبله و زیرنویس، فارسی یا انگلیسی (مثل Farsi.Dubbed یا SoftSub)
+private val DUB_PATTERN = Regex("دوبله|dubbed|(?<![a-z])dub(?![a-z])", RegexOption.IGNORE_CASE)
+private val SUB_PATTERN = Regex(
+    "زیرنویس|softsub|hardsub|subbed|subtitle|(?:farsi|persian)[ ._\\-]?sub|(?<![a-z])sub(?![a-z])",
+    RegexOption.IGNORE_CASE
+)
+
 // «IMDB 7.3» هرجای عنوان که باشه
 private val IMDB_PATTERN = Regex(
     "[\\s\\-–|(]*IMDb\\s*[:\\-]?\\s*(10|\\d(?:\\.\\d)?)(?:\\s*[/⁄]\\s*10)?\\)?", RegexOption.IGNORE_CASE
@@ -302,7 +309,7 @@ class VideoGridPage(
 
         val all = item.title + " " + item.description + " " + item.links.joinToString(" ") { it.label }
         holder.badges.removeAllViews()
-        listOf("دوبله" to true, "زیرنویس" to false).filter { all.contains(it.first) }.forEach { (_, isMic) ->
+        listOf(DUB_PATTERN to true, SUB_PATTERN to false).filter { it.first.containsMatchIn(all) }.forEach { (_, isMic) ->
             val badge = View(context)
             badge.background = BadgeIcon(isMic)
             val params = LinearLayout.LayoutParams(dp(26), dp(26))
