@@ -87766,5 +87766,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050923_1601",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 16:01",
+    "description": "دوشنبه 23 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MjUxNDY1LCJpIjpbWyJ1c2QiLDI4NzQzMF0sWyIxOGF5YXIiLDI1MDcxNDU1XSxbInNla2tlaCIsMjUxNjYzXSxbImJhaGFyIiwyNDUxMjhdLFsibmltIiwxMzMzMDVdLFsicm9iIiw3MTg5MF0sWyJ1c2RfYnRjIiwxMzQ3MDM1ODA4N10sWyJ1c2RfZXRoIiw0MTc1Mjk0NDFdLFsidXNkX3VzZHQiLDI5MjcwNV1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
