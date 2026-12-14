@@ -1,6 +1,18 @@
 package com.kafinet.asannet
 
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -40,14 +52,23 @@ private val TITLE_PATTERN = Regex(
     "^(.+?)[\\s\\-–|(]+((?:19|20)\\d\\d|1[34]\\d\\d)\\)?(?:[\\s\\-–|]+(10|\\d(?:\\.\\d)?)(?:\\s*[/⁄]\\s*10)?)?$"
 )
 
+// «IMDB 7.3» هرجای عنوان که باشه
+private val IMDB_PATTERN = Regex(
+    "[\\s\\-–|(]*IMDb\\s*[:\\-]?\\s*(10|\\d(?:\\.\\d)?)(?:\\s*[/⁄]\\s*10)?\\)?", RegexOption.IGNORE_CASE
+)
+
 private fun parseTitle(title: String): TitleInfo {
     val clean = normalize(title)
-    val plain = TitleInfo(title, null, null)
-    val match = TITLE_PATTERN.find(clean) ?: return plain
-    val (name, year, imdb) = match.destructured
-    val number = year.toInt()
-    if (number > Calendar.getInstance().get(Calendar.YEAR) + 1) return plain
-    return TitleInfo(name, year, imdb.ifBlank { null })
+    val tagged = IMDB_PATTERN.find(clean)?.groupValues?.get(1)
+    val rest = IMDB_PATTERN.replace(clean, "").trim(' ', '-', '–', '|').toString()
+    val match = TITLE_PATTERN.find(rest)
+    if (match != null) {
+        val (name, year, bare) = match.destructured
+        if (year.toInt() <= Calendar.getInstance().get(Calendar.YEAR) + 1) {
+            return TitleInfo(name, year, tagged ?: bare.ifBlank { null })
+        }
+    }
+    return TitleInfo(if (tagged != null && rest.isNotEmpty()) rest else title, null, tagged)
 }
 
 /** مثل «قسمت 7 فصل 1»؛ اگر در لینک‌ها نبود، خط اول توضیحات. */
@@ -269,17 +290,23 @@ class VideoGridPage(
         val rating = parsed.imdb?.let { "IMDb $it/10" }
             ?: RatingStore.get(item.id)?.let { "★ ${it.averageText()}" }
         val info = listOfNotNull(rating, parsed.year).joinToString("   ")
-        holder.info.text = forceEnglishDigits(info)
+        val styled = SpannableStringBuilder(forceEnglishDigits(info))
+        val tag = styled.indexOf("IMDb")
+        if (tag >= 0) {
+            // برچسب زرد IMDb مثل عکس نمونه
+            styled.setSpan(BackgroundColorSpan(0xFFF5C518.toInt()), tag, tag + 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            styled.setSpan(ForegroundColorSpan(Color.BLACK), tag, tag + 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        holder.info.text = styled
         holder.info.visibility = if (info.isEmpty()) View.GONE else View.VISIBLE
 
         val all = item.title + " " + item.description + " " + item.links.joinToString(" ") { it.label }
         holder.badges.removeAllViews()
-        listOf("دوبله" to "🎙", "زیرنویس" to "CC").filter { all.contains(it.first) }.forEach { (_, icon) ->
-            val badge = text(10f, R.color.white)
-            badge.text = icon
-            badge.background = rounded(color(R.color.primary), 13)
+        listOf("دوبله" to true, "زیرنویس" to false).filter { all.contains(it.first) }.forEach { (_, isMic) ->
+            val badge = View(context)
+            badge.background = BadgeIcon(isMic)
             val params = LinearLayout.LayoutParams(dp(26), dp(26))
-            params.bottomMargin = dp(4)
+            params.bottomMargin = dp(6)
             holder.badges.addView(badge, params)
         }
 
@@ -291,4 +318,70 @@ class VideoGridPage(
 
         holder.itemView.setOnClickListener { onClick(item) }
     }
+}
+
+/** آیکون دوبله (میکروفون) و زیرنویس، مثل عکس نمونه؛ مختصات روی دایره‌ای به قطر 562. */
+private class BadgeIcon(private val mic: Boolean) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun draw(canvas: Canvas) {
+        canvas.save()
+        canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
+        canvas.scale(bounds.width() / 562f, bounds.height() / 562f)
+        if (mic) drawMic(canvas) else drawCaption(canvas)
+        canvas.restore()
+    }
+
+    private fun fill(color: Int): Paint {
+        paint.style = Paint.Style.FILL
+        paint.color = color
+        return paint
+    }
+
+    private fun line(color: Int, width: Float): Paint {
+        paint.style = Paint.Style.STROKE
+        paint.color = color
+        paint.strokeWidth = width
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeJoin = Paint.Join.ROUND
+        return paint
+    }
+
+    // دایره‌ی سبز + میکروفون خطی مشکی
+    private fun drawMic(canvas: Canvas) {
+        canvas.drawCircle(281f, 281f, 281f, fill(0xFF96F20A.toInt()))
+        val ink = line(0xFF0B2A00.toInt(), 24f)
+        canvas.drawRoundRect(189f, 132f, 371f, 386f, 91f, 91f, ink)
+        val path = Path()
+        path.moveTo(232f, 218f)
+        path.quadTo(280f, 202f, 327f, 218f)
+        path.moveTo(250f, 262f)
+        path.quadTo(280f, 250f, 310f, 262f)
+        path.moveTo(146f, 267f)
+        path.lineTo(146f, 297f)
+        path.arcTo(RectF(146f, 162f, 416f, 432f), 180f, -180f)
+        path.lineTo(416f, 267f)
+        canvas.drawPath(path, ink)
+    }
+
+    // دایره‌ی شیشه‌ای با دور سفید + کادر CC
+    private fun drawCaption(canvas: Canvas) {
+        canvas.drawCircle(281f, 281f, 273f, fill(0x55808080))
+        canvas.drawCircle(281f, 281f, 273f, line(Color.WHITE, 16f))
+        canvas.drawRoundRect(115f, 138f, 447f, 414f, 32f, 32f, fill(Color.WHITE))
+        val path = Path()
+        for (left in floatArrayOf(194f, 316f)) {
+            path.moveTo(left + 60f, 224f)
+            path.lineTo(left, 224f)
+            path.lineTo(left, 328f)
+            path.lineTo(left + 60f, 328f)
+        }
+        canvas.drawPath(path, line(0xFF444444.toInt(), 30f))
+    }
+
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
