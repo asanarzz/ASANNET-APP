@@ -1055,11 +1055,9 @@ async function sbUploadFile(path, file) {
     throw new Error('برای آپلود فایل صوتی/ویدیویی، اول آدرس و کلید Supabase رو از «تغییر تنظیمات» وارد کن');
   }
   const url = `${cfg.supabaseUrl}/storage/v1/object/Media/${path}`;
-  const res = await fetch(url, {
+  const res = await sbFetch(url, {
     method: 'POST',
     headers: {
-      'apikey': cfg.supabaseAnonKey,
-      'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
       'Content-Type': file.type || 'application/octet-stream',
       'x-upsert': 'true',
     },
@@ -1087,7 +1085,7 @@ async function loadDocuments() {
   $('docs-area').innerHTML = '<div class="empty-msg">در حال بارگذاری…</div>';
   try {
     const url = `${cfg.supabaseUrl}/rest/v1/document_submissions?select=*&order=created_at.desc`;
-    const res = await fetch(url, { headers: sbHeaders() });
+    const res = await sbFetch(url, { headers: sbHeaders() });
     if (!res.ok) throw new Error('خطا در دریافت مدارک (' + res.status + ')');
     const rows = await res.json();
     renderDocuments(rows);
@@ -1125,7 +1123,7 @@ async function loadSupportMessages() {
   }
   try {
     const url = `${cfg.supabaseUrl}/rest/v1/support_messages?select=*&order=created_at.asc`;
-    const res = await fetch(url, { headers: sbHeaders() });
+    const res = await sbFetch(url, { headers: sbHeaders() });
     if (!res.ok) throw new Error('خطا در دریافت پیام‌ها (' + res.status + ')');
     const rows = await res.json();
     supportConversations = groupSupportByUser(rows);
@@ -1200,9 +1198,9 @@ function renderSupportThread(nationalCode) {
     if (m.message) content += `<div>${escapeHtml(m.message)}</div>`;
     if (m.attachment_url) {
       if (m.attachment_type === 'image') {
-        content += `<img src="${m.attachment_url}" style="max-width:160px; border-radius:8px; margin-top:6px; display:block;">`;
+        content += `<img src="${safeUrl(m.attachment_url)}" style="max-width:160px; border-radius:8px; margin-top:6px; display:block;">`;
       } else {
-        content += `<a href="${m.attachment_url}" target="_blank" style="display:block; margin-top:6px;">📎 ${escapeHtml(m.attachment_name || 'فایل')}</a>`;
+        content += `<a href="${safeUrl(m.attachment_url)}" target="_blank" rel="noopener" style="display:block; margin-top:6px;">📎 ${escapeHtml(m.attachment_name || 'فایل')}</a>`;
       }
     }
     const who = isUser ? '' : `<div style="font-size:11px; color:var(--primary); font-weight:600;">${escapeHtml(m.operator_name || 'پشتیبانی')}</div>`;
@@ -1252,7 +1250,7 @@ async function editSupportMessage(id) {
   const newText = prompt('ویرایش پیام:', msg.message || '');
   if (newText === null || newText.trim() === '') return;
   try {
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/support_messages?id=eq.${id}`, {
+    const res = await sbFetch(`${cfg.supabaseUrl}/rest/v1/support_messages?id=eq.${id}`, {
       method: 'PATCH',
       headers: Object.assign({}, sbHeaders(), { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
       body: JSON.stringify({ message: newText.trim() }),
@@ -1267,7 +1265,7 @@ async function editSupportMessage(id) {
 async function deleteSupportMessage(id) {
   if (!confirm('این پیام حذف بشه؟')) return;
   try {
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/support_messages?id=eq.${id}`, {
+    const res = await sbFetch(`${cfg.supabaseUrl}/rest/v1/support_messages?id=eq.${id}`, {
       method: 'DELETE',
       headers: Object.assign({}, sbHeaders(), { 'Prefer': 'return=minimal' }),
     });
@@ -1292,7 +1290,7 @@ async function sendSupportReply() {
     if (file) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, '-');
       const path = `chat/${nationalCode}/${Date.now()}-${safeName}`;
-      const uploadRes = await fetch(`${cfg.supabaseUrl}/storage/v1/object/support-attachments/${path}`, {
+      const uploadRes = await sbFetch(`${cfg.supabaseUrl}/storage/v1/object/support-attachments/${path}`, {
         method: 'POST',
         headers: Object.assign({}, sbHeaders(), { 'Content-Type': file.type || 'application/octet-stream' }),
         body: file,
@@ -1313,7 +1311,7 @@ async function sendSupportReply() {
       attachment_type: attachmentType,
       attachment_name: attachmentName,
     };
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/support_messages`, {
+    const res = await sbFetch(`${cfg.supabaseUrl}/rest/v1/support_messages`, {
       method: 'POST',
       headers: Object.assign({}, sbHeaders(), { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
       body: JSON.stringify(body),
@@ -1412,7 +1410,7 @@ function renderDocuments(rows) {
             <div class="t">${escapeHtml(f.file_name || 'فایل')}</div>
             <div class="d">${escapeHtml(f.description || '')}</div>
           </div>
-          <a class="btn-outline btn-small" href="${escapeHtml(f.file_url || '#')}" target="_blank" rel="noopener">مشاهده</a>
+          <a class="btn-outline btn-small" href="${safeUrl(f.file_url)}" target="_blank" rel="noopener">مشاهده</a>
         `;
         batchEl.appendChild(row);
       });
@@ -1439,7 +1437,7 @@ async function loadVisitStats() {
   $('stats-table').innerHTML = '';
   try {
     const url = `${cfg.supabaseUrl}/rest/v1/rpc/get_visit_report`;
-    const res = await fetch(url, {
+    const res = await sbFetch(url, {
       method: 'POST',
       headers: { ...sbHeaders(), 'Content-Type': 'application/json' },
       body: '{}',
@@ -2279,6 +2277,25 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+// فقط آدرس‌های http/https رو قبول می‌کنه (جلوی javascript: و data: رو می‌گیره) و escape هم می‌کنه
+function safeUrl(u) {
+  const s = String(u || '').trim();
+  return /^https?:\/\//i.test(s) ? escapeHtml(s) : '#';
+}
+
+// درخواست به Supabase با نشست ادمین (نه کلید عمومی anon). اگه وارد نشده باشی، به تب «تبلیغات» می‌ره.
+async function sbFetch(url, opts) {
+  adsLoadSession();
+  if (!adsSession) {
+    switchMainTab('ads');
+    throw new Error('اول با ایمیل و رمز ادمین Supabase در تب «تبلیغات» وارد شو');
+  }
+  const token = await adsToken();
+  const o = opts || {};
+  const headers = Object.assign({}, o.headers || {}, { 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer ' + token });
+  return fetch(url, Object.assign({}, o, { headers }));
+}
+
 async function deleteItem(id) {
   if (!confirm('این مورد از برنامه حذف شود؟')) return;
   const wasLocked = !!(contentItems.find((i) => i.id === id) || {}).locked;
@@ -2705,7 +2722,7 @@ async function loadReferrals() {
   }
   $('referrals-list').innerHTML = '<div class="empty-msg">در حال بارگذاری…</div>';
   try {
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/referrals?select=*&order=created_at.desc`, { headers: sbHeaders() });
+    const res = await sbFetch(`${cfg.supabaseUrl}/rest/v1/referrals?select=*&order=created_at.desc`, { headers: sbHeaders() });
     if (!res.ok) throw new Error('خطا در دریافت معرفی‌ها (' + res.status + ') — مطمئن شو فایل SQL را در Supabase اجرا کرده‌ای');
     referralRows = await res.json();
     renderReferrals();
@@ -2777,7 +2794,7 @@ function renderReferrals() {
 
 async function setReferralReward(id, value) {
   try {
-    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/referrals?id=eq.${id}`, {
+    const res = await sbFetch(`${cfg.supabaseUrl}/rest/v1/referrals?id=eq.${id}`, {
       method: 'PATCH',
       headers: Object.assign({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, sbHeaders()),
       body: JSON.stringify({ reward_given: value }),
