@@ -1,110 +1,153 @@
 package com.kafinet.asannet
 
-import android.view.LayoutInflater
+import android.graphics.drawable.ClipDrawable
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.os.SystemClock
+import android.text.TextUtils
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.kafinet.asannet.databinding.ItemDownloadBinding
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private const val FULL = ViewGroup.LayoutParams.MATCH_PARENT
+private const val FIT = ViewGroup.LayoutParams.WRAP_CONTENT
 
 class DownloadsAdapter(
-    private var items: List<Pair<DownloadRecord, DownloadStatus>>,
     private val onClick: (DownloadRecord, DownloadStatus) -> Unit,
-    private val onRemove: (DownloadRecord) -> Unit,
-    private val onToggle: (DownloadRecord, DownloadStatus) -> Unit
-) : RecyclerView.Adapter<DownloadsAdapter.ViewHolder>() {
+    private val onToggle: (DownloadRecord, DownloadStatus) -> Unit,
+    private val onRemove: (DownloadRecord) -> Unit
+) : RecyclerView.Adapter<DownloadsAdapter.Holder>() {
 
-    inner class ViewHolder(val binding: ItemDownloadBinding) : RecyclerView.ViewHolder(binding.root)
+    private var items: List<Pair<DownloadRecord, DownloadStatus>> = emptyList()
+    private val samples = HashMap<Long, Pair<Long, Long>>() // id -> (بایت، زمان)
+    private val speeds = HashMap<Long, Long>()
+    private val dateFormat = SimpleDateFormat("dd MMM yyyy HH:mm:ss", Locale.US)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = ItemDownloadBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return ViewHolder(binding)
-    }
-
-    private fun mb(bytes: Long): String =
-        String.format(java.util.Locale.US, "%.1f", bytes / 1048576.0)
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val (record, status) = items[position]
-        val context = holder.binding.root.context
-        holder.binding.txtDownloadTitle.text = record.title
-
-        val progress = if (status.bytesTotal > 0) {
-            ((status.bytesDownloaded * 100) / status.bytesTotal).toInt().coerceIn(0, 100)
-        } else 0
-
-        when (status.state) {
-            DownloadState.SUCCESSFUL -> {
-                holder.binding.txtDownloadStatus.text = context.getString(R.string.download_status_done)
-                holder.binding.progressDownload.visibility = View.GONE
-            }
-            DownloadState.RUNNING, DownloadState.PENDING -> {
-                holder.binding.txtDownloadStatus.text = context.getString(R.string.download_status_running)
-                holder.binding.progressDownload.visibility = View.VISIBLE
-                holder.binding.progressDownload.isIndeterminate = status.bytesTotal <= 0
-                holder.binding.progressDownload.progress = progress
-            }
-            DownloadState.PAUSED -> {
-                holder.binding.txtDownloadStatus.text = context.getString(R.string.download_status_paused)
-                holder.binding.progressDownload.visibility = View.VISIBLE
-                holder.binding.progressDownload.isIndeterminate = false
-                holder.binding.progressDownload.progress = progress
-            }
-            DownloadState.LISTED -> {
-                holder.binding.txtDownloadStatus.text = ""
-                holder.binding.progressDownload.visibility = View.GONE
-            }
-            DownloadState.FAILED -> {
-                holder.binding.txtDownloadStatus.text = context.getString(R.string.download_status_failed)
-                holder.binding.progressDownload.visibility = View.GONE
-            }
-            DownloadState.UNKNOWN -> {
-                holder.binding.txtDownloadStatus.text = context.getString(R.string.download_status_done)
-                holder.binding.progressDownload.visibility = View.GONE
-            }
-        }
-
-        if (status.message.isNotBlank()) {
-            // دانلودِ موتور خود برنامه: متن آماده + درصد و حجم
-            var text = status.message
-            if (status.bytesTotal > 0L && status.state != DownloadState.SUCCESSFUL) {
-                text += "\n" + progress + "٪ - " + mb(status.bytesDownloaded) + " از " +
-                    mb(status.bytesTotal) + " مگابایت"
-            }
-            holder.binding.txtDownloadStatus.text = text
-            if (status.state == DownloadState.FAILED && status.bytesTotal > 0L) {
-                holder.binding.progressDownload.visibility = View.VISIBLE
-                holder.binding.progressDownload.isIndeterminate = false
-                holder.binding.progressDownload.progress = progress
-            }
-        } else {
-            // دانلودِ قدیمیِ دانلودر سیستم: دلیل گیر کردن/ناموفق بودن (اگه باشه) زیر وضعیت نوشته می‌شه
-            AppDownloadManager.describeProblem(status)?.let { problem ->
-                holder.binding.txtDownloadStatus.text =
-                    holder.binding.txtDownloadStatus.text.toString() + "\n" + problem
-            }
-        }
-
-        // دکمه‌ی توقف / ادامه (فقط برای دانلودهای موتور خود برنامه)
-        val canToggle = record.isApp && (
-            status.state == DownloadState.RUNNING ||
-                status.state == DownloadState.PAUSED ||
-                status.state == DownloadState.LISTED ||
-                status.state == DownloadState.FAILED
-            )
-        holder.binding.btnToggleDownload.visibility = if (canToggle) View.VISIBLE else View.GONE
-        holder.binding.btnToggleDownload.setImageResource(
-            if (status.state == DownloadState.RUNNING) R.drawable.ic_pause else R.drawable.ic_play
-        )
-        holder.binding.btnToggleDownload.setOnClickListener { onToggle(record, status) }
-
-        holder.binding.root.setOnClickListener { onClick(record, status) }
-        holder.binding.btnRemoveDownload.setOnClickListener { onRemove(record) }
-    }
-
-    override fun getItemCount(): Int = items.size
+    class Holder(
+        root: View, val state: TextView, val name: TextView, val video: ImageView, val ext: TextView,
+        val bar: LinearLayout, val stats: TextView, val date: TextView
+    ) : RecyclerView.ViewHolder(root)
 
     fun updateItems(newItems: List<Pair<DownloadRecord, DownloadStatus>>) {
+        val now = SystemClock.elapsedRealtime()
+        newItems.forEach { (record, status) ->
+            val old = samples[record.downloadId]
+            if (old != null && now - old.second >= 500) {
+                speeds[record.downloadId] = maxOf(0L, (status.bytesDownloaded - old.first) * 1000 / (now - old.second))
+            }
+            if (old == null || now - old.second >= 500) samples[record.downloadId] = status.bytesDownloaded to now
+        }
         items = newItems
         notifyDataSetChanged()
+    }
+
+    override fun getItemCount() = items.size
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+        val context = parent.context
+        val d = context.resources.displayMetrics.density
+        fun dp(v: Int) = (v * d).toInt()
+        fun text(size: Float, color: Int) = TextView(context).apply {
+            textSize = size
+            setTextColor(color)
+        }
+
+        val root = LinearLayout(context)
+        root.orientation = LinearLayout.VERTICAL
+        root.layoutDirection = View.LAYOUT_DIRECTION_LTR
+        root.layoutParams = RecyclerView.LayoutParams(FULL, FIT)
+        root.setPadding(dp(12), dp(14), dp(12), dp(6))
+
+        val row = LinearLayout(context)
+        row.gravity = Gravity.CENTER_VERTICAL
+        val state = text(12f, 0)
+        state.gravity = Gravity.CENTER
+        row.addView(state, LinearLayout.LayoutParams(dp(28), dp(28)))
+
+        val name = text(15f, 0xFF111111.toInt())
+        name.maxLines = 1
+        name.ellipsize = TextUtils.TruncateAt.MIDDLE
+        val nameParams = LinearLayout.LayoutParams(0, FIT, 1f)
+        nameParams.setMargins(dp(14), 0, dp(10), 0)
+        row.addView(name, nameParams)
+
+        val video = ImageView(context)
+        video.setImageResource(R.drawable.ic_video)
+        video.setColorFilter(0xFF9C27B0.toInt())
+        row.addView(video, LinearLayout.LayoutParams(dp(26), dp(26)))
+        val ext = text(11f, 0xFF9C27B0.toInt())
+        row.addView(ext)
+        root.addView(row, LinearLayout.LayoutParams(FULL, FIT))
+
+        val bar = LinearLayout(context)
+        bar.setPadding(dp(8), dp(6), dp(8), dp(6))
+        val stats = text(12f, 0xFF111111.toInt())
+        bar.addView(stats, LinearLayout.LayoutParams(0, FIT, 1f))
+        val date = text(12f, 0xFF111111.toInt())
+        bar.addView(date)
+        val barParams = LinearLayout.LayoutParams(FULL, FIT)
+        barParams.topMargin = dp(10)
+        root.addView(bar, barParams)
+
+        return Holder(root, state, name, video, ext, bar, stats, date)
+    }
+
+    private fun size(bytes: Long): String = when {
+        bytes >= 1L shl 30 -> String.format(Locale.US, "%.2fg", bytes / 1073741824.0)
+        bytes >= 1L shl 20 -> String.format(Locale.US, "%.1fm", bytes / 1048576.0)
+        else -> "${bytes / 1024}k"
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int) {
+        val (record, status) = items[position]
+        val done = status.state == DownloadState.SUCCESSFUL || status.state == DownloadState.UNKNOWN
+        val running = status.state == DownloadState.RUNNING || status.state == DownloadState.PENDING
+
+        val color = if (done) 0xFF64AA14.toInt() else 0xFFE53935.toInt()
+        holder.state.text = if (done) "✓" else if (running) "❚❚" else "■"
+        holder.state.setTextColor(color)
+        holder.state.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setStroke((2 * holder.itemView.resources.displayMetrics.density).toInt(), color)
+        }
+        holder.state.setOnClickListener { if (done) onClick(record, status) else onToggle(record, status) }
+
+        holder.name.text = record.title
+
+        val file = record.path.ifBlank { record.url }.substringBefore('?')
+        val extension = file.substringAfterLast('/').substringAfterLast('.', "").lowercase()
+        val isVideo = record.mime.startsWith("video") || extension in setOf("mp4", "mkv", "avi", "webm", "mov")
+        holder.video.visibility = if (isVideo) View.VISIBLE else View.GONE
+        holder.ext.visibility = if (isVideo) View.GONE else View.VISIBLE
+        holder.ext.text = extension.take(4).uppercase()
+
+        val total = status.bytesTotal
+        val got = status.bytesDownloaded
+        val percent = if (total > 0) (got * 100 / total).toInt().coerceIn(0, 100) else 0
+        val amount = if (total > 0) "${size(got)} / ${size(total)}" else size(got)
+        holder.stats.text = when {
+            done -> size(maxOf(total, got))
+            running -> "$amount • ${size(speeds[record.downloadId] ?: 0L)}B/s • $percent%"
+            status.state == DownloadState.FAILED -> "$amount • ناموفق"
+            status.state == DownloadState.PAUSED -> "$amount • متوقف"
+            else -> amount
+        }
+        holder.date.text = dateFormat.format(Date(record.timestamp))
+
+        val fill = ClipDrawable(ColorDrawable(0xFFB9DD8F.toInt()), Gravity.LEFT, ClipDrawable.HORIZONTAL)
+        fill.level = if (done) 0 else percent * 100
+        val base = ColorDrawable(if (done) 0xFF64AA14.toInt() else 0xFFF1F1F1.toInt())
+        holder.bar.background = LayerDrawable(arrayOf(base, fill))
+
+        holder.itemView.setOnClickListener { if (done) onClick(record, status) else onToggle(record, status) }
+        holder.itemView.setOnLongClickListener { onRemove(record); true }
     }
 }

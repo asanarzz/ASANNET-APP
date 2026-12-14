@@ -1,20 +1,28 @@
 package com.kafinet.asannet
 
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.kafinet.asannet.databinding.ActivityDownloadsBinding
 
-/**
- * صفحه‌ی «دانلودها»: همه‌ی فایل‌هایی که از هر جای اپ (فیلم، سریال، عکس، فایل و...)
- * دانلود شدن رو یکجا نشون می‌ده، با وضعیت زنده (در حال دانلود / تکمیل شد / ناموفق).
- */
+/** دانلودها در دو صفحه‌ی جدا: «صف دانلود» و «دانلود شده‌ها». */
 class DownloadsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDownloadsBinding
     private lateinit var adapter: DownloadsAdapter
+    private lateinit var queueTab: TextView
+    private lateinit var finishedTab: TextView
+    private var pageTitle: TextView? = null
+    private var showFinished = false
 
     private val refreshHandler = Handler(Looper.getMainLooper())
     private val refreshRunnable = object : Runnable {
@@ -28,41 +36,35 @@ class DownloadsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityDownloadsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
         binding.btnBack.setOnClickListener { finish() }
 
+        val header = binding.btnBack.parent as ViewGroup
+        pageTitle = (0 until header.childCount).map { header.getChildAt(it) }
+            .filterIsInstance<TextView>().firstOrNull { it.id != R.id.btn_back }
+
         adapter = DownloadsAdapter(
-            emptyList(),
-            onClick = { record, status ->
-                if (status.state == DownloadState.SUCCESSFUL || status.state == DownloadState.UNKNOWN) {
-                    AppDownloadManager.openDownload(this, record.downloadId)
-                }
-            },
-            onRemove = { record ->
-                val status = AppDownloadManager.queryStatus(this, record.downloadId)
-                val stillActive = status.state == DownloadState.RUNNING ||
-                    status.state == DownloadState.PENDING ||
-                    status.state == DownloadState.PAUSED ||
-                    status.state == DownloadState.LISTED ||
-                    status.state == DownloadState.FAILED
-                if (stillActive) {
-                    // برای دانلودهای نیمه‌کاره، فایل ناقص هم پاک می‌شه
-                    AppDownloadManager.cancelDownload(this, record.downloadId)
-                }
-                AppDownloadManager.removeRecord(this, record.downloadId)
-                loadDownloads()
-            },
+            onClick = { record, _ -> AppDownloadManager.openDownload(this, record.downloadId) },
             onToggle = { record, status ->
+                if (!record.isApp) return@DownloadsAdapter
                 if (status.state == DownloadState.RUNNING) {
                     AppDownloadService.pause(this, record.downloadId)
                 } else if (DownloadHelper.ensureStoragePermission(this)) {
-                    // شروع (از لیست)، ادامه (بعد از توقف) یا تلاش دوباره (بعد از خطا)
                     AppDownloadService.start(this, record.downloadId)
                 }
-            }
+            },
+            onRemove = { record -> confirmRemove(record) }
         )
         binding.recyclerDownloads.layoutManager = LinearLayoutManager(this)
         binding.recyclerDownloads.adapter = adapter
+
+        // نوار پایین برای جابه‌جایی بین دو صفحه
+        val bar = LinearLayout(this)
+        bar.layoutDirection = View.LAYOUT_DIRECTION_LTR
+        bar.setBackgroundColor(0xFFF0F0F6.toInt())
+        bar.setPadding(dp(8), dp(8), dp(8), dp(8))
+        queueTab = tab(bar) { showFinished = false }
+        finishedTab = tab(bar) { showFinished = true }
+        binding.root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         loadDownloads()
     }
@@ -77,12 +79,61 @@ class DownloadsActivity : AppCompatActivity() {
         refreshHandler.removeCallbacks(refreshRunnable)
     }
 
-    private fun loadDownloads() {
-        val records = AppDownloadManager.getAllRecords(this)
-        val withStatus = records.map { record ->
-            record to AppDownloadManager.queryStatus(this, record.downloadId)
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private fun tab(bar: LinearLayout, select: () -> Unit): TextView {
+        val view = TextView(this)
+        view.gravity = Gravity.CENTER
+        view.textSize = 14f
+        view.setOnClickListener {
+            select()
+            loadDownloads()
+            binding.recyclerDownloads.scrollToPosition(0)
         }
-        adapter.updateItems(withStatus)
-        binding.layoutEmpty.visibility = if (withStatus.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+        val params = LinearLayout.LayoutParams(0, dp(46), 1f)
+        params.setMargins(dp(6), 0, dp(6), 0)
+        bar.addView(view, params)
+        return view
+    }
+
+    private fun style(view: TextView, value: String, selected: Boolean) {
+        val blue = 0xFF465D91.toInt()
+        view.text = value
+        view.setTextColor(if (selected) 0xFFFFFFFF.toInt() else blue)
+        view.background = GradientDrawable().apply {
+            cornerRadius = dp(23).toFloat()
+            setColor(if (selected) blue else 0x00000000)
+        }
+    }
+
+    private fun confirmRemove(record: DownloadRecord) {
+        AlertDialog.Builder(this)
+            .setTitle(record.title)
+            .setMessage("از لیست دانلودها حذف بشه؟")
+            .setPositiveButton("حذف") { _, _ ->
+                val state = AppDownloadManager.queryStatus(this, record.downloadId).state
+                // فایل ناقص هم پاک می‌شه؛ فایلِ کامل‌شده می‌مونه
+                if (state != DownloadState.SUCCESSFUL && state != DownloadState.UNKNOWN) {
+                    AppDownloadManager.cancelDownload(this, record.downloadId)
+                }
+                AppDownloadManager.removeRecord(this, record.downloadId)
+                loadDownloads()
+            }
+            .setNegativeButton("انصراف", null)
+            .show()
+    }
+
+    private fun loadDownloads() {
+        val all = AppDownloadManager.getAllRecords(this)
+            .map { it to AppDownloadManager.queryStatus(this, it.downloadId) }
+        val (finished, queue) = all.partition {
+            it.second.state == DownloadState.SUCCESSFUL || it.second.state == DownloadState.UNKNOWN
+        }
+        val shown = (if (showFinished) finished else queue).sortedByDescending { it.first.timestamp }
+        adapter.updateItems(shown)
+        pageTitle?.text = if (showFinished) "دانلود شده‌ها" else "صف دانلود"
+        style(queueTab, "▶  صف دانلود (${queue.size})", !showFinished)
+        style(finishedTab, "✓  دانلود شده‌ها (${finished.size})", showFinished)
+        binding.layoutEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
     }
 }
