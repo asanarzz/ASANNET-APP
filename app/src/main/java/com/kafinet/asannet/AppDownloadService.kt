@@ -260,6 +260,8 @@ class AppDownloadService : Service() {
     }
 
     private fun requestStop(task: DlTask, cancel: Boolean) {
+        // توقف یا لغوِ دستی، صفِ خودکار رو هم متوقف می‌کنه
+        getSharedPreferences("downloads", Context.MODE_PRIVATE).edit().putString("auto_ids", "").apply()
         if (cancel) task.cancel = true else task.pause = true
         // بستن اتصال باید روی تردِ جدا باشه (روی تردِ اصلی ممنوعه)
         Thread {
@@ -757,7 +759,28 @@ class AppDownloadService : Service() {
 
     // ───────────────────────── نوتیفیکیشن ─────────────────────────
 
+    /** صفِ «افزودن و شروع»: وقتی یه دانلود تموم شد، بعدی خودکار شروع می‌شه. */
+    private fun startNextQueued() {
+        if (tasks.isNotEmpty()) return
+        val prefs = getSharedPreferences("downloads", Context.MODE_PRIVATE)
+        val ids = prefs.getString("auto_ids", "").orEmpty().split(",").mapNotNull { it.toLongOrNull() }.toMutableList()
+        while (ids.isNotEmpty()) {
+            val next = ids.removeAt(0)
+            val state = AppDownloadManager.queryStatus(this, next).state
+            if (state == DownloadState.LISTED || state == DownloadState.PAUSED) {
+                prefs.edit().putString("auto_ids", ids.joinToString(",")).apply()
+                val task = DlTask(next)
+                tasks[next] = task
+                acquireWakeLock()
+                Thread { runTask(task) }.start()
+                return
+            }
+        }
+        prefs.edit().putString("auto_ids", "").apply()
+    }
+
     private fun onTaskEnded() {
+        startNextQueued()
         if (tasks.isEmpty()) {
             releaseWakeLock()
             stopForeground(true)

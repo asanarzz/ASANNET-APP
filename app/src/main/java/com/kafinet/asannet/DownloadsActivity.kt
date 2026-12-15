@@ -78,6 +78,17 @@ class DownloadsActivity : AppCompatActivity() {
         bar.setBackgroundColor(0xFFF0F0F6.toInt())
         bar.setPadding(dp(8), dp(8), dp(8), dp(8))
         queueTab = tab(bar) { showFinished = false }
+        val add = TextView(this)
+        add.text = "+"
+        add.textSize = 26f
+        add.gravity = Gravity.CENTER
+        add.setTextColor(0xFFFFFFFF.toInt())
+        add.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(0xFF465D91.toInt())
+        }
+        add.setOnClickListener { showAddDialog() }
+        bar.addView(add, LinearLayout.LayoutParams(dp(46), dp(46)))
         finishedTab = tab(bar) { showFinished = true }
         binding.root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
@@ -119,6 +130,44 @@ class DownloadsActivity : AppCompatActivity() {
             cornerRadius = dp(23).toFloat()
             setColor(if (selected) blue else 0x00000000)
         }
+    }
+
+    /** لینک‌های بیرون از برنامه: یکی یا صدتا (از هر متنی که پیست بشه، لینک‌ها جدا می‌شن). */
+    private fun showAddDialog() {
+        val input = android.widget.EditText(this)
+        input.hint = "لینک‌ها رو اینجا پیست کن\nمی‌تونی چندتا لینک رو با هم بذاری"
+        input.minLines = 6
+        input.gravity = Gravity.TOP
+        input.layoutDirection = View.LAYOUT_DIRECTION_LTR
+        input.setPadding(dp(20), dp(12), dp(20), dp(12))
+        AlertDialog.Builder(this)
+            .setTitle("افزودن لینک")
+            .setView(input)
+            .setPositiveButton("افزودن و شروع") { _, _ -> addLinks(input.text.toString(), true) }
+            .setNeutralButton("فقط افزودن به صف") { _, _ -> addLinks(input.text.toString(), false) }
+            .setNegativeButton("انصراف", null)
+            .show()
+    }
+
+    private fun addLinks(text: String, start: Boolean) {
+        val links = Regex("https?://[^\\s\"'<>]+", RegexOption.IGNORE_CASE).findAll(text)
+            .map { it.value.trimEnd('.', ',', ';', ')', ']', '}', '،') }.distinct().toList()
+        if (links.isEmpty()) {
+            android.widget.Toast.makeText(this, "لینکی پیدا نشد", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ids = links.map { link ->
+            val name = android.net.Uri.decode(link.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/'))
+            AppDownloadManager.registerAppDownload(this, name.ifBlank { "download" }, link)
+        }
+        showFinished = false
+        if (start && DownloadHelper.ensureStoragePermission(this)) {
+            // اولی همین الان شروع می‌شه، بقیه یکی‌یکی پشت سرش
+            getSharedPreferences("downloads", MODE_PRIVATE).edit().putString("auto_ids", ids.drop(1).joinToString(",")).apply()
+            AppDownloadService.start(this, ids.first())
+        }
+        loadDownloads()
+        android.widget.Toast.makeText(this, "${links.size} لینک به صف اضافه شد", android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun confirmRemove(record: DownloadRecord) {
