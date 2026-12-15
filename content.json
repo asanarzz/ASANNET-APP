@@ -87798,5 +87798,15 @@
     "section": "موسیقی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050924_2000",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 20:00",
+    "description": "سه‌شنبه 24 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MzUyMjQwLCJpIjpbWyJ1c2QiLDI4NTgzNV0sWyIxOGF5YXIiLDI0ODEzMjMzXSxbInNla2tlaCIsMjUwODMzXSxbImJhaGFyIiwyNDQ1MTNdLFsibmltIiwxMzE0MTVdLFsicm9iIiw3MTI4NV0sWyJ1c2RfYnRjIiwxMjg5NTk1NzY3MF0sWyJ1c2RfZXRoIiwzOTc1OTkzNDNdLFsidXNkX3VzZHQiLDI5MDYyM11dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
