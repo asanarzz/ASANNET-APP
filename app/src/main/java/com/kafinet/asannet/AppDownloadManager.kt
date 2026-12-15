@@ -31,7 +31,9 @@ data class DownloadStatus(
     /** کد «دلیل» دانلودر اندروید: برای متوقف‌شده کد مکث، برای ناموفق کد خطا یا کد HTTP. */
     val reason: Int = 0,
     /** متن آماده‌ی فارسی برای دانلودهای موتور خود برنامه؛ برای دانلودر سیستم خالیه. */
-    val message: String = ""
+    val message: String = "",
+    /** پیشرفت تکه‌های دانلود چندتکه‌ای: «حجم|تعداد|پیشرفتِ هر تکه» (خالی = تک‌تکه نیست). */
+    val segments: String = ""
 )
 
 /**
@@ -205,7 +207,7 @@ object AppDownloadManager {
             val total = saved.optLong("total")
             val err = saved.optString("err")
             val reason = saved.optInt("reason")
-            return when (saved.optString("state", "LISTED")) {
+            return (when (saved.optString("state", "LISTED")) {
                 "SUCCESSFUL" -> DownloadStatus(DownloadState.SUCCESSFUL, downloaded, total, 0, "")
                 "FAILED" -> DownloadStatus(
                     DownloadState.FAILED, downloaded, total, reason,
@@ -220,7 +222,7 @@ object AppDownloadManager {
                     DownloadState.PAUSED, downloaded, total, 0,
                     err.ifBlank { "متوقف‌شده — برای ادامه، دکمه‌ی ▶ رو بزن" }
                 )
-            }
+            }).copy(segments = saved.optString("seg"))
         }
 
         // دانلودِ قدیمیِ دانلودر سیستم

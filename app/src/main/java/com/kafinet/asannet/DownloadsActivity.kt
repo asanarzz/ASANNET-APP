@@ -43,6 +43,11 @@ class DownloadsActivity : AppCompatActivity() {
         val wifi = androidx.appcompat.widget.SwitchCompat(this)
         wifi.text = "دانلود فقط با وای‌فای"
         wifi.isChecked = prefs.getBoolean("wifi_only", false)
+        // خاموش: سفید روی خاکستری | روشن: بنفش
+        val purple = androidx.core.content.ContextCompat.getColor(this, R.color.primary)
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        wifi.thumbTintList = android.content.res.ColorStateList(states, intArrayOf(purple, 0xFFFFFFFF.toInt()))
+        wifi.trackTintList = android.content.res.ColorStateList(states, intArrayOf((purple and 0x00FFFFFF) or 0x66000000, 0xFFB9BCC8.toInt()))
         wifi.setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("wifi_only", checked).apply() }
         wifi.setPadding(dp(16), dp(10), dp(16), dp(10))
         wifi.layoutDirection = View.LAYOUT_DIRECTION_RTL

@@ -1,6 +1,11 @@
 package com.kafinet.asannet
 
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.drawable.ClipDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -111,7 +116,7 @@ class DownloadsAdapter(
         val done = status.state == DownloadState.SUCCESSFUL || status.state == DownloadState.UNKNOWN
         val running = status.state == DownloadState.RUNNING || status.state == DownloadState.PENDING
 
-        val color = if (done) 0xFF64AA14.toInt() else 0xFFE53935.toInt()
+        val color = if (done || running) 0xFF64AA14.toInt() else 0xFFE53935.toInt() // سبز: در حال دانلود/تموم‌شده، قرمز: متوقف
         holder.state.text = if (done) "✓" else if (running) "❚❚" else "■"
         holder.state.setTextColor(color)
         holder.state.background = GradientDrawable().apply {
@@ -143,12 +148,45 @@ class DownloadsAdapter(
         }
         holder.date.text = dateFormat.format(Date(record.timestamp))
 
-        val fill = ClipDrawable(ColorDrawable(0xFFB9DD8F.toInt()), Gravity.LEFT, ClipDrawable.HORIZONTAL)
-        fill.level = if (done) 0 else percent * 100
-        val base = ColorDrawable(if (done) 0xFF64AA14.toInt() else 0xFFF1F1F1.toInt())
-        holder.bar.background = LayerDrawable(arrayOf(base, fill))
+        // دانلود چندتکه‌ای: هر تکه جدا پر می‌شه (مثل ADM)؛ وگرنه یه نوار ساده
+        val parts = status.segments.split("|")
+        val pieces = if (!done && parts.size == 3) parts[2].split(",").mapNotNull { it.toLongOrNull() } else emptyList()
+        holder.bar.background = if (pieces.size > 1 && total > 0) {
+            SegmentBar(pieces, (total + pieces.size - 1) / pieces.size, total)
+        } else {
+            val fill = ClipDrawable(ColorDrawable(0xFFB9DD8F.toInt()), Gravity.LEFT, ClipDrawable.HORIZONTAL)
+            fill.level = if (done) 0 else percent * 100
+            val base = ColorDrawable(if (done) 0xFF64AA14.toInt() else 0xFFF1F1F1.toInt())
+            LayerDrawable(arrayOf(base, fill))
+        }
 
         holder.itemView.setOnClickListener { if (done) onClick(record, status) else onToggle(record, status) }
         holder.itemView.setOnLongClickListener { onRemove(record); true }
     }
+}
+
+/** نوار پیشرفتِ تکه‌تکه مثل ADM: هر تکه جدا از اول خودش پر می‌شه. */
+private class SegmentBar(private val done: List<Long>, private val chunk: Long, private val total: Long) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun draw(canvas: Canvas) {
+        val gap = 4f
+        val count = done.size
+        val width = (bounds.width() - gap * (count - 1)) / count
+        for (i in 0 until count) {
+            val length = minOf(chunk, total - i * chunk).coerceAtLeast(1L)
+            val left = bounds.left + i * (width + gap)
+            paint.color = 0xFFE2E2E8.toInt()
+            canvas.drawRect(left, bounds.top.toFloat(), left + width, bounds.bottom.toFloat(), paint)
+            paint.color = 0xFF7CC24A.toInt()
+            val filled = width * (done[i].toFloat() / length).coerceIn(0f, 1f)
+            canvas.drawRect(left, bounds.top.toFloat(), left + filled, bounds.bottom.toFloat(), paint)
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

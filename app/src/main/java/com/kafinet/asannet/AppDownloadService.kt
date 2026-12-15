@@ -481,8 +481,11 @@ class AppDownloadService : Service() {
         return raf.channel to { raf.close() }
     }
 
+    private fun segString(total: Long, count: Int, done: java.util.concurrent.atomic.AtomicLongArray) =
+        "$total|$count|" + (0 until count).joinToString(",") { done.get(it).toString() }
+
     private fun persistSegments(id: Long, sum: Long, total: Long, count: Int, done: java.util.concurrent.atomic.AtomicLongArray) {
-        val seg = "$total|$count|" + (0 until count).joinToString(",") { done.get(it).toString() }
+        val seg = segString(total, count, done)
         AppDownloadManager.updateAppFields(this, id) {
             it.put("state", "RUNNING")
             it.put("dl", sum)
@@ -658,7 +661,7 @@ class AppDownloadService : Service() {
             val sum = (0 until count).sumOf { done.get(it) }
             task.downloaded = sum
             task.total = total
-            publish(id, DownloadState.RUNNING, sum, total, if (ok) "در حال دانلود…" else offlineMessage())
+            publish(id, DownloadState.RUNNING, sum, total, if (ok) "در حال دانلود…" else offlineMessage(), segString(total, count, done))
             if (now - lastPersist > 2500L) {
                 lastPersist = now
                 persistSegments(id, sum, total, count, done)
@@ -736,8 +739,8 @@ class AppDownloadService : Service() {
         }
     }
 
-    private fun publish(id: Long, state: DownloadState, downloaded: Long, total: Long, message: String) {
-        AppDownloadManager.setLive(id, DownloadStatus(state, downloaded, total, 0, message))
+    private fun publish(id: Long, state: DownloadState, downloaded: Long, total: Long, message: String, segments: String = "") {
+        AppDownloadManager.setLive(id, DownloadStatus(state, downloaded, total, 0, message, segments))
     }
 
     /** وضعیت نهایی (متوقف/ناموفق) رو ذخیره می‌کنه و وضعیت زنده رو پاک می‌کنه. */
