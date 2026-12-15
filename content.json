@@ -87778,5 +87778,14 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797346799968",
+    "type": "radio",
+    "title": "Radio yar+",
+    "description": "",
+    "url": "https://stream.zeno.fm/2jwyo983y49vv",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
