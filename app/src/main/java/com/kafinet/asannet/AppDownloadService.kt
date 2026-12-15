@@ -306,6 +306,8 @@ class AppDownloadService : Service() {
             publish(id, DownloadState.RUNNING, downloaded, 0L, "در حال اتصال به سرور…")
             main.post { updateNotification() }
 
+            if (runSegmented(task, rec, activeSink, mime, existing)) return
+
             var append = existing > 0L
             var conn = connect(task, rec.url, existing)
             var code = conn.responseCode
@@ -450,6 +452,230 @@ class AppDownloadService : Service() {
             tasks.remove(id)
             main.post { onTaskEnded() }
         }
+    }
+
+    // ───────────────────── دانلود چندتکه‌ای (مثل ADM) ─────────────────────
+
+    private fun wifiOnly() = getSharedPreferences("downloads", Context.MODE_PRIVATE).getBoolean("wifi_only", false)
+
+    private fun offlineMessage() = if (wifiOnly()) "در انتظار وای‌فای…" else "در انتظار اتصال اینترنت…"
+
+    /** اینترنت وصله؟ (اگه «فقط وای‌فای» روشن باشه، فقط وای‌فای قبول می‌شه) */
+    private fun networkOk(): Boolean = try {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            (!wifiOnly() || caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
+                caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET))
+    } catch (e: Exception) {
+        true
+    }
+
+    private fun openChannel(sink: AppDownloadStorage.Target): Pair<java.nio.channels.FileChannel, () -> Unit> {
+        val uri = sink.uri
+        if (uri != null) {
+            val pfd = contentResolver.openFileDescriptor(uri, "rw") ?: throw IOException("باز کردن فایل برای نوشتن ممکن نشد")
+            return FileOutputStream(pfd.fileDescriptor).channel to { pfd.close() }
+        }
+        val raf = java.io.RandomAccessFile(sink.file ?: throw IOException("مقصد ذخیره نامعتبره"), "rw")
+        return raf.channel to { raf.close() }
+    }
+
+    private fun persistSegments(id: Long, sum: Long, total: Long, count: Int, done: java.util.concurrent.atomic.AtomicLongArray) {
+        val seg = "$total|$count|" + (0 until count).joinToString(",") { done.get(it).toString() }
+        AppDownloadManager.updateAppFields(this, id) {
+            it.put("state", "RUNNING")
+            it.put("dl", sum)
+            it.put("total", total)
+            it.put("seg", seg)
+        }
+    }
+
+    /** پایانِ دانلود چندتکه‌ای: لغو، توقف، خطا یا موفقیت. */
+    private fun endSegmented(task: DlTask, sink: AppDownloadStorage.Target, mime: String, downloaded: Long, total: Long, error: Exception?): Boolean {
+        val id = task.id
+        if (task.cancel) {
+            AppDownloadStorage.delete(this, sink)
+            AppDownloadManager.removeRecord(this, id)
+            AppDownloadManager.clearLive(id)
+        } else if (task.pause) {
+            persist(id, "PAUSED", downloaded, total, "متوقف‌شده — برای ادامه، دکمه‌ی ▶ رو بزن", 0)
+        } else if (error != null || total <= 0L || downloaded < total) {
+            val e = error ?: IOException("incomplete download")
+            persist(id, "FAILED", downloaded, total, describeError(e), if (e is HttpFail) e.code else 0)
+            notifyResult(id, task.title, false)
+        } else {
+            val uriString = AppDownloadStorage.finish(this, sink, mime) { scanned ->
+                AppDownloadManager.updateAppFields(this, id) { it.put("uri", scanned) }
+            }
+            AppDownloadManager.updateAppFields(this, id) {
+                it.put("state", "SUCCESSFUL")
+                it.put("dl", total)
+                it.put("total", total)
+                it.put("err", "")
+                it.put("reason", 0)
+                it.remove("seg")
+                if (uriString.isNotBlank()) it.put("uri", uriString)
+            }
+            AppDownloadManager.clearLive(id)
+            notifyResult(id, task.title, true)
+        }
+        return true
+    }
+
+    /**
+     * فایل به ۸ تکه تقسیم می‌شه و همه‌ی تکه‌ها همزمان دانلود می‌شن. هر تکه اگه قطع بشه تا ۱۰ بار
+     * خودکار دوباره تلاش می‌کنه و از همون‌جا ادامه می‌ده. false یعنی سرور پشتیبانی نمی‌کنه
+     * (یا فایل کوچیکه) و همون روش قدیمیِ تک‌اتصاله ادامه پیدا می‌کنه.
+     */
+    private fun runSegmented(task: DlTask, rec: DownloadRecord, sink: AppDownloadStorage.Target, mime: String, existing: Long): Boolean {
+        val id = task.id
+        val count = 8
+        var saved = ""
+        AppDownloadManager.updateAppFields(this, id) { saved = it.optString("seg", "") }
+        val failure = java.util.concurrent.atomic.AtomicReference<Exception?>(null)
+        fun stop() = task.pause || task.cancel || failure.get() != null
+
+        // ۱) از سرور می‌پرسیم: حجم کل و پشتیبانی از Range (تا ۱۰ بار تلاش)
+        var total = 0L
+        var finalUrl = rec.url
+        var tries = 0
+        var offlineSince = 0L
+        while (!stop() && total == 0L) {
+            if (!networkOk()) {
+                if (offlineSince == 0L) offlineSince = System.currentTimeMillis()
+                if (System.currentTimeMillis() - offlineSince > 20 * 60_000L) failure.set(IOException("offline"))
+                publish(id, DownloadState.RUNNING, existing, 0L, offlineMessage())
+                Thread.sleep(1000)
+                continue
+            }
+            offlineSince = 0L
+            try {
+                val probe = connect(task, rec.url, 1L)
+                val code = probe.responseCode
+                val length = if (code == 206) parseTotal(probe.getHeaderField("Content-Range")) else 0L
+                finalUrl = probe.url.toString()
+                probe.disconnect()
+                if (code != 206 || length < 2_000_000L) {
+                    AppDownloadManager.updateAppFields(this, id) { it.remove("seg") }
+                    return false
+                }
+                total = length
+            } catch (e: Exception) {
+                if (stop()) break
+                if (++tries >= 10) failure.set(e) else Thread.sleep(1500)
+            }
+        }
+        if (total == 0L) return endSegmented(task, sink, mime, existing, 0L, failure.get())
+
+        // ۲) وضعیت تکه‌ها: از ذخیره‌ی قبلی، یا از فایل نیمه‌کاره‌ی روش قدیمی، یا از صفر
+        val chunk = (total + count - 1) / count
+        val done = java.util.concurrent.atomic.AtomicLongArray(count)
+        val parts = saved.split("|")
+        if (existing > 0L && parts.size == 3 && parts[0] == total.toString() && parts[1] == count.toString()) {
+            parts[2].split(",").forEachIndexed { i, v ->
+                if (i < count) done.set(i, v.toLongOrNull()?.coerceIn(0L, minOf(chunk, total - i * chunk)) ?: 0L)
+            }
+        } else if (existing > 0L) {
+            for (i in 0 until count) done.set(i, (existing - i * chunk).coerceIn(0L, minOf(chunk, total - i * chunk)))
+        }
+
+        val (channel, closeChannel) = try {
+            openChannel(sink)
+        } catch (e: Exception) {
+            return endSegmented(task, sink, mime, existing, total, e)
+        }
+
+        // ۳) هر تکه تو یه ترد جدا
+        val online = java.util.concurrent.atomic.AtomicBoolean(true)
+        fun worker(i: Int) {
+            val start = i * chunk
+            val end = minOf(total - 1, start + chunk - 1)
+            val buffer = ByteArray(128 * 1024)
+            var failures = 0
+            while (!stop() && start + done.get(i) <= end) {
+                if (!online.get()) {
+                    Thread.sleep(500)
+                    continue
+                }
+                var c: HttpURLConnection? = null
+                try {
+                    val before = done.get(i)
+                    c = URL(finalUrl).openConnection() as HttpURLConnection
+                    c.connectTimeout = 20000
+                    c.readTimeout = 30000
+                    c.setRequestProperty("User-Agent", USER_AGENT)
+                    c.setRequestProperty("Accept-Encoding", "identity")
+                    c.setRequestProperty("Range", "bytes=" + (start + before) + "-" + end)
+                    if (c.responseCode != 206) throw HttpFail(c.responseCode)
+                    c.inputStream.use { input ->
+                        while (!stop() && online.get()) {
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            val bb = java.nio.ByteBuffer.wrap(buffer, 0, n)
+                            var pos = start + done.get(i)
+                            while (bb.hasRemaining()) pos += channel.write(bb, pos)
+                            done.addAndGet(i, n.toLong())
+                            failures = 0
+                            if (start + done.get(i) > end) break
+                        }
+                    }
+                    if (done.get(i) == before && !stop() && online.get()) throw IOException("empty response")
+                } catch (e: Exception) {
+                    if (stop()) return
+                    if (++failures > 10) {
+                        failure.compareAndSet(null, e)
+                        return
+                    }
+                    Thread.sleep(minOf(failures * 1000L, 5000L))
+                } finally {
+                    try {
+                        c?.disconnect()
+                    } catch (e: Exception) {
+                        // بی‌اهمیت
+                    }
+                }
+            }
+        }
+        val threads = (0 until count).map { i -> Thread { worker(i) } }
+        threads.forEach { it.start() }
+
+        // ۴) پیشرفت کل، ذخیره‌ی وضعیت و نوتیفیکیشن
+        var lastPersist = 0L
+        var lastNotif = 0L
+        offlineSince = 0L
+        while (threads.any { it.isAlive }) {
+            Thread.sleep(300)
+            val ok = networkOk()
+            online.set(ok)
+            val now = System.currentTimeMillis()
+            if (ok) {
+                offlineSince = 0L
+            } else {
+                if (offlineSince == 0L) offlineSince = now
+                if (now - offlineSince > 20 * 60_000L) failure.compareAndSet(null, IOException("offline"))
+            }
+            val sum = (0 until count).sumOf { done.get(it) }
+            task.downloaded = sum
+            task.total = total
+            publish(id, DownloadState.RUNNING, sum, total, if (ok) "در حال دانلود…" else offlineMessage())
+            if (now - lastPersist > 2500L) {
+                lastPersist = now
+                persistSegments(id, sum, total, count, done)
+            }
+            if (now - lastNotif > 1000L) {
+                lastNotif = now
+                main.post { updateNotification() }
+            }
+        }
+        val sum = (0 until count).sumOf { done.get(it) }
+        persistSegments(id, sum, total, count, done)
+        try {
+            closeChannel()
+        } catch (e: Exception) {
+            // بی‌اهمیت
+        }
+        return endSegmented(task, sink, mime, sum, total, failure.get())
     }
 
     private fun connect(task: DlTask, startUrl: String, rangeStart: Long): HttpURLConnection {

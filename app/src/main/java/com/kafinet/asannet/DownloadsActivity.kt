@@ -38,6 +38,16 @@ class DownloadsActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.btnBack.setOnClickListener { finish() }
 
+        // گزینه‌ی «فقط با وای‌فای» (روشن/خاموش)؛ موتور دانلود همین مقدار رو می‌خونه
+        val prefs = getSharedPreferences("downloads", MODE_PRIVATE)
+        val wifi = androidx.appcompat.widget.SwitchCompat(this)
+        wifi.text = "دانلود فقط با وای‌فای"
+        wifi.isChecked = prefs.getBoolean("wifi_only", false)
+        wifi.setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("wifi_only", checked).apply() }
+        wifi.setPadding(dp(16), dp(10), dp(16), dp(10))
+        wifi.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        binding.root.addView(wifi, 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
         val header = binding.btnBack.parent as ViewGroup
         pageTitle = (0 until header.childCount).map { header.getChildAt(it) }
             .filterIsInstance<TextView>().firstOrNull { it.id != R.id.btn_back }

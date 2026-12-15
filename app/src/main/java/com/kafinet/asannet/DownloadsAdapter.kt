@@ -135,8 +135,9 @@ class DownloadsAdapter(
         val amount = if (total > 0) "${size(got)} / ${size(total)}" else size(got)
         holder.stats.text = when {
             done -> size(maxOf(total, got))
+            running && status.message.contains("انتظار") -> "$amount • ${status.message}"
             running -> "$amount • ${size(speeds[record.downloadId] ?: 0L)}B/s • $percent%"
-            status.state == DownloadState.FAILED -> "$amount • ناموفق"
+            status.state == DownloadState.FAILED -> "$amount • ${status.message.ifBlank { "ناموفق" }}"
             status.state == DownloadState.PAUSED -> "$amount • متوقف"
             else -> amount
         }
