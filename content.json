@@ -87756,5 +87756,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050924_1600",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 16:00",
+    "description": "سه‌شنبه 24 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3MzM3ODQyLCJpIjpbWyJ1c2QiLDI4NTQ0NV0sWyIxOGF5YXIiLDI0ODgyNzE0XSxbInNla2tlaCIsMjUyMTM1XSxbImJhaGFyIiwyNDQ5NDVdLFsibmltIiwxMzI1MzBdLFsicm9iIiw3MTY1NV0sWyJ1c2RfYnRjIiwxMjk4NzI3MzY2MV0sWyJ1c2RfZXRoIiwzOTcxMDI1MjFdLFsidXNkX3VzZHQiLDI5MDY1MF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
