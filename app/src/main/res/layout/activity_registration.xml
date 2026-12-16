@@ -139,28 +139,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="@string/label_national_code"
-                    android:textColor="@color/text_muted"
-                    android:textStyle="bold"
-                    android:textSize="17sp"/>
-                <EditText
-                    android:id="@+id/in_national_code"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:maxLength="10"
-                    android:hint="@string/hint_national_code"/>
-
-                <LinearLayout
-                    android:id="@+id/extra_fields_group2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:text="@string/label_phone"
                     android:textColor="@color/text_muted"
                     android:textStyle="bold"
@@ -170,43 +148,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="phone"
-                    android:maxLength="11"
+                    android:maxLength="14"
                     android:hint="@string/hint_phone"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/label_serial"
-                    android:textColor="@color/text_muted"
-                    android:textStyle="bold"
-                    android:textSize="17sp"/>
-                <EditText
-                    android:id="@+id/in_serial"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textNoSuggestions"
-                    android:maxLength="20"
-                    android:hint="@string/hint_serial"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/label_birth_date"
-                    android:textColor="@color/text_muted"
-                    android:textStyle="bold"
-                    android:textSize="17sp"/>
-                <EditText
-                    android:id="@+id/in_birth_date"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none"
-                    android:focusable="false"
-                    android:clickable="true"
-                    android:cursorVisible="false"
-                    android:hint="@string/hint_applicant_birth_date"/>
-                </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
