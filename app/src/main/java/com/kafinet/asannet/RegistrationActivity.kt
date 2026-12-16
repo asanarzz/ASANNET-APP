@@ -19,12 +19,6 @@ class RegistrationActivity : AppCompatActivity() {
     private var isLoginMode = false
     private var selectedPhotoUri: Uri? = null
 
-    // تاریخ تولد انتخاب‌شده از تقویم شمسی، با ارقام انگلیسی (مثلاً 1380/05/12) برای ذخیره
-    private var birthDateValue: String = ""
-    private var pickedYear = 1375
-    private var pickedMonth = 1
-    private var pickedDay = 1
-
     private val pickPhotoLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             selectedPhotoUri = uri
@@ -52,7 +46,6 @@ class RegistrationActivity : AppCompatActivity() {
             startActivity(Intent(this, ForgotPasswordActivity::class.java))
         }
         binding.btnChoosePhoto.setOnClickListener { pickPhotoLauncher.launch("image/*") }
-        binding.inBirthDate.setOnClickListener { showBirthDatePicker() }
     }
 
     private fun toggleMode() {
@@ -60,14 +53,12 @@ class RegistrationActivity : AppCompatActivity() {
         hideError()
         if (isLoginMode) {
             binding.extraFieldsGroup.visibility = android.view.View.GONE
-            binding.extraFieldsGroup2.visibility = android.view.View.GONE
             binding.extraFieldsGroup3.visibility = android.view.View.GONE
             binding.txtForgotPassword.visibility = android.view.View.VISIBLE
             binding.btnRegister.text = getString(R.string.btn_login)
             binding.txtToggleMode.text = getString(R.string.toggle_to_register)
         } else {
             binding.extraFieldsGroup.visibility = android.view.View.VISIBLE
-            binding.extraFieldsGroup2.visibility = android.view.View.VISIBLE
             binding.extraFieldsGroup3.visibility = android.view.View.VISIBLE
             binding.txtForgotPassword.visibility = android.view.View.GONE
             binding.btnRegister.text = getString(R.string.btn_register)
@@ -76,15 +67,15 @@ class RegistrationActivity : AppCompatActivity() {
     }
 
     private fun attemptLogin() {
-        val nationalCode = binding.inNationalCode.text.toString().trim()
+        val phone = PhoneValidator.normalize(binding.inPhone.text.toString())
         val password = binding.inPassword.text.toString()
 
-        if (nationalCode.isBlank() || password.isBlank()) {
+        if (phone.isBlank() || password.isBlank()) {
             showError(getString(R.string.err_required_fields))
             return
         }
-        if (!NationalCodeValidator.isValid(nationalCode)) {
-            showError(getString(R.string.err_invalid_national_code))
+        if (!PhoneValidator.isValid(phone)) {
+            showError(getString(R.string.err_invalid_phone))
             return
         }
 
@@ -93,10 +84,10 @@ class RegistrationActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                val outcome = SupabaseClient.loginUser(this@RegistrationActivity, nationalCode, password)
+                val outcome = SupabaseClient.loginUser(this@RegistrationActivity, phone, password)
                 when {
                     outcome.ok -> {
-                        SessionManager.setRegistered(this@RegistrationActivity, nationalCode)
+                        SessionManager.setRegistered(this@RegistrationActivity, phone)
                         goToMain()
                     }
                     outcome.status == "locked" ->
@@ -120,17 +111,14 @@ class RegistrationActivity : AppCompatActivity() {
     private fun attemptRegister() {
         val firstName = binding.inFirstName.text.toString().trim()
         val lastName = binding.inLastName.text.toString().trim()
-        val nationalCode = binding.inNationalCode.text.toString().trim()
-        val phone = binding.inPhone.text.toString().trim()
-        val birthDate = birthDateValue
-        val serial = binding.inSerial.text.toString().trim()
+        val phone = PhoneValidator.normalize(binding.inPhone.text.toString())
         val password = binding.inPassword.text.toString()
         val passwordConfirm = binding.inPasswordConfirm.text.toString()
         // کد معرف (اختیاری): حروف کوچک و بزرگ فرقی ندارد
         val referralCode = SupabaseClient.normalizeReferralCode(binding.inReferral.text.toString())
 
-        if (firstName.isBlank() || lastName.isBlank() || nationalCode.isBlank() ||
-            phone.isBlank() || birthDate.isBlank() || serial.isBlank() || password.isBlank() || passwordConfirm.isBlank()
+        if (firstName.isBlank() || lastName.isBlank() || phone.isBlank() ||
+            password.isBlank() || passwordConfirm.isBlank()
         ) {
             showError(getString(R.string.err_required_fields))
             return
@@ -139,11 +127,7 @@ class RegistrationActivity : AppCompatActivity() {
             showError(getString(R.string.err_photo_required))
             return
         }
-        if (!NationalCodeValidator.isValid(nationalCode)) {
-            showError(getString(R.string.err_invalid_national_code))
-            return
-        }
-        if (!phone.matches(Regex("^09\\d{9}$"))) {
+        if (!PhoneValidator.isValid(phone)) {
             showError(getString(R.string.err_invalid_phone))
             return
         }
@@ -161,8 +145,8 @@ class RegistrationActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // اول چک می‌کنیم این کد ملی قبلاً ثبت نشده باشد (قبل از آپلود عکس)
-                if (SupabaseClient.isNationalCodeRegistered(this@RegistrationActivity, nationalCode) == true) {
+                // اول چک می‌کنیم این شماره قبلاً ثبت نشده باشد (قبل از آپلود عکس)
+                if (SupabaseClient.isPhoneRegistered(this@RegistrationActivity, phone) == true) {
                     showDuplicateAndSwitchToLogin()
                     return@launch
                 }
@@ -184,28 +168,30 @@ class RegistrationActivity : AppCompatActivity() {
                     return@launch
                 }
                 val photoUrl = SupabaseClient.uploadProfilePhoto(
-                    this@RegistrationActivity, nationalCode, "image/jpeg", photoBytes
+                    this@RegistrationActivity, phone, "image/jpeg", photoBytes
                 )
                 if (photoUrl == null) {
                     showError(getString(R.string.err_network))
                     return@launch
                 }
                 val result = SupabaseClient.registerUser(
-                    this@RegistrationActivity, firstName, lastName, nationalCode, phone, birthDate, serial, password, photoUrl
+                    this@RegistrationActivity, firstName, lastName, phone, password, photoUrl
                 )
                 when (result) {
                     RegisterResult.SUCCESS -> {
-                        SessionManager.setRegistered(this@RegistrationActivity, nationalCode)
+                        SessionManager.setRegistered(this@RegistrationActivity, phone)
                         SessionManager.saveUserName(this@RegistrationActivity, firstName, lastName)
                         if (referralCode.isNotEmpty()) {
                             try {
-                                SupabaseClient.applyReferral(this@RegistrationActivity, nationalCode, referralCode)
+                                SupabaseClient.applyReferral(this@RegistrationActivity, phone, referralCode)
                             } catch (e: Exception) {
                             }
                         }
                         goToMain()
                     }
                     RegisterResult.DUPLICATE -> showDuplicateAndSwitchToLogin()
+                    RegisterResult.INVALID_PHONE -> showError(getString(R.string.err_invalid_phone))
+                    RegisterResult.DEVICE_LIMIT -> showError(getString(R.string.err_device_limit))
                     RegisterResult.FAILED -> showError(getString(R.string.err_network))
                 }
             } catch (e: Exception) {
@@ -246,21 +232,10 @@ class RegistrationActivity : AppCompatActivity() {
         }
     }
 
-    /** تقویم شمسی (سه چرخ سال/ماه/روز) برای انتخاب تاریخ تولد. */
-    private fun showBirthDatePicker() {
-        PersianDatePickerDialog(this, pickedYear, pickedMonth, pickedDay) { year, month, day ->
-            pickedYear = year
-            pickedMonth = month
-            pickedDay = day
-            birthDateValue = PersianDateUtils.formatDate(year, month, day)
-            binding.inBirthDate.setText(PersianDateUtils.toPersianDigits(birthDateValue))
-        }.show()
-    }
-
-    /** کد ملی تکراری: پیام می‌دهد و صفحه را روی حالت «ورود» می‌گذارد (کد ملی پر می‌ماند). */
+    /** شماره‌ی تکراری: پیام می‌دهد و صفحه را روی حالت «ورود» می‌گذارد (شماره پر می‌ماند). */
     private fun showDuplicateAndSwitchToLogin() {
         if (!isLoginMode) toggleMode()
-        showError(getString(R.string.err_national_code_exists))
+        showError(getString(R.string.err_phone_exists))
     }
 
     private fun setLoading(loading: Boolean) {

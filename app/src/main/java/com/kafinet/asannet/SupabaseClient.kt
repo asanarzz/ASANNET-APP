@@ -7,8 +7,8 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** نتیجه‌ی ثبت‌نام: موفق، کد ملی تکراری (قبلاً ثبت‌نام کرده)، یا خطا. */
-enum class RegisterResult { SUCCESS, DUPLICATE, FAILED }
+/** نتیجه‌ی ثبت‌نام: موفق، شماره‌ی تکراری (قبلاً ثبت‌نام کرده)، شماره‌ی نامعتبر، سقف حساب برای این گوشی، یا خطا. */
+enum class RegisterResult { SUCCESS, DUPLICATE, INVALID_PHONE, DEVICE_LIMIT, FAILED }
 
 object SupabaseClient {
 
@@ -98,19 +98,14 @@ object SupabaseClient {
         val ok: Boolean get() = status == "ok"
     }
 
-    /** نتیجه‌ی بازیابی رمز: ok / bad / locked / weak / no_serial / error. */
-    data class ResetOutcome(val status: String, val attemptsLeft: Int = -1) {
-        val ok: Boolean get() = status == "ok"
-    }
-
     private fun token(context: Context): String = SessionManager.getToken(context).orEmpty()
 
     /**
-     * بررسی می‌کند آیا این کد ملی قبلاً ثبت‌نام کرده یا نه (تابع امن is_registered، بدون
+     * بررسی می‌کند آیا این شماره‌ی موبایل قبلاً ثبت‌نام کرده یا نه (تابع امن is_registered، بدون
      * دسترسی مستقیم به جدول users). true = ثبت‌شده، false = ثبت‌نشده، null = نامشخص (خطای شبکه).
      */
-    suspend fun isNationalCodeRegistered(context: Context, nationalCode: String): Boolean? {
-        val text = rpc(context, "is_registered", JSONObject().put("p_national_code", nationalCode)) ?: return null
+    suspend fun isPhoneRegistered(context: Context, phone: String): Boolean? {
+        val text = rpc(context, "is_registered", JSONObject().put("p_phone", phone)) ?: return null
         return text.trim().lowercase() == "true"
     }
 
@@ -122,22 +117,18 @@ object SupabaseClient {
         context: Context,
         firstName: String,
         lastName: String,
-        nationalCode: String,
-        phoneNumber: String,
-        birthDate: String,
-        birthSerial: String,
+        phone: String,
         password: String,
         profilePhotoUrl: String
     ): RegisterResult {
         val params = JSONObject().apply {
             put("p_first_name", firstName)
             put("p_last_name", lastName)
-            put("p_national_code", nationalCode)
-            put("p_phone", phoneNumber)
-            put("p_birth_date", birthDate)
-            put("p_serial", birthSerial)
+            put("p_phone", phone)
             put("p_password", password)
             put("p_photo_url", profilePhotoUrl)
+            // برای محدودیت «حداکثر ۳ حساب روی هر گوشی»
+            put("p_device_id", LockManager.deviceId(context))
         }
         val text = rpc(context, "register_user", params) ?: return RegisterResult.FAILED
         return try {
@@ -148,6 +139,8 @@ object SupabaseClient {
                     RegisterResult.SUCCESS
                 }
                 "duplicate" -> RegisterResult.DUPLICATE
+                "invalid_phone" -> RegisterResult.INVALID_PHONE
+                "device_limit" -> RegisterResult.DEVICE_LIMIT
                 else -> RegisterResult.FAILED
             }
         } catch (e: Exception) {
@@ -215,40 +208,12 @@ object SupabaseClient {
     }
 
     /**
-     * رمز عبور را وقتی کد ملی، موبایل، تاریخ تولد و سریال شناسنامه با اطلاعات ثبت‌شده بخورد
-     * عوض می‌کند. مقایسه و محدودیت ۵ تلاش در روز، همه روی سرور انجام می‌شود.
-     */
-    suspend fun resetPassword(
-        context: Context,
-        nationalCode: String,
-        phoneNumber: String,
-        birthDate: String,
-        birthSerial: String,
-        newPassword: String
-    ): ResetOutcome {
-        val params = JSONObject().apply {
-            put("p_national_code", nationalCode)
-            put("p_phone", phoneNumber)
-            put("p_birth_date", birthDate)
-            put("p_serial", birthSerial)
-            put("p_new_password", newPassword)
-        }
-        val text = rpc(context, "reset_password_v2", params) ?: return ResetOutcome("error")
-        return try {
-            val obj = JSONObject(text)
-            ResetOutcome(obj.optString("status", "error"), obj.optInt("left", -1))
-        } catch (e: Exception) {
-            ResetOutcome("error")
-        }
-    }
-
-    /**
-     * ورود با کد ملی و رمز عبور. بررسی رمز و قفل بعد از ۵ تلاش اشتباه روی سرور است.
+     * ورود با شماره‌ی موبایل و رمز عبور. بررسی رمز و قفل بعد از ۵ تلاش اشتباه روی سرور است.
      * در صورت موفقیت توکن نشست و نام کاربر ذخیره می‌شود.
      */
-    suspend fun loginUser(context: Context, nationalCode: String, password: String): LoginOutcome {
+    suspend fun loginUser(context: Context, phone: String, password: String): LoginOutcome {
         val params = JSONObject().apply {
-            put("p_national_code", nationalCode)
+            put("p_phone", phone)
             put("p_password", password)
         }
         val text = rpc(context, "login_user", params) ?: return LoginOutcome("error")

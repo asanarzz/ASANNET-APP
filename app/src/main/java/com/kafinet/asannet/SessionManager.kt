@@ -11,8 +11,13 @@ object SessionManager {
     private const val KEY_TOKEN = "session_token"
 
     fun isRegistered(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_REGISTERED, false) && !getToken(context).isNullOrBlank()
+        // هویت کاربر از این نسخه به بعد «شماره‌ی موبایل» است. نشست‌های قدیمی که کد ملی ۱۰ رقمی
+        // ذخیره کرده‌اند معتبر حساب نمی‌شوند و کاربر یک بار باید دوباره وارد شود.
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val identity = prefs.getString(KEY_NATIONAL_CODE, null).orEmpty()
+        return prefs.getBoolean(KEY_REGISTERED, false) &&
+            !getToken(context).isNullOrBlank() &&
+            identity.matches(Regex("^09\\d{9}$"))
     }
 
     /** توکن نشست که سرور موقع ورود/ثبت‌نام می‌دهد. نسخه‌های قدیمی توکن ندارند و باید دوباره وارد شوند. */
@@ -26,6 +31,7 @@ object SessionManager {
             .getString(KEY_TOKEN, null)
     }
 
+    /** نام کلید برای سازگاری قدیمی «national_code» مانده؛ مقدارش از این نسخه به بعد شماره‌ی موبایل است. */
     fun setRegistered(context: Context, nationalCode: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -33,6 +39,9 @@ object SessionManager {
             .putString(KEY_NATIONAL_CODE, nationalCode)
             .apply()
     }
+
+    /** هویت کاربر (شماره‌ی موبایل). اسم قدیمی getNationalCode برای بخش‌های دیگر برنامه نگه داشته شده. */
+    fun getPhone(context: Context): String? = getNationalCode(context)
 
     fun getNationalCode(context: Context): String? {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -58,7 +67,7 @@ object SessionManager {
     }
 
     /** خروج از حساب — فقط اطلاعات محلی این گوشی پاک می‌شود؛ ثبت‌نام در Supabase باقی می‌ماند
-     *  و کاربر می‌تواند بعداً دوباره با کد ملی و رمز عبورش وارد شود. */
+     *  و کاربر می‌تواند بعداً دوباره با شماره‌ی موبایل و رمز عبورش وارد شود. */
     fun logout(context: Context) {
         // باطل کردن توکن روی سرور (بهترین تلاش، بدون انتظار)
         val token = getToken(context)
