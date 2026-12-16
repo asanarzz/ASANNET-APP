@@ -87748,5 +87748,56 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797401579208",
+    "type": "video",
+    "title": "بی عاطفه",
+    "description": "سریال بی عاطفه \n\nژانر: جنایی | عاشقانه | اجتماعی   \n\n📆 سال تولید: 1403 \n📆 سال انتشار: 1404\n\nبازیگران: مریلا زارعی ، رضا کیانیان ، مهتاب ثروتی به همراه حامد بهداد ، بهاره افشاری ، بهاره کیان افشار ، رویا جاویدنیا و مرجانه گلچین و…\n\nکارگردان:  کمال تبریزی\n\nخلاصه داستان: بی عاطفه که باشی، هیچی واسه از دست دادن نداری...",
+    "url": "",
+    "addedAt": 1797401579208,
+    "section": "سریال ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1797401575162-0-img-20261216-092409-671.jpg"
+    ],
+    "links": [
+      {
+        "label": "BiAtefe-E01.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BiAtefe-E01.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BiAtefe-E02.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BiAtefe-E02.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BiAtefe-E03.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BiAtefe-E03.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BiAtefe_E04.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BiAtefe_E04.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BiAtefe-E05.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BiAtefe-E05.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BiAtefe-E06.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BiAtefe-E06.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "BiAtefe-E07.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/BiAtefe-E07.480.mp4",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
