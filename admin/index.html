@@ -512,7 +512,7 @@
           </h2>
           <p class="muted">
             اول در تب «افزودن محتوا»، کنار آیتم موردنظر دکمه‌ی «🔒 قفل» را بزن. بعد اینجا برای همان آیتم توکن بساز و به کاربر بده.
-            هر توکن فقط برای یک آیتم، یک حساب (کد ملی) و یک گوشی کار می‌کند.
+            هر توکن فقط برای یک آیتم، یک حساب (شماره موبایل) و یک گوشی کار می‌کند.
           </p>
           <label>آیتم قفل‌شده</label>
           <select id="lk-item"></select>
@@ -3429,7 +3429,7 @@ function adsRowHtml(r) {
       <div class="muted" style="margin-top:4px;">${escapeHtml(r.category || '')}${r.city ? ' — ' + escapeHtml(r.city) : ''}</div>
       <div style="font-size:13px; margin-top:8px; white-space:pre-wrap;">${escapeHtml(r.description || '')}</div>
       ${imgs ? `<div class="ads-thumbs">${imgs}</div>` : ''}
-      <div class="muted" style="margin-top:8px;">فروشنده: ${escapeHtml(r.seller_name || '—')} — تلفن: ${escapeHtml(r.phone || '—')} — کد ملی: ${escapeHtml(r.owner_code || '—')}</div>
+      <div class="muted" style="margin-top:8px;">فروشنده: ${escapeHtml(r.seller_name || '—')} — تلفن: ${escapeHtml(r.phone || '—')} — موبایل: ${escapeHtml(r.owner_code || '—')}</div>
       <div class="muted">روش‌های تماس برای کاربران: ${escapeHtml(adsContactSummary(r))}</div>
       <div class="muted">ثبت: ${escapeHtml(formatPersianDateTime(r.created_at))}</div>
       ${expInfo}
@@ -3925,7 +3925,7 @@ function lkRenderList() {
     const stColor = st === 'active' ? 'var(--success)' : (st === 'unused' || st === 'released') ? 'var(--primary)' : 'var(--danger)';
     const forever = !r.duration_days && !r.expires_at;
     const user = r.national_code
-      ? `کد ملی ${escapeHtml(r.national_code)} — گوشی …${escapeHtml(String(r.device_id || '').slice(-6))}`
+      ? `موبایل ${escapeHtml(r.national_code)} — گوشی …${escapeHtml(String(r.device_id || '').slice(-6))}`
       : 'هنوز به کسی وصل نشده';
     return `
       <div class="item" style="flex-wrap:wrap;">
@@ -3997,7 +3997,7 @@ async function lkAction(act, id) {
       await lkRpc('admin_token_make_forever', { p_id: row.id });
       toast('همیشگی شد', 'success');
     } else if (act === 'release') {
-      if (!confirm('اتصال این توکن به کد ملی و گوشی برداشته شود؟ (مدت اعتبار تغییر نمی‌کند؛ کاربر باید دوباره توکن را وارد کند)')) return;
+      if (!confirm('اتصال این توکن به شماره موبایل و گوشی برداشته شود؟ (مدت اعتبار تغییر نمی‌کند؛ کاربر باید دوباره توکن را وارد کند)')) return;
       await lkRpc('admin_token_release', { p_id: row.id });
       toast('آزاد شد', 'success');
     } else if (act === 'delete') {
