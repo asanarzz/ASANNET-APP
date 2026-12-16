@@ -155,7 +155,7 @@
     <string name="supabase_url">https://ceqkbqcohkflvzlhylij.supabase.co</string>
     <string name="supabase_anon_key">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlcWticWNvaGtmbHZ6bGh5bGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxNjE5NTQsImV4cCI6MjEwMjczNzk1NH0.KS1I4ANp3UiGsd5yOeDVR426Km9_yEFimtzTn1iyaMs</string>
 
-    <string name="registration_intro">برای استفاده از برنامه، لطفاً ابتدا مشخصات خود را وارد کن</string>
+    <string name="registration_intro">برای استفاده از برنامه، لطفاً ابتدا با شماره موبایلت ثبت‌نام کن یا وارد شو</string>
     <string name="label_first_name">نام</string>
     <string name="hint_first_name">مثلاً: علی</string>
     <string name="label_last_name">نام خانوادگی</string>
@@ -164,7 +164,7 @@
     <string name="hint_national_code">۱۰ رقم بدون خط تیره</string>
     <string name="label_serial">سریال شناسنامه</string>
     <string name="hint_serial">سریال پشت یا روی شناسنامه (مثلاً الف ۱۲۳۴۵۶)</string>
-    <string name="err_invalid_login_left">کد ملی یا رمز عبور اشتباه است. %1$d تلاش دیگر باقی مانده.</string>
+    <string name="err_invalid_login_left">شماره موبایل یا رمز عبور اشتباه است. %1$d تلاش دیگر باقی مانده.</string>
     <string name="err_login_locked">به‌خاطر تلاش‌های اشتباه زیاد، ورود به مدت %1$d دقیقه قفل شد. بعداً دوباره امتحان کن.</string>
     <string name="forgot_password_no_match_left">اطلاعات مطابقت نداره. %1$d تلاش دیگر برای امروز باقی مانده.</string>
     <string name="forgot_password_locked">تعداد تلاش‌های امروز تمام شد. فردا دوباره امتحان کن.</string>
@@ -193,11 +193,11 @@
     <string name="btn_login">ورود به برنامه</string>
     <string name="toggle_to_login">قبلاً ثبت‌نام کرده‌ای؟ ورود</string>
     <string name="toggle_to_register">حساب نداری؟ ثبت‌نام</string>
-    <string name="err_invalid_login">کد ملی یا رمز عبور اشتباه است</string>
+    <string name="err_invalid_login">شماره موبایل یا رمز عبور اشتباه است</string>
 
     <string name="err_required_fields">لطفاً همه‌ی فیلدها را پر کن</string>
     <string name="err_invalid_national_code">کد ملی وارد شده معتبر نیست</string>
-    <string name="err_invalid_phone">شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد</string>
+    <string name="err_invalid_phone">شماره موبایل معتبر نیست. شماره‌ی واقعی‌ات را با ۰۹ شروع کن و دقیقاً ۱۱ رقم وارد کن</string>
     <string name="err_password_short">رمز عبور باید حداقل ۶ کاراکتر باشد</string>
     <string name="err_password_mismatch">رمز عبور و تکرار آن یکسان نیستند</string>
     <string name="err_network">خطا در برقراری ارتباط — اتصال اینترنت را بررسی کن و دوباره تلاش کن</string>
