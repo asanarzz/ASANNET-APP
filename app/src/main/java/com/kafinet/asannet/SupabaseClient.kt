@@ -8,7 +8,15 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** نتیجه‌ی ثبت‌نام: موفق، شماره‌ی تکراری (قبلاً ثبت‌نام کرده)، شماره‌ی نامعتبر، سقف حساب برای این گوشی، یا خطا. */
-enum class RegisterResult { SUCCESS, DUPLICATE, INVALID_PHONE, DEVICE_LIMIT, FAILED }
+enum class RegisterResult {
+    SUCCESS, DUPLICATE, INVALID_PHONE, INVALID_EMAIL, EMAIL_TAKEN,
+    BAD_CODE, CODE_EXPIRED, CODE_LOCKED, DEVICE_LIMIT, FAILED
+}
+
+/** نتیجه‌ی درخواست ارسال ایمیل (کد تأیید یا درخواست ادمین). */
+enum class MailResult {
+    SENT, INVALID_EMAIL, INVALID_PHONE, EMAIL_TAKEN, TOO_SOON, RATE_LIMITED, BUSY, NOT_CONFIGURED, FAILED
+}
 
 object SupabaseClient {
 
@@ -94,11 +102,116 @@ object SupabaseClient {
     }
 
     /** نتیجه‌ی ورود: status یکی از ok / bad / locked / error است. */
-    data class LoginOutcome(val status: String, val minutes: Int = 0, val attemptsLeft: Int = -1) {
+    data class LoginOutcome(
+        val status: String,
+        val minutes: Int = 0,
+        val attemptsLeft: Int = -1,
+        /** true یعنی با رمز موقتِ ادمین وارد شده و باید همین الان رمز جدید بگذارد. */
+        val mustChange: Boolean = false
+    ) {
+        val ok: Boolean get() = status == "ok"
+    }
+
+    /** نتیجه‌ی بازیابی رمز با کد ایمیلی: ok / bad_code / code_expired / code_locked / weak / invalid / error. */
+    data class ResetOutcome(val status: String) {
         val ok: Boolean get() = status == "ok"
     }
 
     private fun token(context: Context): String = SessionManager.getToken(context).orEmpty()
+
+    /**
+     * یک Edge Function را صدا می‌زند و متن پاسخ را (حتی اگر خطا باشد) برمی‌گرداند.
+     * null فقط وقتی که اصلاً به سرور نرسیده (اینترنت قطع است).
+     */
+    private suspend fun callFunction(context: Context, name: String, params: JSONObject): String? =
+        withContext(Dispatchers.IO) {
+            try {
+                val baseUrl = context.getString(R.string.supabase_url).trimEnd('/')
+                val anonKey = context.getString(R.string.supabase_anon_key)
+                if (baseUrl.isBlank() || anonKey.isBlank()) return@withContext null
+                val connection = URL("$baseUrl/functions/v1/$name").openConnection() as HttpURLConnection
+                connection.requestMethod = "POST"
+                connection.doOutput = true
+                connection.connectTimeout = 10000
+                connection.readTimeout = 30000 // ارسال ایمیل چند ثانیه طول می‌کشد
+                connection.setRequestProperty("apikey", anonKey)
+                connection.setRequestProperty("Authorization", "Bearer $anonKey")
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.outputStream.use { it.write(params.toString().toByteArray(Charsets.UTF_8)) }
+                val code = connection.responseCode
+                val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                connection.disconnect()
+                text.trim()
+            } catch (e: Exception) {
+                null
+            }
+        }
+
+    private fun parseMailResult(text: String?): MailResult {
+        if (text == null) return MailResult.FAILED
+        return try {
+            val obj = JSONObject(text)
+            if (obj.optBoolean("ok")) MailResult.SENT
+            else when (obj.optString("error")) {
+                "invalid_email" -> MailResult.INVALID_EMAIL
+                "invalid_phone" -> MailResult.INVALID_PHONE
+                "email_taken" -> MailResult.EMAIL_TAKEN
+                "too_soon" -> MailResult.TOO_SOON
+                "rate_limited" -> MailResult.RATE_LIMITED
+                "busy" -> MailResult.BUSY
+                "mail_not_configured" -> MailResult.NOT_CONFIGURED
+                else -> MailResult.FAILED
+            }
+        } catch (e: Exception) {
+            MailResult.FAILED
+        }
+    }
+
+    /** یک کد ۶ رقمی به ایمیل می‌فرستد. purpose: "register" (ثبت‌نام) یا "reset" (بازیابی رمز). */
+    suspend fun sendEmailCode(context: Context, email: String, purpose: String): MailResult =
+        parseMailResult(
+            callFunction(
+                context, "auth-mail",
+                JSONObject().put("action", "code").put("email", email).put("purpose", purpose)
+            )
+        )
+
+    /** درخواست بازیابی رمز از ادمین (برای کسی که ایمیل ندارد یا به آن دسترسی ندارد). */
+    suspend fun requestAdminRecovery(context: Context, phone: String, name: String, note: String): MailResult =
+        parseMailResult(
+            callFunction(
+                context, "auth-mail",
+                JSONObject().put("action", "admin_request").put("phone", phone)
+                    .put("name", name).put("note", note)
+            )
+        )
+
+    /** رمز را با کد ایمیلی عوض می‌کند. */
+    suspend fun resetPasswordByEmail(context: Context, email: String, code: String, newPassword: String): ResetOutcome {
+        val params = JSONObject().apply {
+            put("p_email", email)
+            put("p_code", code)
+            put("p_new_password", newPassword)
+        }
+        val text = rpc(context, "reset_password_by_email", params) ?: return ResetOutcome("error")
+        return try {
+            ResetOutcome(JSONObject(text).optString("status", "error"))
+        } catch (e: Exception) {
+            ResetOutcome("error")
+        }
+    }
+
+    /** تغییر رمز با نشستِ فعلی (بعد از ورود با رمز موقتِ ادمین). نتیجه: ok / weak / no_session / error. */
+    suspend fun changePassword(context: Context, newPassword: String): String {
+        val params = JSONObject().put("p_token", token(context)).put("p_new_password", newPassword)
+        val text = rpc(context, "change_password", params) ?: return "error"
+        return try {
+            JSONObject(text).optString("status", "error")
+        } catch (e: Exception) {
+            "error"
+        }
+    }
 
     /**
      * بررسی می‌کند آیا این شماره‌ی موبایل قبلاً ثبت‌نام کرده یا نه (تابع امن is_registered، بدون
@@ -118,6 +231,8 @@ object SupabaseClient {
         firstName: String,
         lastName: String,
         phone: String,
+        email: String,
+        emailCode: String,
         password: String,
         profilePhotoUrl: String
     ): RegisterResult {
@@ -125,6 +240,8 @@ object SupabaseClient {
             put("p_first_name", firstName)
             put("p_last_name", lastName)
             put("p_phone", phone)
+            put("p_email", email)
+            put("p_code", emailCode)
             put("p_password", password)
             put("p_photo_url", profilePhotoUrl)
             // برای محدودیت «حداکثر ۳ حساب روی هر گوشی»
@@ -140,6 +257,11 @@ object SupabaseClient {
                 }
                 "duplicate" -> RegisterResult.DUPLICATE
                 "invalid_phone" -> RegisterResult.INVALID_PHONE
+                "invalid_email" -> RegisterResult.INVALID_EMAIL
+                "email_taken" -> RegisterResult.EMAIL_TAKEN
+                "bad_code" -> RegisterResult.BAD_CODE
+                "code_expired" -> RegisterResult.CODE_EXPIRED
+                "code_locked" -> RegisterResult.CODE_LOCKED
                 "device_limit" -> RegisterResult.DEVICE_LIMIT
                 else -> RegisterResult.FAILED
             }
@@ -223,7 +345,7 @@ object SupabaseClient {
                 "ok" -> {
                     SessionManager.saveToken(context, obj.optString("token"))
                     SessionManager.saveUserName(context, obj.optString("first_name"), obj.optString("last_name"))
-                    LoginOutcome("ok")
+                    LoginOutcome("ok", mustChange = obj.optBoolean("must_change", false))
                 }
                 else -> LoginOutcome(status, obj.optInt("minutes", 0), obj.optInt("left", -1))
             }

@@ -34,6 +34,13 @@ object PhoneValidator {
         return d
     }
 
+    /** فقط ارقام را نگه می‌دارد (فارسی/عربی هم انگلیسی می‌شوند). برای کد تأیید ایمیلی. */
+    fun digits(raw: String): String = normalize(raw).filter { it in '0'..'9' }
+
+    /** ایمیل: ساختار ساده و محافظه‌کار (سرور دوباره چک می‌کند). */
+    fun isValidEmail(email: String): Boolean =
+        email.length <= 120 && Regex("^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,24}$").matches(email)
+
     /** ۱۱ رقم، پیش‌شماره‌ی واقعی اپراتورها، و ردِ شماره‌های واضحاً الکی. */
     fun isValid(phone: String): Boolean {
         // 09 + (۰ تا ۴ یا ۹) + ۸ رقم
