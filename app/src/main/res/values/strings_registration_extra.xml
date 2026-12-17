@@ -1,7 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- ثبت‌نام -->
+    <string name="label_email">ایمیل</string>
+    <string name="hint_email">مثلاً: name@gmail.com</string>
+    <string name="label_code">کد ۶ رقمی</string>
+    <string name="hint_code">کدی که به ایمیلت آمد</string>
+    <string name="txt_resend_code">ارسال دوباره‌ی کد</string>
+    <string name="btn_confirm_register">تأیید ایمیل و ثبت‌نام</string>
+    <string name="msg_code_sent">کد به ایمیلت ارسال شد؛ اگر ندیدی، پوشه‌ی اسپم را هم نگاه کن</string>
     <string name="err_phone_exists">این شماره موبایل قبلاً ثبت‌نام کرده است. لطفاً با شماره و رمز عبورت وارد شو؛ اگر رمزت را فراموش کرده‌ای، «فراموشی رمز» را بزن.</string>
     <string name="err_device_limit">روی این گوشی حداکثر ۳ حساب می‌شود ساخت و این سقف پر شده است. با شماره‌ی قبلی‌ات وارد شو یا با پشتیبانی تماس بگیر.</string>
-    <string name="forgot_password_temp_message">بازیابی خودکار رمز عبور با ایمیل به‌زودی فعال می‌شود. تا آن موقع برای تغییر رمز، با کافی‌نت آسان‌نت تماس بگیر؛ بعد از تأیید هویت، ادمین رمز جدیدی برایت تعیین می‌کند.</string>
+    <string name="err_invalid_email">ایمیل معتبر نیست. آدرس کامل را بنویس، مثلاً name@gmail.com</string>
+    <string name="err_email_exists">این ایمیل قبلاً برای یک حساب دیگر ثبت شده است.</string>
+    <string name="err_code_bad">کد واردشده درست نیست.</string>
+    <string name="err_code_expired">کد منقضی شده یا قبلاً استفاده شده است. «ارسال دوباره‌ی کد» را بزن.</string>
+    <string name="err_code_locked">تعداد تلاش‌ها برای این کد تمام شد. «ارسال دوباره‌ی کد» را بزن.</string>
+    <string name="err_mail_too_soon">چند ثانیه صبر کن و دوباره امتحان کن.</string>
+    <string name="err_mail_rate">برای این ایمیل زیاد کد خواسته شده؛ حدود یک ساعت بعد دوباره امتحان کن.</string>
+    <string name="err_mail_busy">سرویس ارسال ایمیل الان شلوغ است؛ کمی بعد دوباره امتحان کن.</string>
+    <string name="err_mail_not_configured">ارسال ایمیل هنوز فعال نشده است. با کافی‌نت آسان‌نت تماس بگیر.</string>
+    <string name="err_mail_failed">ارسال ایمیل انجام نشد. آدرس ایمیل را بررسی کن و دوباره امتحان کن.</string>
+
+    <!-- فراموشی رمز -->
+    <string name="forgot_intro_email">ایمیلی که موقع ثبت‌نام وارد کردی را بنویس؛ یک کد ۶ رقمی برایت می‌فرستیم.</string>
+    <string name="btn_send_code">ارسال کد به ایمیل</string>
+    <string name="link_no_email">ایمیل ندارم یا به آن دسترسی ندارم</string>
+    <string name="link_use_email">بازیابی با ایمیل</string>
+    <string name="msg_reset_code_sent">اگر این ایمیل ثبت شده باشد، کد به %1$s ارسال شد. کد را با رمز جدیدت وارد کن.</string>
+    <string name="forgot_intro_admin">شماره موبایلی که با آن ثبت‌نام کرده‌ای را بنویس تا درخواستت به ادمین برسد. ادمین بعد از بررسی، یک رمز موقت به تو می‌دهد و بعد از ورود باید رمز جدید بگذاری.</string>
+    <string name="label_name_optional">نام و نام‌خانوادگی (اختیاری)</string>
+    <string name="hint_name_optional">برای شناسایی راحت‌تر</string>
+    <string name="label_note_optional">توضیح (اختیاری)</string>
+    <string name="hint_note_optional">مثلاً: چطور می‌توانیم با شما تماس بگیریم</string>
+    <string name="btn_send_admin_request">ارسال درخواست به ادمین</string>
     <string name="btn_contact_us">تماس با کافی‌نت</string>
+    <string name="msg_admin_request_sent">درخواستت برای ادمین ثبت شد. بعد از بررسی، با تو تماس می‌گیرد یا رمز موقت را از راه‌های ارتباطی کافی‌نت می‌دهد.</string>
+
+    <!-- تغییر رمز اجباری بعد از رمز موقتِ ادمین -->
+    <string name="title_set_new_password">تعیین رمز جدید</string>
+    <string name="msg_set_new_password">رمزی که با آن وارد شدی موقتی بود. برای ادامه، یک رمز جدید انتخاب کن.</string>
 </resources>
