@@ -264,6 +264,7 @@
       <div class="main-tab" id="main-tab-cleanup">پاکسازی فایل‌ها</div>
       <div class="main-tab" id="main-tab-player">تنظیمات پخش</div>
       <div class="main-tab" id="main-tab-contact">راه‌های ارتباطی</div>
+      <div class="main-tab" id="main-tab-recovery">بازیابی رمز</div>
     </div>
 
     <div id="section-content">
@@ -804,6 +805,23 @@
         <button type="button" class="btn-outline btn-full" id="btn-ct-add">+ افزودن</button>
         <button type="button" class="btn-primary btn-full" id="btn-ct-save">ذخیره</button>
       </div>
+    </div>
+
+    <!-- Password recovery section -->
+    <div id="section-recovery" class="hidden">
+      <div class="card">
+        <h2>درخواست‌های بازیابی رمز <button class="link-btn" id="btn-rc-reload" style="float:left;">بارگذاری مجدد</button></h2>
+        <p class="muted">کاربری که ایمیل ندارد یا به آن دسترسی ندارد، از اپ «درخواست از ادمین» را می‌زند و اینجا می‌نشیند (یک ایمیل هم به Gmail خودت می‌آید). بعد از اینکه با کاربر صحبت کردی و مطمئن شدی خودش است، «رمز موقت بده» را بزن و رمز را به او بگو؛ موقع اولین ورود مجبور می‌شود رمز جدید بگذارد.</p>
+        <div id="rc-status" class="muted"></div>
+        <div id="rc-list"></div>
+      </div>
+      <div class="card">
+        <h2>بازیابی مستقیم با شماره</h2>
+        <p class="muted">اگر کاربر از راه دیگری (مثلاً ایتا) خبر داد، شماره‌ی موبایلش را بنویس.</p>
+        <input type="tel" id="rc-phone" placeholder="09xxxxxxxxx" maxlength="14" dir="ltr">
+        <button type="button" class="btn-primary btn-full" id="btn-rc-direct">🔑 رمز موقت بده</button>
+      </div>
+      <div id="rc-result"></div>
     </div>
 
     <!-- Linkfinder section -->
@@ -2722,6 +2740,10 @@ function initTabs() {
   $('main-tab-cleanup').addEventListener('click', () => switchMainTab('cleanup'));
   $('main-tab-player').addEventListener('click', () => switchMainTab('player'));
 $('main-tab-contact').addEventListener('click', () => switchMainTab('contact'));
+$('main-tab-recovery').addEventListener('click', () => switchMainTab('recovery'));
+$('btn-rc-reload').addEventListener('click', () => rcLoad());
+$('btn-rc-direct').addEventListener('click', () => rcDirect());
+$('rc-list').addEventListener('click', rcListClick);
 $('btn-ct-reload').addEventListener('click', () => contactsLoad());
 $('btn-ct-add').addEventListener('click', () => ctAddRow({}));
 $('btn-ct-save').addEventListener('click', () => contactsSave());
@@ -2865,6 +2887,100 @@ function ctAddRow(item) {
   $('ct-list').appendChild(box);
 }
 
+// ---------- بازیابی رمز (درخواست‌های ادمین) ----------
+async function rcRpc(fn, args) {
+  const res = await adsFetch('/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(args || {}),
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+  if (!res.ok) {
+    const msg = String((data && (data.message || data.hint || data.details)) || text || res.status);
+    if (msg.includes('not_admin')) throw new Error('این حساب مدیر نیست؛ با ایمیل مدیر (Asannettt@gmail.com) وارد شو');
+    if (msg.includes('user_not_found')) throw new Error('کاربری با این شماره پیدا نشد');
+    if (msg.includes('request_not_found')) throw new Error('این درخواست پیدا نشد');
+    if (res.status === 404 || msg.includes('Could not find the function')) throw new Error('بخش بازیابی هنوز در Supabase فعال نشده؛ فایل 02_email_recovery_migration.sql را در SQL Editor اجرا کن');
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function rcShowTemp(phone, tmp) {
+  $('rc-result').innerHTML =
+    '<div class="card" style="background:#ECFDF5;">' +
+    '<b>رمز موقتِ ' + escapeHtml(phone) + ':</b>' +
+    '<div style="font-size:28px;letter-spacing:5px;direction:ltr;text-align:center;margin:12px 0;font-weight:700;">' + escapeHtml(tmp) + '</div>' +
+    '<p class="muted">این رمز فقط همین الان نمایش داده می‌شود؛ آن را به خود کاربر بگو. کاربر بعد از ورود باید رمز جدید بگذارد.</p>' +
+    '</div>';
+  $('rc-result').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function rcLoad() {
+  if (!lkEnsureLogin()) return;
+  $('rc-status').textContent = 'در حال بارگذاری…';
+  try {
+    const list = (await rcRpc('admin_recovery_list')) || [];
+    $('rc-status').textContent = list.length ? '' : 'درخواستی نیست.';
+    $('rc-list').innerHTML = list.map((r) => {
+      const who = [r.first_name, r.last_name].filter(Boolean).join(' ') || r.name || '—';
+      const when = r.created_at ? new Date(r.created_at).toLocaleString('fa-IR') : '';
+      const state = r.status === 'pending' ? '⏳ در انتظار' : (r.status === 'done' ? '✅ انجام شد' : '🚫 رد شد');
+      const warn = !r.user_found ? '<div style="color:#B45309;font-size:13px;">⚠️ با این شماره حسابی ثبت‌نام نکرده</div>'
+        : (r.has_email ? '<div class="muted" style="font-size:13px;">این کاربر ایمیل دارد و می‌تواند خودش با ایمیل بازیابی کند</div>' : '');
+      const actions = r.status === 'pending'
+        ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn-primary btn-small" data-rc="reset" data-id="' + r.id + '" data-phone="' + escapeHtml(r.phone) + '">🔑 رمز موقت بده</button>' +
+          '<button type="button" class="btn-danger btn-small" data-rc="reject" data-id="' + r.id + '">رد کردن</button></div>'
+        : '';
+      return '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid #E5E7EB;">' +
+        '<div><b dir="ltr">' + escapeHtml(r.phone) + '</b> — ' + escapeHtml(who) + ' <span class="muted">(' + state + ')</span></div>' +
+        (r.note ? '<div style="margin-top:4px;">' + escapeHtml(r.note) + '</div>' : '') +
+        '<div class="muted" style="font-size:12px;margin-top:4px;">' + escapeHtml(when) + '</div>' + warn + actions + '</div>';
+    }).join('');
+  } catch (e) {
+    $('rc-status').textContent = 'بارگذاری نشد: ' + e.message;
+  }
+}
+
+async function rcListClick(ev) {
+  const btn = ev.target.closest('button[data-rc]');
+  if (!btn) return;
+  const id = Number(btn.dataset.id);
+  if (btn.dataset.rc === 'reject') {
+    if (!confirm('این درخواست رد شود؟')) return;
+    btn.disabled = true;
+    try { await rcRpc('admin_recovery_reject', { p_id: id }); toast('رد شد'); rcLoad(); }
+    catch (e) { toast(e.message, 'error'); btn.disabled = false; }
+    return;
+  }
+  const phone = btn.dataset.phone;
+  if (!confirm('رمز فعلی ' + phone + ' باطل و یک رمز موقت ساخته می‌شود. مطمئنی که با خود کاربر صحبت کرده‌ای؟')) return;
+  btn.disabled = true;
+  try {
+    const tmp = await rcRpc('admin_recovery_reset', { p_id: id });
+    rcShowTemp(phone, String(tmp));
+    rcLoad();
+  } catch (e) { toast(e.message, 'error'); btn.disabled = false; }
+}
+
+async function rcDirect() {
+  if (!lkEnsureLogin()) return;
+  const phone = $('rc-phone').value.trim();
+  if (!/^[0-9۰-۹٠-٩+]{10,14}$/.test(phone)) { toast('شماره‌ی موبایل را درست بنویس', 'error'); return; }
+  if (!confirm('رمز فعلی ' + phone + ' باطل و یک رمز موقت ساخته می‌شود. ادامه؟')) return;
+  $('btn-rc-direct').disabled = true;
+  try {
+    const tmp = await rcRpc('admin_reset_by_phone', { p_phone: phone });
+    rcShowTemp(phone, String(tmp));
+    $('rc-phone').value = '';
+    rcLoad();
+  } catch (e) { toast(e.message, 'error'); }
+  $('btn-rc-direct').disabled = false;
+}
+
 async function contactsLoad() {
   ctLoaded = false;
   $('ct-list').innerHTML = '';
@@ -2982,6 +3098,9 @@ function switchMainTab(which) {
   $('main-tab-contact').classList.toggle('active', which === 'contact');
   $('section-contact').classList.toggle('hidden', which !== 'contact');
   if (which === 'contact') contactsLoad();
+  $('main-tab-recovery').classList.toggle('active', which === 'recovery');
+  $('section-recovery').classList.toggle('hidden', which !== 'recovery');
+  if (which === 'recovery') rcLoad();
   $('section-locks').classList.toggle('hidden', which !== 'locks');
   if (which === 'locks') lkOnOpen();
   $('section-ads').classList.toggle('hidden', which !== 'ads');
