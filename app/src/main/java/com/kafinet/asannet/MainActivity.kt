@@ -270,6 +270,7 @@ class MainActivity : AppCompatActivity() {
         refreshCategoryBadges()
         bannerAutoScrollHandler.removeCallbacks(bannerAutoScrollRunnable)
         bannerAutoScrollHandler.postDelayed(bannerAutoScrollRunnable, 3000)
+        EmailPrompt.maybeAsk(this)
     }
 
     // رنگ‌های وضعیت دکمه‌ی فیلترشکن: خاکستری = قطع، سبز = یه وی‌پی‌ان سیستمی الان فعاله

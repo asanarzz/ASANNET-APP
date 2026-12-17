@@ -202,6 +202,28 @@ object SupabaseClient {
         }
     }
 
+    /** آیا کاربر واردشده ایمیل ثبت‌شده دارد؟ true / false؛ null = نامشخص (اینترنت یا نشست مشکل دارد). */
+    suspend fun hasEmail(context: Context): Boolean? {
+        val text = rpc(context, "email_status", JSONObject().put("p_token", token(context))) ?: return null
+        return try {
+            val obj = JSONObject(text)
+            if (obj.optString("status") == "ok") obj.optBoolean("has_email") else null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** ایمیل را با کد تأیید به حساب فعلی اضافه می‌کند. نتیجه: ok / bad_code / code_expired / code_locked / email_taken / invalid_email / already / no_session / error. */
+    suspend fun addEmail(context: Context, email: String, code: String): String {
+        val params = JSONObject().put("p_token", token(context)).put("p_email", email).put("p_code", code)
+        val text = rpc(context, "add_email", params) ?: return "error"
+        return try {
+            JSONObject(text).optString("status", "error")
+        } catch (e: Exception) {
+            "error"
+        }
+    }
+
     /** تغییر رمز با نشستِ فعلی (بعد از ورود با رمز موقتِ ادمین). نتیجه: ok / weak / no_session / error. */
     suspend fun changePassword(context: Context, newPassword: String): String {
         val params = JSONObject().put("p_token", token(context)).put("p_new_password", newPassword)
