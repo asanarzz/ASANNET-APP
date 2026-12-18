@@ -4742,7 +4742,9 @@
       }
     ],
     "allowExternalBrowser": false,
-    "desktopMode": false
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   },
   {
     "id": "item_1794949782351",
