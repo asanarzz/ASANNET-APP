@@ -2855,7 +2855,9 @@
       "https://raw.githubusercontent.com/Asanarzz/ASANNET-APP/main/media/1793642293206-0-1-79-360x480.jpg"
     ],
     "allowExternalBrowser": false,
-    "desktopMode": false
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   },
   {
     "id": "item_1793642514856",
