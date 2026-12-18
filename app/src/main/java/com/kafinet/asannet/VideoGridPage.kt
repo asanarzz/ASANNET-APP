@@ -309,7 +309,10 @@ class VideoGridPage(
 
         val all = item.title + " " + item.description + " " + item.links.joinToString(" ") { it.label }
         holder.badges.removeAllViews()
-        listOf(DUB_PATTERN to true, SUB_PATTERN to false).filter { it.first.containsMatchIn(all) }.forEach { (_, isMic) ->
+        // تیک پنل تصمیم‌گیرنده است؛ فقط برای موردهای قدیمی (بدون تیک) از متن تشخیص می‌دهیم
+        val showDub = item.dubbed ?: DUB_PATTERN.containsMatchIn(all)
+        val showSub = item.subtitled ?: SUB_PATTERN.containsMatchIn(all)
+        listOf(true to showDub, false to showSub).filter { it.second }.forEach { (isMic, _) ->
             val badge = View(context)
             badge.background = BadgeIcon(isMic)
             val params = LinearLayout.LayoutParams(dp(26), dp(26))

@@ -59,7 +59,11 @@ data class ContentItem(
     /** آخرین باری که برای این سریال قسمت جدید اضافه شده (میلی‌ثانیه). صفر یعنی هیچ‌وقت. */
     val episodeAt: Long = 0L,
     /** true یعنی دکمه‌ی دانلودِ بالای صفحه‌ی وب برای این مورد نمایش داده شود. پیش‌فرض خاموش است و از پنل مدیریت برای هر مورد روشن می‌شود. */
-    val allowWebDownload: Boolean = false
+    val allowWebDownload: Boolean = false,
+    /** true/false یعنی تیک «دوبله فارسی» پنل (روشن/خاموش)؛ null یعنی مورد قدیمی و تشخیص خودکار از متن. */
+    val dubbed: Boolean? = null,
+    /** true/false یعنی تیک «زیرنویس» پنل؛ null یعنی مورد قدیمی و تشخیص خودکار از متن. */
+    val subtitled: Boolean? = null
 ) {
     companion object {
         fun listFromJson(jsonText: String): List<ContentItem> {
@@ -108,7 +112,9 @@ data class ContentItem(
                         pinned = obj.optBoolean("pinned", false),
                         addedAt = obj.optLong("addedAt", 0L).takeIf { it > 0L } ?: timestampFromId(obj.optString("id", "")),
                         episodeAt = obj.optLong("episodeAt", 0L),
-                        allowWebDownload = obj.optBoolean("allowWebDownload", false)
+                        allowWebDownload = obj.optBoolean("allowWebDownload", false),
+                        dubbed = if (obj.has("dubbed")) obj.optBoolean("dubbed") else null,
+                        subtitled = if (obj.has("subtitled")) obj.optBoolean("subtitled") else null
                     )
 
                 // مورد با چند لینک (مثلاً یک خواننده با ۳۶ آهنگ، یا چند فایل PDF): هر لینک تبدیل
