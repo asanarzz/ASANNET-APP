@@ -74,6 +74,11 @@
   .type-tabs{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;}
   .type-tab{padding:8px 14px; border-radius:20px; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:13px; color:var(--muted);}
   .type-tab.active{background:var(--primary); color:#fff; border-color:var(--primary);}
+  /* تب‌های دسته‌ی ویدیو (فیلم/سریال/ایرانی) با رنگ آبی روشن تا با تب‌های بالایی قاطی نشن */
+  #list-video-kind-tabs{padding:10px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:16px;}
+  #list-video-kind-tabs:empty{display:none;}
+  #list-video-kind-tabs .type-tab{background:#DBEAFE; border-color:#93C5FD; color:#1E40AF;}
+  #list-video-kind-tabs .type-tab.active{background:#2563EB; border-color:#2563EB; color:#fff;}
 
   .link-row{display:flex; gap:6px; margin-top:8px; align-items:center;}
   .link-row input{margin-top:0;}
@@ -417,6 +422,7 @@
     <div class="card">
       <h2>محتوای فعلی <button class="link-btn" id="btn-refresh" style="float:left;">بارگذاری مجدد</button></h2>
       <div class="type-tabs" id="list-filter-tabs" style="margin-bottom:14px;"></div>
+      <div class="type-tabs" id="list-video-kind-tabs" style="margin-bottom:14px;"></div>
       <div id="list-area"><div class="empty-msg">در حال بارگذاری…</div></div>
     </div>
 
@@ -1646,6 +1652,21 @@ async function saveContentList(commitMessage, mutateFn) {
 }
 
 let listFilterType = 'all';
+// زیردسته‌ی ویدیو در «محتوای فعلی»: all / movie / series / movie_ir / series_ir
+let listVideoKind = 'all';
+const VIDEO_KIND_LABELS = [
+  ['movie', 'فیلم'],
+  ['series', 'سریال'],
+  ['movie_ir', 'فیلم ایرانی'],
+  ['series_ir', 'سریال ایرانی'],
+];
+function videoKindOf(item) {
+  const sec = secOf(item);
+  if (sec === 'سریال') return 'series';
+  if (sec === 'فیلم ایرانی') return 'movie_ir';
+  if (sec === 'سریال ایرانی') return 'series_ir';
+  return 'movie';
+}
 
 // ---------- پوشه در پوشه ----------
 // مسیر پوشه داخل همان فیلد section ذخیره می‌شود و بخش‌هایش با «/» جدا می‌شوند
@@ -2139,9 +2160,33 @@ function renderListFilters() {
   box.querySelectorAll('[data-ft]').forEach((el) => {
     el.addEventListener('click', () => {
       listFilterType = el.getAttribute('data-ft');
+      if (listFilterType !== 'video') listVideoKind = 'all';
       renderList();
     });
   });
+
+  // چهار دسته‌ی ویدیو (فیلم، سریال، فیلم ایرانی، سریال ایرانی)؛ فقط وقتی «ویدیو» انتخاب است
+  const vbox = $('list-video-kind-tabs');
+  if (vbox) {
+    if (listFilterType !== 'video') {
+      vbox.innerHTML = '';
+    } else {
+      const vids = contentItems.filter((i) => i.type === 'video');
+      const vc = {};
+      vids.forEach((i) => { const k = videoKindOf(i); vc[k] = (vc[k] || 0) + 1; });
+      if (listVideoKind !== 'all' && !vc[listVideoKind]) listVideoKind = 'all';
+      vbox.innerHTML =
+        `<div class="type-tab${listVideoKind === 'all' ? ' active' : ''}" data-vk="all">همه‌ی ویدیوها (${vids.length})</div>` +
+        VIDEO_KIND_LABELS.map(([k, label]) =>
+          `<div class="type-tab${listVideoKind === k ? ' active' : ''}" data-vk="${k}">${label} (${vc[k] || 0})</div>`).join('');
+      vbox.querySelectorAll('[data-vk]').forEach((el) => {
+        el.addEventListener('click', () => {
+          listVideoKind = el.getAttribute('data-vk');
+          renderList();
+        });
+      });
+    }
+  }
 }
 
 // یک ردیف آیتم؛ داخل نمای درختی دکمه‌های «پین/قفل پوشه» روی خودِ هدر پوشه‌اند
@@ -2254,7 +2299,8 @@ function renderList() {
     return;
   }
   const visibleItems = contentItems.filter((i) =>
-    listFilterType === 'all' || (listFilterType === '__off' ? isItemDisabled(i) : i.type === listFilterType));
+    (listFilterType === 'all' || (listFilterType === '__off' ? isItemDisabled(i) : i.type === listFilterType)) &&
+    !(listFilterType === 'video' && listVideoKind !== 'all' && videoKindOf(i) !== listVideoKind));
   const visibleMeta = folderMeta.filter((f) => listFilterType === 'all' || f.type === listFilterType);
   if (!visibleItems.length && !visibleMeta.length) {
     area.innerHTML = '<div class="empty-msg">موردی در این دسته نیست</div>';
