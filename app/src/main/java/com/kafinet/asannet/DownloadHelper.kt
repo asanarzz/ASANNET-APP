@@ -9,6 +9,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -187,9 +189,96 @@ object DownloadHelper {
     private fun mb(bytes: Long): String =
         toFa(String.format(java.util.Locale.US, "%.1f", bytes / 1048576.0))
 
-    /** پنجره‌ی پیشرفت دانلود: درصد، حجم دانلودشده و دکمه‌ی لغو. بعد از دانلود، نصب خودکار باز می‌شود. */
+    /** وضعیت دانلودِ فایل نصب به‌روزرسانی: NONE = شروع نشده/متوقف، RUNNING = همین الان در حال دانلود، READY = کامل دانلود شده و آماده‌ی نصب. */
+    enum class ApkState { NONE, RUNNING, READY }
+
+    private fun apkFileName(title: String): String {
+        val base = AppDownloadStorage.sanitize(title.ifBlank { "app" })
+        return if (base.endsWith(".apk", ignoreCase = true)) base else "$base.apk"
+    }
+
+    private fun findApkRecord(context: Context, url: String, fileName: String): DownloadRecord? =
+        AppDownloadManager.getAllRecords(context).firstOrNull { it.isApp && it.url == url && it.title == fileName }
+
+    /** اگر فایل نصب کامل دانلود شده و هنوز روی گوشی هست، آدرسش را برمی‌گرداند؛ وگرنه null. */
+    private fun readyApkUri(context: Context, rec: DownloadRecord): Uri? {
+        val st = AppDownloadManager.queryStatus(context, rec.downloadId)
+        if (st.state != DownloadState.SUCCESSFUL) return null
+        val target = AppDownloadStorage.fromRecord(rec.uri, rec.path) ?: return null
+        val size = AppDownloadStorage.size(context, target)
+        if (size <= 0L) return null
+        if (st.bytesTotal > 0L && size < st.bytesTotal) return null
+        val file = target.file
+        return if (file != null) {
+            androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        } else {
+            target.uri
+        }
+    }
+
+    /** برای پنجره‌ی به‌روزرسانی اجباری: آیا دانلود این نسخه کامل شده یا همین الان در جریان است؟ */
+    fun apkState(context: Context, url: String, title: String): ApkState {
+        val app = context.applicationContext
+        val rec = findApkRecord(app, url, apkFileName(title)) ?: return ApkState.NONE
+        if (readyApkUri(app, rec) != null) return ApkState.READY
+        return when (AppDownloadManager.queryStatus(app, rec.downloadId).state) {
+            DownloadState.RUNNING, DownloadState.PENDING -> ApkState.RUNNING
+            else -> ApkState.NONE
+        }
+    }
+
+    /**
+     * پنجره‌ی پیشرفت دانلودِ به‌روزرسانی. خودِ دانلود با موتور دانلودِ برنامه (سرویس پیش‌زمینه، قابل ادامه از همان‌جا)
+     * انجام می‌شود، نه داخل همین پنجره؛ پس با بستن پنجره، رفتن به برنامه‌ی دیگر یا خاموش شدن صفحه دانلود از اول
+     * شروع نمی‌شود. وقتی دوباره به برنامه برگردی، اگر کامل شده باشد یک‌راست صفحه‌ی نصب باز می‌شود.
+     */
     private fun showApkDownloadDialog(activity: Activity, url: String, title: String) {
-        val cancelled = java.util.concurrent.atomic.AtomicBoolean(false)
+        val appCtx = activity.applicationContext
+        val fileName = apkFileName(title)
+
+        // اگر همین نسخه قبلاً کامل دانلود شده، مستقیم نصب
+        var rec = findApkRecord(appCtx, url, fileName)
+        if (rec != null) {
+            val ready = readyApkUri(appCtx, rec)
+            if (ready != null) {
+                launchApkInstall(activity, ready)
+                return
+            }
+            if (AppDownloadManager.queryStatus(appCtx, rec.downloadId).state == DownloadState.SUCCESSFUL) {
+                // فایلش پاک شده؛ از نو
+                AppDownloadManager.removeRecord(appCtx, rec.downloadId)
+                rec = null
+            }
+        }
+        if (rec == null) {
+            // دانلودهای نیمه‌کاره‌ی نسخه‌های قدیمیِ خود برنامه را کنار بگذار
+            for (old in AppDownloadManager.getAllRecords(appCtx)) {
+                if (old.isApp && old.title != fileName && old.title.startsWith("ASANNET-") &&
+                    old.title.endsWith(".apk", ignoreCase = true) &&
+                    AppDownloadManager.queryStatus(appCtx, old.downloadId).state != DownloadState.SUCCESSFUL
+                ) {
+                    try {
+                        AppDownloadManager.cancelDownload(appCtx, old.downloadId)
+                        AppDownloadManager.removeRecord(appCtx, old.downloadId)
+                    } catch (e: Exception) {
+                    }
+                }
+            }
+        }
+        val id: Long = rec?.downloadId ?: AppDownloadManager.registerAppDownload(appCtx, fileName, url)
+
+        fun startIfNeeded() {
+            val st = AppDownloadManager.queryStatus(appCtx, id).state
+            if (st != DownloadState.RUNNING && st != DownloadState.PENDING && st != DownloadState.SUCCESSFUL) {
+                try {
+                    AppDownloadService.start(appCtx, id)
+                } catch (e: Exception) {
+                    Toast.makeText(activity, "شروع دانلود ممکن نشد", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        startIfNeeded()
+
         val builder = StyledDialog.Builder(activity)
         val ctx = builder.context
         val density = ctx.resources.displayMetrics.density
@@ -211,7 +300,8 @@ object DownloadHelper {
             gravity = Gravity.CENTER
         }
         val hintText = TextView(ctx).apply {
-            text = "لطفاً تا پایان دانلود برنامه را نبندید.\nبعد از دانلود، صفحه‌ی نصب خودکار باز می‌شود."
+            text = "می‌توانی از برنامه بیرون بروی یا صفحه را خاموش کنی؛ دانلود در پس‌زمینه ادامه پیدا می‌کند و از اول شروع نمی‌شود.\n" +
+                "بعد از پایان، برگرد و «به‌روزرسانی» را بزن تا نصب شود."
             textSize = 13f
             gravity = Gravity.CENTER
             alpha = 0.7f
@@ -240,107 +330,77 @@ object DownloadHelper {
         val dialog = builder
             .setView(layout)
             .setCancelable(false)
-            .setNegativeButton("لغو") { _, _ -> cancelled.set(true) }
+            .setPositiveButton("ادامه‌ی دانلود", null)
+            .setNeutralButton("لغو دانلود", null)
+            .setNegativeButton("ادامه در پس‌زمینه", null)
             .create()
         dialog.show()
 
-        fun dismissSafely() {
+        val retryBtn = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+        retryBtn.visibility = View.GONE
+        retryBtn.setOnClickListener {
+            retryBtn.visibility = View.GONE
+            detailText.text = "در حال اتصال…"
+            bar.isIndeterminate = true
+            startIfNeeded()
+        }
+        dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
             try {
-                if (dialog.isShowing) dialog.dismiss()
+                AppDownloadManager.cancelDownload(appCtx, id)
+                AppDownloadManager.removeRecord(appCtx, id)
             } catch (e: Exception) {
             }
+            try { if (dialog.isShowing) dialog.dismiss() } catch (e: Exception) { }
+            Toast.makeText(activity, "دانلود لغو شد", Toast.LENGTH_SHORT).show()
+        }
+        dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+            try { if (dialog.isShowing) dialog.dismiss() } catch (e: Exception) { }
         }
 
-        Thread {
-            var target: java.io.File? = null
-            try {
-                val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                connection.connectTimeout = 15000
-                connection.readTimeout = 30000
-                connection.instanceFollowRedirects = true
-                connection.connect()
-                if (connection.responseCode !in 200..299) {
-                    throw java.io.IOException("HTTP " + connection.responseCode)
-                }
-                val total = connection.contentLength.toLong()
-
-                val shareDir = java.io.File(activity.cacheDir, "share")
-                if (!shareDir.exists()) shareDir.mkdirs()
-                val fileName = title.ifBlank { "app" }.replace(Regex("[^A-Za-z0-9آ-ی_\\- ]"), "_") + ".apk"
-                val file = java.io.File(shareDir, fileName)
-                target = file
-
-                if (total > 0) {
-                    activity.runOnUiThread { bar.isIndeterminate = false }
-                }
-
-                var downloaded = 0L
-                var lastUpdate = 0L
-                connection.inputStream.use { input ->
-                    file.outputStream().use { output ->
-                        val buffer = ByteArray(16 * 1024)
-                        while (!cancelled.get()) {
-                            val read = input.read(buffer)
-                            if (read == -1) break
-                            output.write(buffer, 0, read)
-                            downloaded += read
-                            val now = System.currentTimeMillis()
-                            if (now - lastUpdate > 150) {
-                                lastUpdate = now
-                                val d = downloaded
-                                activity.runOnUiThread {
-                                    if (total > 0) {
-                                        val percent = (d * 100 / total).toInt().coerceIn(0, 100)
-                                        bar.progress = percent
-                                        detailText.text = toFa(percent.toString()) + "٪ — " + mb(d) + " از " + mb(total) + " مگابایت"
-                                    } else {
-                                        detailText.text = mb(d) + " مگابایت دانلود شد"
-                                    }
-                                }
-                            }
+        val handler = Handler(Looper.getMainLooper())
+        val tick = object : Runnable {
+            override fun run() {
+                if (!dialog.isShowing || activity.isFinishing || activity.isDestroyed) return
+                val s = AppDownloadManager.queryStatus(appCtx, id)
+                when (s.state) {
+                    DownloadState.SUCCESSFUL -> {
+                        try { if (dialog.isShowing) dialog.dismiss() } catch (e: Exception) { }
+                        val r = AppDownloadManager.getAppRecord(appCtx, id)
+                        val u = if (r != null) readyApkUri(appCtx, r) else null
+                        if (u != null) launchApkInstall(activity, u)
+                        else Toast.makeText(activity, "فایل دانلودشده پیدا نشد؛ دوباره تلاش کن", Toast.LENGTH_LONG).show()
+                        return
+                    }
+                    DownloadState.FAILED, DownloadState.PAUSED -> {
+                        bar.isIndeterminate = false
+                        detailText.text = s.message.ifBlank {
+                            if (s.state == DownloadState.FAILED) "دانلود ناموفق بود. اینترنت را بررسی کن و «ادامه‌ی دانلود» را بزن."
+                            else "دانلود متوقف شد. «ادامه‌ی دانلود» را بزن."
+                        }
+                        retryBtn.visibility = View.VISIBLE
+                    }
+                    else -> {
+                        retryBtn.visibility = View.GONE
+                        if (s.bytesTotal > 0L) {
+                            bar.isIndeterminate = false
+                            val percent = (s.bytesDownloaded * 100 / s.bytesTotal).toInt().coerceIn(0, 100)
+                            bar.progress = percent
+                            detailText.text = toFa(percent.toString()) + "٪ — " + mb(s.bytesDownloaded) + " از " + mb(s.bytesTotal) + " مگابایت"
+                        } else if (s.bytesDownloaded > 0L) {
+                            detailText.text = mb(s.bytesDownloaded) + " مگابایت دانلود شد"
                         }
                     }
                 }
-
-                if (cancelled.get()) {
-                    file.delete()
-                    activity.runOnUiThread { dismissSafely() }
-                    return@Thread
-                }
-                if (total > 0 && downloaded < total) {
-                    throw java.io.IOException("incomplete download")
-                }
-
-                activity.runOnUiThread {
-                    dismissSafely()
-                    launchApkInstall(activity, file)
-                }
-            } catch (e: Exception) {
-                try {
-                    target?.delete()
-                } catch (ignored: Exception) {
-                }
-                activity.runOnUiThread {
-                    dismissSafely()
-                    if (!cancelled.get()) {
-                        Toast.makeText(
-                            activity,
-                            "دانلود ناموفق بود. اینترنت را بررسی کنید و دوباره تلاش کنید.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
+                handler.postDelayed(this, 400)
             }
-        }.start()
+        }
+        handler.post(tick)
     }
 
     /** صفحه‌ی نصب‌کننده‌ی اندروید را مستقیم باز می‌کند (بدون پنجره‌ی انتخاب برنامه). */
     @Suppress("DEPRECATION")
-    private fun launchApkInstall(activity: Activity, file: java.io.File) {
+    private fun launchApkInstall(activity: Activity, uri: Uri) {
         try {
-            val uri = androidx.core.content.FileProvider.getUriForFile(
-                activity, "${activity.packageName}.fileprovider", file
-            )
             val install = android.content.Intent(android.content.Intent.ACTION_INSTALL_PACKAGE).apply {
                 data = uri
                 addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)

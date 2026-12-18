@@ -436,6 +436,15 @@ class MainActivity : AppCompatActivity() {
         dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             DownloadHelper.downloadAndInstallApk(this, update.apkUrl, "ASANNET-" + update.versionName)
         }
+        // اگر دانلود نسخه‌ی جدید قبلاً (در پس‌زمینه) انجام شده یا هنوز ادامه دارد، از اول نمی‌گیریم
+        val apkTitle = "ASANNET-" + update.versionName
+        when (DownloadHelper.apkState(this, update.apkUrl, apkTitle)) {
+            DownloadHelper.ApkState.READY ->
+                dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).text = "نصب نسخه‌ی جدید (دانلود شده)"
+            DownloadHelper.ApkState.RUNNING ->
+                dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+            else -> {}
+        }
         dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(update.apkUrl)))
