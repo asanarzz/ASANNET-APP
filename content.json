@@ -87912,5 +87912,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050927_1600",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 16:00",
+    "description": "جمعه 27 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3NTk3MDQzLCJpIjpbWyJ1c2QiLDI4ODI1MF0sWyIxOGF5YXIiLDI1MDczMjg2XSxbInNla2tlaCIsMjUzNzM4XSxbImJhaGFyIiwyNDgzMDBdLFsibmltIiwxMzI5OTBdLFsicm9iIiw3MjE5NV0sWyJ1c2RfYnRjIiwxMjgzNjQzMjU5M10sWyJ1c2RfZXRoIiw0MTUzNDgwNzNdLFsidXNkX3VzZHQiLDI5Mzk4M11dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
