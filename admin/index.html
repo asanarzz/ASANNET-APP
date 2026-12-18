@@ -360,6 +360,22 @@
           <div class="type-tab" data-kind="series_ir">سریال ایرانی</div>
         </div>
         <p class="muted">این مشخص می‌کنه تو صفحه‌ی «فیلم» این مورد زیر کدوم ردیف (فیلم‌ها، سریال‌ها، فیلم ایرانی یا سریال ایرانی) نشون داده بشه.</p>
+
+        <div class="switch-row">
+          <span class="switch-label">🎙️ دوبله فارسی (آیکون میکروفون روی پوستر)</span>
+          <label class="switch">
+            <input type="checkbox" id="in-dubbed">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <span class="switch-label">💬 زیرنویس (آیکون زیرنویس روی پوستر)</span>
+          <label class="switch">
+            <input type="checkbox" id="in-subbed">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p class="muted">اگه تو اسم، توضیح یا برچسب لینک‌ها کلمه‌ی «دوبله» یا «زیرنویس» بنویسی، تیک مربوطه خودش روشن می‌شه. هر وقت خواستی دستی خاموشش کن؛ برنامه از روی همین تیک‌ها آیکون رو نشون می‌ده.</p>
       </div>
 
       <div id="links-box" style="margin-top:14px;">
@@ -954,11 +970,35 @@ function addLinkRow(label, url, season) {
     return;
   }
   list.appendChild(makeLinkRow(label, url, season));
+  autoDubSubFromForm();
 }
 
 function clearLinkRows() {
   document.getElementById('links-list').innerHTML = '';
 }
+
+// تشخیص خودکار «دوبله» و «زیرنویس» از اسم، توضیح و برچسب لینک‌ها (همان کلمه‌هایی که برنامه هم می‌شناسد)
+const DUB_RE = /دوبله|dubbed|(?:^|[^a-z])dub(?:[^a-z]|$)/i;
+const SUB_RE = /زیرنویس|softsub|hardsub|subbed|subtitle|(?:farsi|persian)[ ._\-]?sub|(?:^|[^a-z])sub(?:[^a-z]|$)/i;
+function dubSubFromText(title, desc, labels) {
+  const all = [title || '', desc || ''].concat(labels || []).join(' ');
+  return { dub: DUB_RE.test(all), sub: SUB_RE.test(all) };
+}
+// وقتی کلمه‌ی دوبله/زیرنویس تو فرم دیده شد، تیک مربوطه خودکار روشن می‌شه (خاموش‌کردنش دستی است)
+function autoDubSubFromForm() {
+  const dubEl = document.getElementById('in-dubbed');
+  const subEl = document.getElementById('in-subbed');
+  if (!dubEl || !subEl) return;
+  const labels = Array.from(document.querySelectorAll('#links-list .link-label')).map((i) => i.value);
+  const kw = dubSubFromText(document.getElementById('in-title').value, document.getElementById('in-desc').value, labels);
+  if (kw.dub) dubEl.checked = true;
+  if (kw.sub) subEl.checked = true;
+}
+['in-title', 'in-desc'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', autoDubSubFromForm);
+});
+document.getElementById('links-list').addEventListener('input', autoDubSubFromForm);
 
 function collectLinks() {
   const rows = document.querySelectorAll('#links-list .link-row');
@@ -2435,6 +2475,8 @@ async function handleAdd() {
     const desktopMode = $('in-desktop-mode').checked;
     const allowWebDownload = $('in-allow-web-download').checked;
     const allowImageDownload = $('in-allow-image-download').checked || !IMAGE_DOWNLOAD_TYPES.includes(selectedType);
+    const dubbed = selectedType === 'video' && $('in-dubbed').checked;
+    const subbed = selectedType === 'video' && $('in-subbed').checked;
 
     if (editingId) {
       const id = editingId;
@@ -2463,6 +2505,7 @@ async function handleAdd() {
       if (!desktopMode) updatedItem.desktopMode = false;
       if (allowWebDownload) updatedItem.allowWebDownload = true;
       if (!allowImageDownload) updatedItem.allowImageDownload = false;
+      if (selectedType === 'video') { updatedItem.dubbed = dubbed; updatedItem.subtitled = subbed; }
 
       // اگر پوشه‌ی مقصد قفل است، آیتم قبل از ذخیره قفل می‌شود (لینکش هرگز عمومی نمی‌شود)
       const editGroup = lkFolderGroupFor(selectedType, sectionValue);
@@ -2503,6 +2546,7 @@ async function handleAdd() {
     if (!desktopMode) newItem.desktopMode = false;
     if (allowWebDownload) newItem.allowWebDownload = true;
     if (!allowImageDownload) newItem.allowImageDownload = false;
+    if (selectedType === 'video') { newItem.dubbed = dubbed; newItem.subtitled = subbed; }
 
     // اگر پوشه‌ی مقصد قفل است، آیتم جدید قبل از ذخیره خودکار قفل می‌شود
     const newGroup = lkFolderGroupFor(selectedType, sectionValue);
@@ -2602,6 +2646,11 @@ function startEdit(id) {
   $('in-desktop-mode').checked = item.desktopMode !== false;
   $('in-allow-web-download').checked = item.allowWebDownload === true;
   $('in-allow-image-download').checked = item.allowImageDownload !== false;
+  {
+    const kw = dubSubFromText(item.title, item.description, (item.links || []).map((l) => l.label));
+    $('in-dubbed').checked = typeof item.dubbed === 'boolean' ? item.dubbed : kw.dub;
+    $('in-subbed').checked = typeof item.subtitled === 'boolean' ? item.subtitled : kw.sub;
+  }
 
   $('btn-add').textContent = 'ذخیره‌ی تغییرات';
   $('form-mode-title').textContent = 'ویرایش محتوا';
@@ -2628,6 +2677,8 @@ function resetForm() {
   $('in-desktop-mode').checked = false;
   $('in-allow-web-download').checked = false;
   $('in-allow-image-download').checked = true;
+  $('in-dubbed').checked = false;
+  $('in-subbed').checked = false;
   selectedFiles = [];
   editingExistingImages = [];
   if ($('btn-imgs-to-links')) $('btn-imgs-to-links').classList.add('hidden');
