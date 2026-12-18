@@ -4796,7 +4796,9 @@
       }
     ],
     "allowExternalBrowser": false,
-    "desktopMode": false
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   },
   {
     "id": "item_1795082964806",
