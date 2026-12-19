@@ -88076,5 +88076,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14050928_1600",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 16:00",
+    "description": "شنبه 28 آذر 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3NjgzNDQzLCJpIjpbWyJ1c2QiLDI4ODY4MF0sWyIxOGF5YXIiLDI1MjMwMTMxXSxbInNla2tlaCIsMjUyOTM1XSxbImJhaGFyIiwyNDcwMzBdLFsibmltIiwxMzE5MzVdLFsicm9iIiw3MTk2NV0sWyJ1c2RfYnRjIiwxMzYyNzM3MDM0NF0sWyJ1c2RfZXRoIiw0NTE1NzA1NzddLFsidXNkX3VzZHQiLDI5MjUwN11dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
