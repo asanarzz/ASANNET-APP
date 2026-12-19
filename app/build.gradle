@@ -14,9 +14,16 @@ android {
         versionCode 331
         versionName "5.9.1"
 
-        // موتور V2Ray (در صورت وجود app/libs/libv2ray.aar) فقط برای گوشی‌های ARM نگه داشته شود تا حجم اپ نصف شود
-        ndk {
-            abiFilters 'arm64-v8a'
+    }
+
+    // هر بیلد سه APK می‌سازد: مخصوص گوشی‌های ۶۴ بیتی، مخصوص ۳۲ بیتی، و یک APK یکپارچه (هر دو) برای نصب اول.
+    // (موتور V2Ray هر معماری حدود ۱۲ مگابایت است؛ با جدا کردن، هر گوشی فقط مال خودش را دانلود می‌کند.)
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a'
+            universalApk true
         }
     }
 
