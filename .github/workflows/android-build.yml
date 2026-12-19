@@ -116,20 +116,33 @@ jobs:
           echo "برای این بیلد ورژن پیدا شد: $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}.apk"
+      # سه APK ساخته می‌شود: یکپارچه (universal)، ۶۴ بیتی (arm64-v8a) و ۳۲ بیتی (armeabi-v7a)
+      - name: Rename APKs
+        run: |
+          V="${{ steps.appversion.outputs.version }}"
+          D=app/build/outputs/apk/release
+          ls -l "$D"
+          cp "$D/app-universal-release.apk"    "$D/ASANNET-v${V}.apk"
+          cp "$D/app-arm64-v8a-release.apk"    "$D/ASANNET-v${V}-arm64.apk"
+          cp "$D/app-armeabi-v7a-release.apk"  "$D/ASANNET-v${V}-arm32.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ASANNET-v${{ steps.appversion.outputs.version }}
-          path: app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}.apk
+          path: |
+            app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}.apk
+            app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}-arm64.apk
+            app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}-arm32.apk
 
       - name: Create GitHub Release with APK
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}.apk
+          files: |
+            app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}.apk
+            app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}-arm64.apk
+            app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}-arm32.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -139,14 +152,20 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p apk
+          # latest.apk و ASANNET.apk = نسخه‌ی یکپارچه (برای نصب اول و برنامه‌های قدیمی)
           cp "app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}.apk" apk/latest.apk
           cp "app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}.apk" apk/ASANNET.apk
+          # نسخه‌های مخصوص هر گوشی (برای به‌روزرسانی از داخل برنامه؛ سبک‌ترند)
+          cp "app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}-arm64.apk" apk/latest-arm64.apk
+          cp "app/build/outputs/apk/release/ASANNET-v${{ steps.appversion.outputs.version }}-arm32.apk" apk/latest-arm32.apk
           VERSION_CODE=$(grep -m1 'versionCode' app/build.gradle | grep -oE '[0-9]+')
           cat > apk/version.json << JSON_EOF
           {
             "versionCode": ${VERSION_CODE},
             "versionName": "${{ steps.appversion.outputs.version }}",
-            "apkUrl": "https://asanarzz.github.io/ASANNET-APP/apk/latest.apk"
+            "apkUrl": "https://asanarzz.github.io/ASANNET-APP/apk/latest.apk",
+            "apkUrlArm64": "https://asanarzz.github.io/ASANNET-APP/apk/latest-arm64.apk",
+            "apkUrlArm32": "https://asanarzz.github.io/ASANNET-APP/apk/latest-arm32.apk"
           }
           JSON_EOF
 
@@ -155,7 +174,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add apk/latest.apk apk/ASANNET.apk apk/version.json app/build.gradle
+          git add apk/latest.apk apk/ASANNET.apk apk/latest-arm64.apk apk/latest-arm32.apk apk/version.json app/build.gradle
           git commit -m "بیلد موفق: نسخه v${{ steps.appversion.outputs.version }} [skip ci]" || echo "چیزی برای کامیت نبود"
           git pull --no-rebase -X ours --no-edit || true
           git push
