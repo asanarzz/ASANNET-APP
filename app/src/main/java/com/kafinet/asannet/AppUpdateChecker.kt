@@ -36,10 +36,17 @@ object AppUpdateChecker {
             val obj = JSONObject(text)
             val remoteCode = obj.optInt("versionCode", -1)
             val remoteName = obj.optString("versionName", "")
-            val apkUrl = obj.optString(
+            val universalUrl = obj.optString(
                 "apkUrl",
                 "https://asanarzz.github.io/ASANNET-APP/apk/latest.apk"
             )
+            // نسخه‌ی مخصوص معماری همین گوشی (سبک‌تر)؛ اگر نبود یا معماری ناشناخته بود، نسخه‌ی یکپارچه
+            val firstAbi = android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
+            val apkUrl = when {
+                firstAbi.startsWith("arm64") -> obj.optString("apkUrlArm64", "").ifBlank { universalUrl }
+                firstAbi.startsWith("armeabi") -> obj.optString("apkUrlArm32", "").ifBlank { universalUrl }
+                else -> universalUrl
+            }
             if (remoteCode > currentVersionCode) {
                 AppUpdateInfo(remoteCode, remoteName, apkUrl, readForceFlag())
             } else {
