@@ -87754,12 +87754,67 @@
     "description": "سریال سرخ و سیاه \n🎪 ژانر: درام تاریخی عاشقانه \n\n🎩 کارگردان: آیدا پناهنده \n🗓 سال تولید و انتشار: ۱۴۰۴ ـ ۱۴۰۵\n\n🎭 بازیگران: \nپارسا پیروزفر، علی شادمان، پردیس پورعابدینی، پدرام شریفی، رضا بهبودی، ندا جبرائیلی، پوریا رحیمی سام، سحر گلدوست، مریم کاظمی، محمد علیمحمدی، علیرضا مهران، محمد عسگری، علی پویا قاسمی، منصور نصیری، بنفشه ریاضی، وحید نفر، پادینا کیانی، مجتبی فلاحی و...\n\n💬 خلاصه داستان: قصه ای عاشقانه را در بستر تاریخ روایت می کند...",
     "url": "",
     "addedAt": 1797538826202,
+    "episodeAt": 1797888148661,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1797538823058-0-img-20261217-234908-512.jpg"
     ],
+    "links": [
+      {
+        "label": "sarkh.ve.siah-S01E01-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/sarkh.ve.siah-S01E01-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Sorkh-o-Siah-E02-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Sorkh-o-Siah-E02-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "sarkh.ve.siah-S01E03-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/sarkh.ve.siah-S01E03-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "sarkh.ve.siah-S01E04-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/sarkh.ve.siah-S01E04-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "sarkh.ve.siah-S01E05-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/sarkh.ve.siah-S01E05-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Srkh-vs-sah-E06-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Srkh-vs-sah-E06-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Srkh-va-Siah-E07-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Srkh-va-Siah-E07-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Srkh-vs-sah-E08-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Srkh-vs-sah-E08-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Srkh-vs-sah-E09-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Srkh-vs-sah-E09-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "sorkh-va-siah-E10-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/sorkh-va-siah-E10-480.mp4",
+        "season": 1
+      }
+    ],
     "allowExternalBrowser": false,
-    "desktopMode": false
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   },
   {
     "id": "item_1797538914330",
