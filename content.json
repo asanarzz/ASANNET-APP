@@ -87853,12 +87853,52 @@
     "description": "سریال   تاکسی \n🎭 ژانر: کمدی اجتماعی\n\n📆 سال تولید: ۱۴۰۵ \n📆 سال انتشار: ۱۴۰۵\n⏰ روز انتشار: دوشنبه و چهارشنبه ساعت ۲۰ \n\n💎 بازیگران:  رضا عطاران، سروش صحت، علی مصفا، کاظم سیاحی، بیژن بنفشه‌خواه، مجید صالحی و نفس بازغی و ...\n👤 کارگردان:  حسن نوری\n\n📖 خلاصه داستان:  مینی‌سریال «تاکسی» مجموعه‌ای اپیزودیک و اقتباسی از کتاب «تاکسی‌سواری» نوشته سروش صحت است. هر قسمت، داستانی کوتاه از مسافران، آدم‌های متفاوت و اتفاقات غیرمنتظره‌ای را روایت می‌کند که در فضای یک تاکسی شکل می‌گیرند؛ قصه‌هایی از دل زندگی روزمره، روابط انسانی و لحظه‌هایی آشنا که گاهی تا مدت‌ها در ذهن باقی می‌مانند.",
     "url": "",
     "addedAt": 1797538914330,
+    "episodeAt": 1797888454005,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1797538911309-0-img-20261217-235050-832.jpg"
     ],
+    "links": [
+      {
+        "label": "Taxi-E01-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Taxi-E01-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Taxi-e02-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Taxi-e02-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Taxi-E03-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Taxi-E03-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Taxi-e04-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Taxi-e04-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Taxi-E05-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Taxi-E05-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Taxi-E06-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Taxi-E06-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Taxi-E07-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Taxi-E07-480.mp4",
+        "season": 1
+      }
+    ],
     "allowExternalBrowser": false,
-    "desktopMode": false
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   },
   {
     "id": "item_1797539061653",
