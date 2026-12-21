@@ -87662,12 +87662,67 @@
     "description": "سریال نیم رخ \n📌 موضوع: درام | معمایی | جنایی\n📆 سال تولید: ۱۴۰۵ \n📆 سال انتشار: ۱۴۰۵\n\n💎 بازیگران:  مهدی سلطانی، حامد کمیلی، بهاره کیان‌افشار، سیاوش خیرابی، شهروز دل‌افکار، شیدا یوسفی، مهدی رکنی، پونه عاشورپور و ...\n\n👤 کارگردان: رضا شریفی\n\n☑️ خلاصه داستان: «نیم‌رخ» روایتی اجتماعی و پرتعلیق است که در آن روابط پیچیده میان شخصیت‌ها و رازهای پنهان زندگی‌شان به‌تدریج آشکار می‌شود. با پیشروی داستان، مخاطب با ابعاد تازه‌ای از زندگی شخصیت‌ها و اتفاقاتی روبه‌رو می‌شود که مسیر روایت را تغییر می‌دهد.",
     "url": "",
     "addedAt": 1797538466202,
+    "episodeAt": 1797882541749,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1797538463081-0-img-20261217-234327-789.jpg"
     ],
+    "links": [
+      {
+        "label": "NimRokh-E01-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E01-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E02-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E02-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E03.480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E03.480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E04-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E04-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E05-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E05-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E06-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E06-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E07-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E07-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E08-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E08-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E09-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E09-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "NimRokh-E10-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/NimRokh-E10-480.mp4",
+        "season": 1
+      }
+    ],
     "allowExternalBrowser": false,
-    "desktopMode": false
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   },
   {
     "id": "item_1797538617436",
