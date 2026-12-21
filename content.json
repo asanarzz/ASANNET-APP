@@ -87543,12 +87543,107 @@
     "description": "سریال مرداب\n\nژانر: درام معمایی \nسال تولید: 1401 \nسال انتشار: 1402\n\nبازیگران: شهرام حقیقت‌دوست، پانته‌آ پناهی‌ها، حامد کمیلی، امیر جعفری، مهدی هاشمی، ستاره پسیانی، مجتبی پیرزاده، الهام اخوان، یسنا میرطهماسب، الیکا ناصری، محمود نظرعلیان، آرش ظلی‌پور، صفر محمدی، مجید پتکی و... \n\nکارگردان: برزو نیک‌نژاد\n\nخلاصه داستان:آدم‌های كوچيک رد پاشون هم كوچيكه براي همين راحت‌تر پاك ميشه...",
     "url": "",
     "addedAt": 1797538369284,
+    "episodeAt": 1797876070890,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1797538365307-0-img-20261217-234144-907.jpg"
     ],
+    "links": [
+      {
+        "label": "480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-E01-480p.mp4",
+        "season": 1
+      },
+      {
+        "label": "480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-e02-480p.mp4",
+        "season": 1
+      },
+      {
+        "label": "TheMarsh_S1E3-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/TheMarsh_S1E3-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Mordab-E04-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-E04-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Mordab-E05-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-E05-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "TheMarsh_S1E6-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/TheMarsh_S1E6-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "TheMarsh_S1E7-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/TheMarsh_S1E7-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "TheMarsh_S1E8-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/TheMarsh_S1E8-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "TheMarsh_S1E9-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/TheMarsh_S1E9-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "TheMarsh_S1E10-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/TheMarsh_S1E10-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-E11-480p.mp4",
+        "season": 1
+      },
+      {
+        "label": "480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-E12-480p.mp4",
+        "season": 1
+      },
+      {
+        "label": "mordab-s01-e13-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/mordab-s01-e13-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-E14-480p.mp4",
+        "season": 1
+      },
+      {
+        "label": "TheMarsh_S1E15-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/TheMarsh_S1E15-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-E16-480p.mp4",
+        "season": 1
+      },
+      {
+        "label": "TheMarsh_S1E17-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/TheMarsh_S1E17-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "480p",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mordab-E18-480p.mp4",
+        "season": 1
+      }
+    ],
     "allowExternalBrowser": false,
-    "desktopMode": false
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   },
   {
     "id": "item_1797538466202",
