@@ -87958,5 +87958,15 @@
     "section": "مالی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797979049225",
+    "type": "link",
+    "title": "نوبیتکس",
+    "description": "صرافی ارز دیجیتال",
+    "url": "https://nobitex.ir/login/",
+    "section": "مالی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
