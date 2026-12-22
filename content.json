@@ -87988,5 +87988,15 @@
     "section": "کاربردی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797979451784",
+    "type": "link",
+    "title": "ایرانسل من",
+    "description": "",
+    "url": "https://my.irancell.ir/sessions/add",
+    "section": "کاربردی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
