@@ -1,1 +1,12 @@
-{"id":"com.kafinet.asannet.tv","version":"0.2.0","vendor":"AsanNet","type":"web","main":"index.html","title":"آسان نت","icon":"icon.png","largeIcon":"large.png","resolution":"1920x1080","disableBackHistoryAPI":true}
+{
+  "id": "com.kafinet.asannet.tv",
+  "version": "0.2.1",
+  "vendor": "AsanNet",
+  "type": "web",
+  "main": "index.html",
+  "title": "آسان نت",
+  "icon": "icon.png",
+  "largeIcon": "large.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}
