@@ -87938,5 +87938,15 @@
     ],
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797978768967",
+    "type": "link",
+    "title": "کارگزاری مفید",
+    "description": "",
+    "url": "https://login.emofid.com/Login",
+    "section": "مالی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
