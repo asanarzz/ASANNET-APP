@@ -87998,5 +87998,25 @@
     "section": "کاربردی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797979556109",
+    "type": "link",
+    "title": "مخابرات من",
+    "description": "",
+    "url": "https://my.tci.ir/home",
+    "section": "کاربردی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
+  },
+  {
+    "id": "item_1797979570577",
+    "type": "link",
+    "title": "مخابرات من",
+    "description": "",
+    "url": "https://my.tci.ir/home",
+    "section": "کاربردی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
