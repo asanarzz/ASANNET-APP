@@ -87968,5 +87968,15 @@
     "section": "مالی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797979236453",
+    "type": "link",
+    "title": "دیوار",
+    "description": "",
+    "url": "https://divar.ir/user",
+    "section": "کاربردی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
