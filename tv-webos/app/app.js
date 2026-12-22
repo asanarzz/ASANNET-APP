@@ -350,7 +350,7 @@ function login(){
       else d.msg.textContent=LE[o.status||o.error]||'ورود انجام نشد: '+(o.status||o.error);
     });
   });
-  dlg.inputs[1].type='password';dlg.done=dlg.close;dlg.close=function(){window.close()};
+  dlg.inputs[1].type='password';var fp=el('span','فراموشی رمز',dlg.msg.parentNode);fp.onclick=function(){dlg.done();recover()};var rg=el('span','ثبت‌نام',dlg.msg.parentNode);rg.onclick=function(){var x=dlg;x.done();register()};dlg.done=dlg.close;dlg.close=function(){window.close()};
 }
 var play3=play;
 play=function(url,title,type){
@@ -445,6 +445,192 @@ document.onkeydown=function(ev){
 var wheel=document.onmousewheel;
 document.onmousewheel=function(ev){if(web_)web_.body.scrollTop-=ev.wheelDelta;else wheel(ev)};
 css.textContent+='#w{position:fixed;top:0;left:0;width:1920px;height:1080px;background:#F4F5FB;z-index:5}#w p{margin:0;height:90px;line-height:90px;background:#4F46E5;color:#fff;font-size:32px;white-space:nowrap;overflow:hidden}#w span{display:inline-block;margin:0 14px;padding:0 24px;line-height:64px;background:rgba(0,0,0,.25);border-radius:14px}#w>div{height:990px;overflow:auto;text-align:center}#w iframe{width:100%;height:100%;border:0;background:#fff}#q input{margin:14px auto}';
+var open4=open;
+open=function(e){
+  var i=e&&e.item;
+  if(i&&!i.locked&&i.images.length&&i.type!=='video'&&i.type!=='music'){
+    queue=list;qi=list.indexOf(e);
+    if(i.images.length===1)return picture(i.images[0],i.title);
+    return push({kind:'detail2',title:i.title,list:i.images.map(function(u,k){return {title:'تصویر '+(k+1),img:u,url:u,type:'image'}})});
+  }
+  open4(e);
+};
+function picture(u,title){message(title);el('img','',v).src=abs(u);v.firstChild.style.bottom='20px'}
+var back=el('div','➜',document.body);back.id='bk';
+back.onclick=function(){if(v.style.display==='block')close();else if(stack.length>1){stack.pop();render()}};
+setInterval(function(){back.style.display=stack.length>1||v.style.display==='block'?'block':'none'},200);
+var MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],events=null;
+function calendar(){
+  var off=0,w=shell('',[['ماه قبل',function(){go(-1)}],['ماه بعد',function(){go(1)}]]);
+  function day(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
+  function parts(d){return jalali(d).split('/').map(Number)}
+  function draw(){
+    var today=new Date(),first=day(today,1-parts(today)[2]),k;
+    for(k=0;k<Math.abs(off);k++){first=off>0?day(first,32):day(first,-1);first=day(first,1-parts(first)[2])}
+    var p=parts(first),todayJ=jalali(today),list_=[];w.body.innerHTML='';w.info.textContent=MONTHS[p[1]-1]+' '+p[0];
+    var grid=el('div','',w.body);grid.id='cal';
+    ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'].forEach(function(n){el('b',n,grid)});
+    for(k=0;k<(first.getDay()+1)%7;k++)el('i','',grid);
+    for(var d=first;parts(d)[1]===p[1];d=day(d,1)){
+      var j=parts(d)[2],ev=(events&&events.shamsi||[]).filter(function(x){return x.m===p[1]&&x.d===j});
+      var c=el('i',String(j),grid);el('small',String(d.getDate()),c);
+      if(d.getDay()===5||ev.some(function(x){return x.h}))c.className='off';
+      if(jalali(d)===todayJ)c.className+=' now';
+      var q=hijri(day(d,read('hoff',0)));(events&&events.hijri||[]).forEach(function(x){if(q&&x.m===q.m&&(x.d===q.d||(x.alt29&&q.d===29&&q.len===29))){ev.push(x);if(x.h)c.className=c.className.replace(/^(?!off)/,'off ')}});
+      ev.forEach(function(x){list_.push(j+' '+MONTHS[p[1]-1]+': '+x.t)});
+    }
+    el('p',list_.join('  •  '),w.body).id='ev';
+  }
+  function go(n){off+=n;draw()}
+  w.go=go;draw();
+  if(!events){var r=new XMLHttpRequest();r.open('GET',BASE+'app/src/main/assets/calendar_events.json');r.onload=function(){try{events=JSON.parse(r.responseText);if(web_===w)draw()}catch(e){}};r.send()}
+}
+dateBox.onclick=calendar;
+css.textContent+='#bk{display:none;position:fixed;left:420px;top:40px;width:90px;height:80px;line-height:76px;text-align:center;font-size:56px;color:#fff;background:rgba(0,0,0,.45);border-radius:20px;transform:scaleX(-1);-webkit-transform:scaleX(-1);z-index:4}#cal{width:1610px;margin:10px auto;overflow:hidden}#cal b,#cal i{float:right;width:222px;margin:3px;border-radius:14px;font-style:normal}#cal b{height:50px;line-height:50px;font-size:28px}#cal i{height:100px;background:#fff;font-size:44px;line-height:64px}#cal i:empty{background:none}#cal small{display:block;font-size:22px;line-height:28px;color:#6B7280}#cal .off{color:#E53935}#cal .now{background:#4F46E5;color:#fff}#ev{height:auto!important;line-height:1.7!important;background:none!important;color:#1E1B2E!important;white-space:normal!important;font-size:28px!important;padding:0 40px}';
+function hdr(){return {apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'}}
+function http(method,path,body,cb,extra){
+  var r=new XMLHttpRequest(),h=hdr(),k;r.open(method,SB+path);for(k in extra)h[k]=extra[k];for(k in h)r.setRequestHeader(k,h[k]);
+  r.onload=function(){var o=null;try{o=JSON.parse(r.responseText)}catch(e){}cb(r.status<300,o)};r.onerror=function(){cb(false,null)};r.send(body?JSON.stringify(body):null);
+}
+function sha256(str){
+  var K=[],H=[],n=2,c=0,i,j;function f(x){return (x-Math.floor(x))*4294967296|0}
+  while(c<64){for(i=2;i*i<=n&&n%i;i++);if(i*i>n){if(c<8)H[c]=f(Math.pow(n,.5));K[c++]=f(Math.pow(n,1/3))}n++}
+  var b=[];for(i=0;i<str.length;i++)b.push(str.charCodeAt(i));var len=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+  for(i=7;i>=0;i--)b.push(i>3?0:(len>>>(i*8))&255);
+  function R(x,y){return (x>>>y)|(x<<(32-y))}
+  for(j=0;j<b.length;j+=64){
+    var w=[],a=H.slice(0);
+    for(i=0;i<64;i++){
+      w[i]=i<16?(b[j+4*i]<<24|b[j+4*i+1]<<16|b[j+4*i+2]<<8|b[j+4*i+3]):(w[i-16]+(R(w[i-15],7)^R(w[i-15],18)^(w[i-15]>>>3))+w[i-7]+(R(w[i-2],17)^R(w[i-2],19)^(w[i-2]>>>10)))|0;
+      var e=a[4],t1=(a[7]+(R(e,6)^R(e,11)^R(e,25))+((e&a[5])^(~e&a[6]))+K[i]+w[i])|0,t2=((R(a[0],2)^R(a[0],13)^R(a[0],22))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;
+      a.pop();a.unshift((t1+t2)|0);a[4]=(a[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;
+  }
+  return H.map(function(x){return ('0000000'+(x>>>0).toString(16)).slice(-8)}).join('');
+}
+var stats={};
+http('GET','/rest/v1/rating_stats?select=item_id,avg_score,votes',null,function(ok,a){if(ok&&a)a.forEach(function(x){stats[x.item_id]=x})});
+function rate(i){
+  form('امتیاز شما به «'+i.title+'» از ۱ تا ۱۰',[['۱ تا ۱۰']],function(a){
+    var d=dlg,n=parseInt(a[0].replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}),10);if(!(n>=1&&n<=10))return void(d.msg.textContent='عدد ۱ تا ۱۰ بنویسید');
+    http('POST','/rest/v1/ratings?on_conflict=item_id,voter_id',{item_id:i.id,voter_id:sha256('kafinet-rating:'+read('nc','')),score:n},function(ok){
+      if(ok){d.close();message('امتیاز ثبت شد')}else d.msg.textContent='ثبت نشد';
+    },{Prefer:'resolution=merge-duplicates,return=minimal'});
+  });
+}
+function register(){
+  form('ثبت‌نام در آسان نت',[['نام'],['نام خانوادگی'],['شماره موبایل'],['ایمیل'],['رمز عبور']],function(a){
+    var d=dlg;d.msg.textContent='در حال ارسال کد…';
+    http('POST','/functions/v1/auth-mail',{action:'code',email:a[3],purpose:'register'},function(ok){
+      if(dlg!==d)return;if(!ok)return void(d.msg.textContent='کد ارسال نشد');d.done();
+      form('کدی که به ایمیل آمد',[['کد تأیید']],function(c){
+        var q=dlg;rpc('register_user',{p_first_name:a[0],p_last_name:a[1],p_phone:a[2],p_email:a[3],p_code:c[0],p_password:a[4],p_photo_url:'',p_device_id:owner()},function(o){
+          if(o.status==='ok'){save('nc',a[2]);save('session',o.token);q.close()}else q.msg.textContent='ثبت‌نام نشد: '+(o.status||o.error);
+        });
+      });
+      dlg.done=dlg.close;dlg.close=function(){dlg.done();login()};
+    });
+  });
+  dlg.done=dlg.close;dlg.close=function(){dlg.done();login()};
+}
+function support(){
+  var w=shell('پشتیبانی',[['✎ پیام جدید',write]]);
+  function show(){rpc('support_fetch',{p_token:owner()},function(a){if(web_!==w||!a.forEach)return;w.body.innerHTML='';a.forEach(function(m){el('h2',(m.sender==='user'?'شما: ':'پشتیبانی: ')+(m.message||'(پیوست)'),w.body)});if(!a.length)el('h2','هنوز پیامی نیست',w.body);w.body.scrollTop=w.body.scrollHeight})}
+  function write(){form('پیام به پشتیبانی',[['متن پیام']],function(a){if(!a[0])return;dlg.close();rpc('support_send',{p_token:owner(),p_message:a[0],p_attachment_url:null,p_attachment_type:null,p_attachment_name:null},show)})}
+  show();
+}
+var ent5=entries;
+entries=function(view){
+  if(view.kind==='menu')return [['درباره آسان‌نت و راه‌های ارتباطی','about'],['پیام به پشتیبانی','support'],['به‌روزرسانی برنامه','update'],['معرفی برنامه به دوستان','share'],['خروج از حساب','logout']].map(function(a){return {title:a[0],menu:a[1],cls:' row'}});
+  var out=ent5(view);
+  if(view.kind==='detail'&&view.info.type==='video'){var st=stats[view.info.id];out=[{title:(st?'★ '+Number(st.avg_score).toFixed(1)+' ('+st.votes+' رأی) — ':'')+'امتیاز دادن',rate:view.info,cls:' row'}].concat(out)}
+  return out;
+};
+var open5=open;
+open=function(e){
+  if(e&&e.rate)return rate(e.rate);
+  if(e&&e.menu){
+    if(e.menu==='about')return about();if(e.menu==='support')return support();if(e.menu==='update')return location.reload();
+    if(e.menu==='share')return message('آسان نت را از این آدرس بگیرید:\nasanarzz.github.io/ASANNET-APP/apk/latest.apk');
+    save('session','');return location.reload();
+  }
+  open5(e);
+};
+var mb=el('div','☰',document.body);mb.id='mb';mb.onclick=function(){if(stack[stack.length-1].kind==='home'&&!dlg)push({kind:'menu',title:'منو'})};
+setInterval(function(){mb.style.display=stack.length===1&&v.style.display!=='block'?'block':'none'},200);
+css.textContent+='#mb{position:fixed;left:420px;top:40px;width:90px;height:80px;line-height:76px;text-align:center;font-size:56px;color:#fff;cursor:pointer;z-index:4}#w h2{font-size:34px;background:#fff;margin:12px 200px;padding:14px;border-radius:18px}#q{overflow:auto}';
+var HS=20089,HM=7,HL='100100101110101010010110110101001010110110101001010110111001001101101100100101101101010010101101101010010110101101001010101';
+function hijri(d){var n=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5-HS,m=0,len;if(n<0)return;while(m<HL.length){len=29+(+HL[m]);if(n<len)return {m:(HM-1+m)%12+1,d:n+1,len:len};n-=len;m++}}
+function ads(){
+  var view={kind:'polls',title:'تبلیغات کاربران',list:[]};push(view);
+  http('GET','/rest/v1/ads_public?select=*&order=created_at.desc&limit=300',null,function(ok,a){
+    if(!ok||!a)return message('تبلیغات دریافت نشد');
+    view.list=a.map(function(x){var im=x.images||[];return {title:x.title,sub:(x.price?x.price+' • ':'')+(x.city||''),img:im[0],ad:x}});
+    if(stack[stack.length-1]===view)render();
+  });
+}
+function showAd(x){
+  var list_=[{title:'قیمت: '+(x.price||'توافقی')+' • '+(x.city||''),cls:' row'},{title:'فروشنده: '+(x.seller_name||'')+(x.phone?' • '+x.phone:'')+(x.eitaa_id?' • ایتا: '+x.eitaa_id:''),cls:' row'}];
+  (x.images||[]).forEach(function(u,k){list_.push({title:'تصویر '+(k+1),img:u,url:u,type:'image'})});
+  push({kind:'detail',title:x.title,info:{type:'ad',images:x.images||[],desc:x.description,links:[]},list:list_});
+}
+var ent6=entries;entries=function(view){if(view.info&&view.info.type==='ad')return view.list;return ent6(view)};
+var open6=open;
+open=function(e){
+  if(e&&e.go&&e.go.type==='banner'&&!e.go.path)return ads();
+  if(e&&e.ad)return showAd(e.ad);
+  var w=stack[stack.length-1];if(e&&w.info&&w.info.type==='ad'&&!e.url)return;
+  open6(e);
+};
+function recover(){
+  function back(f){dlg.done=dlg.close;dlg.close=function(){dlg.done();f()}}
+  form('بازیابی رمز',[['ایمیل حساب']],function(a){
+    var d=dlg;d.msg.textContent='در حال ارسال کد…';
+    http('POST','/functions/v1/auth-mail',{action:'code',email:a[0],purpose:'reset'},function(ok){
+      if(dlg!==d)return;if(!ok)return void(d.msg.textContent='کد ارسال نشد');d.done();
+      form('رمز جدید',[['کد ایمیل'],['رمز جدید']],function(c){
+        var q=dlg;rpc('reset_password_by_email',{p_email:a[0],p_code:c[0],p_new_password:c[1]},function(o){if(o.status==='ok')q.done();else q.msg.textContent='انجام نشد: '+(o.status||o.error);if(o.status==='ok')login()});
+      });
+      dlg.inputs[1].type='password';back(login);
+    });
+  });
+  back(login);
+}
+var ent7=entries;
+entries=function(view){
+  if(view.kind==='settings'){var h=read('hoff',0);return [{title:'تنظیم تاریخ قمری: '+(h>0?'+':'')+h+' روز (برای تغییر بزنید)',set:'hoff',cls:' row'},{title:'پاک کردن علاقه‌مندی‌ها',set:'fav',cls:' row'},{title:'پاک کردن محل ادامهٔ فیلم‌ها',set:'pos',cls:' row'}]}
+  var out=ent7(view);
+  if(view.kind==='menu')out=[{title:'تنظیمات',set:'open',cls:' row'}].concat(out);
+  return out;
+};
+var poll0=poll;
+poll=function(code,replace){
+  poll0(code,replace);
+  rpc('my_polls',{p_token:owner()},function(a){
+    var w=stack[stack.length-1];
+    if(!a.some||w.code!==code||!a.some(function(p){return p.code===code})||w.owned)return;
+    w.owned=1;w.list.push({title:'پایان دادن به رأی‌گیری',manage:'close_poll',cls:' row'},{title:'حذف نظرسنجی',manage:'delete_poll',cls:' row'});w.cur=cur;render();
+  });
+};
+var open7=open;
+open=function(e){
+  if(e&&e.set){
+    if(e.set==='open')return push({kind:'settings',title:'تنظیمات'});
+    if(e.set==='hoff'){var h=read('hoff',0)+1;save('hoff',h>2?-2:h)}else{save(e.set,e.set==='fav'?[]:{});return message('پاک شد')}
+    stack[stack.length-1].cur=cur;return render();
+  }
+  if(e&&e.manage){
+    var w=stack[stack.length-1];
+    if(e.manage==='delete_poll'&&!e.sure){e.sure=1;e.title='برای حذف قطعی دوباره بزنید';w.cur=cur;return render()}
+    return rpc(e.manage,{p_code:w.code,p_token:owner()},function(o){
+      if(o!==true&&o!=='true')return message('انجام نشد');
+      if(e.manage==='close_poll')return poll(w.code,true);
+      stack.pop();stack.pop();polls();
+    });
+  }
+  open7(e);
+};
 load();
 })();
 (function(){
