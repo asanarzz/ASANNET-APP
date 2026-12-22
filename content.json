@@ -87948,5 +87948,15 @@
     "section": "مالی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797978883864",
+    "type": "link",
+    "title": "ایزی تریدر",
+    "description": "",
+    "url": "https://login.emofid.com/Login?ReturnUrl=%2Fconnect%2Fauthorize%2Fcallback%3Fclient_id%3Deasy_pkce%26redirect_uri%3Dhttps%253A%252F%252Fd.easytrader.ir%252Fauth-callback%26response_type%3Dcode%26scope%3Deasy2_api%2520mts_api%2520openid%2520profile%2520login_delegation-api%26state%3Df778b1220bec479c984e0f93c295c458%26code_challenge%3DT1p399j3-8UQqs1Vb9PUHCaOTG2w8-Dm3F3GOUrvJoQ%26code_challenge_method%3DS256",
+    "section": "مالی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
