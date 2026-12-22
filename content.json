@@ -88028,5 +88028,15 @@
     "section": "کاربردی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797979859200",
+    "type": "link",
+    "title": "دیجی کالا",
+    "description": "",
+    "url": "https://auth.digikala.com/realms/dk-group/protocol/openid-connect/auth?client_id=digikala-web-public&redirect_uri=https%3A%2F%2Fwww.digikala.com%2Fsso-redirect%2F%3Fback-url%3D%252Fprofile%252F&state=4f389121-9969-4b39-80be-318a07d257c2&response_mode=fragment&response_type=code&scope=openid&nonce=59078a14-53b2-43e7-bca2-7130187ccfd9&code_challenge=n_K49c-pZ4NDngbiXhSBTdMN3-nj0vpJQRDfWxa96_4&code_challenge_method=S256",
+    "section": "کاربردی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
