@@ -88375,5 +88375,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051001_1201",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 12:01",
+    "description": "سه‌شنبه 1 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3OTI4MjgxLCJpIjpbWyJ1c2QiLDI5MDQ5NV0sWyIxOGF5YXIiLDI1MDAwNTQ4XSxbInNla2tlaCIsMjUxOTAwXSxbImJhaGFyIiwyNDkzMzhdLFsibmltIiwxMzEwMDBdLFsicm9iIiw3MTUwMF0sWyJ1c2RfYnRjIiwxMzA3NzMxNzk5M10sWyJ1c2RfZXRoIiw0MjIxMjQwOTRdLFsidXNkX3VzZHQiLDI5Mjg5Ml1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
