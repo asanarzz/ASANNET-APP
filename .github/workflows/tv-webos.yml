@@ -1,0 +1,14 @@
+name: Build webOS TV IPK
+on:
+  push:
+    paths: ['tv-webos/**', '.github/workflows/tv-webos.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g @webosose/ares-cli@2.4.0
+      - run: ares-package tv-webos/app -o out --no-minify
+      - uses: actions/upload-artifact@v4
+        with: { name: asannet-tv-ipk, path: out/*.ipk }
