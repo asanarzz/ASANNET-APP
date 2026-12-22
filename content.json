@@ -87978,5 +87978,15 @@
     "section": "کاربردی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797979326529",
+    "type": "link",
+    "title": "شیپور",
+    "description": "",
+    "url": "https://www.sheypoor.com/session?returnUrl=https%3A%2F%2Fwww.sheypoor.com%2Fsession%2FmyAccount",
+    "section": "کاربردی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
