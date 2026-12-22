@@ -88048,5 +88048,15 @@
     "section": "کاربردی",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1797980476742",
+    "type": "software",
+    "title": "اسنپ",
+    "description": "",
+    "url": "https://app.snapp.taxi/login",
+    "section": "کاربردی",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
