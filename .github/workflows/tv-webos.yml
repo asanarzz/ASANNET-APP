@@ -1,14 +1,40 @@
 name: Build webOS TV IPK
 on:
   push:
+    branches: [main]
     paths: ['tv-webos/**', '.github/workflows/tv-webos.yml']
   workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tv-webos
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Bump version
+        run: |
+          python3 - <<'PY'
+          import json
+          p='tv-webos/app/appinfo.json'
+          info=json.load(open(p,encoding='utf-8'))
+          a,b,c=map(int,info['version'].split('.'))
+          n=a*100+b*10+c+1
+          info['version']=f'{n//100}.{n//10%10}.{n%10}'
+          json.dump(info,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          json.dump({'version':info['version']},open('tv-webos/app/version.json','w'))
+          PY
       - run: npm i -g @webosose/ares-cli@2.4.0
       - run: ares-package tv-webos/app -o out --no-minify
+      - name: Save new version
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add tv-webos/app/appinfo.json tv-webos/app/version.json
+          git commit -m "TV version bump"
+          git pull --rebase
+          git push
       - uses: actions/upload-artifact@v4
         with: { name: asannet-tv-ipk, path: out/*.ipk }
