@@ -88355,5 +88355,15 @@
       "https://static.jaaar.com/assets/images/pishkhan/1405/10/1/861dc9bd.jpg",
       "https://static.jaaar.com/assets/images/pishkhan/1405/10/1/884ce4bb.jpg"
     ]
+  },
+  {
+    "id": "item_priceauto_14051001_0800",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 08:00",
+    "description": "سه‌شنبه 1 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk3OTEzODQ5LCJpIjpbWyJ1c2QiLDI4OTk5NV0sWyIxOGF5YXIiLDI1MTM5MDk3XSxbInNla2tlaCIsMjUyMTE1XSxbImJhaGFyIiwyNDUyMDBdLFsibmltIiwxMzA2MTVdLFsicm9iIiw3MTY3MF0sWyJ1c2RfYnRjIiwxMzI5NDcxNjM3N10sWyJ1c2RfZXRoIiw0MzY1NzI5NzNdLFsidXNkX3VzZHQiLDI5MDY5NF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
