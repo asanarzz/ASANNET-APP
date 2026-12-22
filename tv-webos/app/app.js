@@ -43,7 +43,7 @@ function parse(data){
     if(o.type==='home_banner'){var im=(o.images||[])[0]||o.url;if(im)banners.push(im);return}
     var links=(o.links||[]).filter(function(l){return l.url});
     var sec=String(o.section||'').split('/').map(function(s){return s.trim()}).filter(Boolean).join('/');
-    function add(title,url,ls){out.push({type:NAMES[o.type]?o.type:'link',title:title||'بدون عنوان',desc:o.description||'',url:url||'',links:ls,images:o.images||[],sec:sec,locked:o.locked,pin:o.pinned})}
+    function add(title,url,ls){out.push({id:o.id,type:NAMES[o.type]?o.type:'link',title:title||'بدون عنوان',desc:o.description||'',url:url||'',links:ls,images:o.images||[],sec:sec,locked:o.locked,pin:o.pinned})}
     if(/^(video|tv|radio|banner)$/.test(o.type)||o.locked||!links.length)add(o.title,o.url,links);
     else{if(o.url)add(o.title,o.url,[]);links.forEach(function(l){add(l.label||o.title,l.url,[])})}
   });
@@ -166,7 +166,7 @@ document.onkeydown=function(ev){
       if(k===415)player.play();else if(k===19)player.pause();
       else if(k===417)seek(30);else if(k===412)seek(-30);
       else if(k===13){if(shownBar)btns[bi].run();else toggle()}
-      else if(k===37||k===39){if(shownBar)select(Math.max(0,Math.min(3,bi+(k===39?1:-1))));else seek(k===39?30:-30)}
+      else if(k===37||k===39){if(shownBar)select(Math.max(0,Math.min(btns.length-1,bi+(k===39?1:-1))));else seek(k===39?30:-30)}
       else if(k===38||k===40)controls();
       if(k===413)close();
     }
@@ -189,6 +189,121 @@ function load(){
   x.onload=function(){try{if(x.status!==200)throw 0;items=parse(JSON.parse(x.responseText))}catch(e){return fail()}stack=[{kind:'home',title:'آسان نت'}];render()};
   x.onerror=x.ontimeout=fail;x.send();
 }
+
+var SB='https://ceqkbqcohkflvzlhylij.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlcWticWNvaGtmbHZ6bGh5bGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxNjE5NTQsImV4cCI6MjEwMjczNzk1NH0.KS1I4ANp3UiGsd5yOeDVR426Km9_yEFimtzTn1iyaMs',dlg=null,queue=[],qi=0;
+function read(k,d){try{return JSON.parse(localStorage.getItem('asn_'+k))||d}catch(e){return d}}
+function save(k,val){try{localStorage.setItem('asn_'+k,JSON.stringify(val))}catch(e){}}
+function key(i){return i.id+'|'+i.title+'|'+i.url}
+function card(i){return {title:i.title,sub:i.locked?'🔒 قفل':i.desc,img:i.images[0]||(isImg(i.url)?i.url:''),item:i}}
+function form(title,fields,done){
+  var box=el('div','',document.body);box.id='q';el('div',title,box);
+  var inputs=fields.map(function(f){var n=el('input','',box);n.placeholder=f[0];n.value=f[1]||'';return n});
+  var ok=el('span','تأیید',box),no=el('span','انصراف',box),msg=el('p','',box);
+  dlg={at:0,inputs:inputs,msg:msg,close:function(){document.body.removeChild(box);dlg=null},
+    ok:function(){done(inputs.map(function(n){return n.value.trim()}))}};
+  ok.onclick=function(){dlg.ok()};no.onclick=function(){dlg.close()};inputs[0].focus();
+}
+var ERR={bad_token:'توکن درست نیست',invalid:'توکن درست نیست',expired:'مهلت توکن تمام شده',not_found:'توکن پیدا نشد',device_mismatch:'این توکن روی دستگاه دیگری فعال شده',device_limit:'تعداد دستگاه‌های این توکن پر شده'};
+function rpc(fn,body,cb){
+  var r=new XMLHttpRequest();r.open('POST',SB+'/rest/v1/rpc/'+fn);r.timeout=15000;
+  r.setRequestHeader('apikey',KEY);r.setRequestHeader('Authorization','Bearer '+KEY);r.setRequestHeader('Content-Type','application/json');
+  r.onload=function(){var o=null;try{o=JSON.parse(r.responseText)}catch(e){}cb(r.status<300&&o?o:{error:'server'})};
+  r.onerror=r.ontimeout=function(){cb({error:'network'})};r.send(JSON.stringify(body));
+}
+function unlock(i){
+  var dev=read('dev','');if(!dev){dev=(Date.now().toString(16)+Math.random().toString(16).slice(2)+'00000000000000000000').slice(0,32);save('dev',dev)}
+  function granted(p){
+    var c={};for(var k in i)c[k]=i[k];c.locked=false;c.url=p.url||'';
+    c.links=(p.links||[]).filter(function(l){return l.url});if(p.images&&p.images.length)c.images=p.images;
+    baseOpen({item:c});
+  }
+  function ask(){
+    form('باز کردن «'+i.title+'»',[['کد ملی حساب شما',read('nc','')],['توکن']],function(a){
+      var d=dlg;d.msg.textContent='در حال بررسی…';
+      rpc('lock_redeem',{p_item_id:i.id,p_token:a[1],p_national_code:a[0],p_device_id:dev},function(o){
+        if(dlg!==d)return;
+        if(o.ok){save('nc',a[0]);d.close();granted(o.payload||{})}else d.msg.textContent=ERR[o.error]||'باز نشد: '+(o.error||'خطا');
+      });
+    });
+  }
+  var nc=read('nc','');if(!nc)return ask();
+  message('در حال بررسی دسترسی…');
+  rpc('lock_get',{p_item_id:i.id,p_national_code:nc,p_device_id:dev},function(o){
+    if(v.style.display!=='block')return;close();if(o.ok)granted(o.payload||{});else ask();
+  });
+}
+var baseEntries=entries;
+entries=function(view){
+  if(view.kind==='home')return baseEntries(view).concat([['⌕','جستجو','search'],['★','علاقه‌مندی‌ها','fav'],['i','درباره ما','about']].map(function(a){return {title:a[1],icon:a[0],act:a[2]}}));
+  if(view.kind==='fav'){var f=read('fav',[]);return items.filter(function(i){return f.indexOf(key(i))>=0}).map(card)}
+  if(view.kind==='search')return items.filter(function(i){return norm(i.title).indexOf(view.q)>=0}).slice(0,200).map(card);
+  return baseEntries(view);
+};
+function norm(t){return String(t).toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک')}
+function about(){
+  var r=new XMLHttpRequest();r.open('GET',BASE+'contacts.json?t='+Date.now());
+  function show(a){message('آسان نت\nبا آسان نت کافی نت تو جیبته\n\n'+a.map(function(c){return ({eitaa:'ایتا',telegram:'تلگرام',phone:'تلفن',instagram:'اینستاگرام'}[c.type]||c.type)+': '+c.value}).join('\n'));v.firstChild.style.bottom='300px'}
+  r.onload=function(){try{show(JSON.parse(r.responseText))}catch(e){show([{type:'eitaa',value:'ASAN_NETT'}])}};
+  r.onerror=function(){show([{type:'eitaa',value:'ASAN_NETT'}])};r.send();
+}
+var baseOpen=open;
+open=function(e){
+  if(!e)return;
+  if(e.act==='search')return form('جستجو',[['نام فیلم، شبکه، آهنگ…']],function(a){if(a[0]){dlg.close();push({kind:'search',title:'جستجو: '+a[0],q:norm(a[0])})}});
+  if(e.act==='fav')return push({kind:'fav',title:'علاقه‌مندی‌ها'});
+  if(e.act==='about')return about();
+  if(!e.go&&!e.retry){queue=list;qi=list.indexOf(e)}
+  if(e.item&&e.item.locked)return unlock(e.item);
+  baseOpen(e);
+};
+function step(d){
+  var n=qi+d;while(queue[n]&&(queue[n].go||queue[n].act))n+=d;
+  if(!queue[n])return;var q=queue;close();qi=n;if(q===list)focus(n);
+  var e=q[n];if(e.item&&e.item.locked)unlock(e.item);else baseOpen(e);
+  queue=q;
+}
+var basePlay=play;
+play=function(url,title,type){
+  basePlay(url,title,type);if(!player)return;
+  [['قبلی',function(){step(-1)}],['بعدی',function(){step(1)}]].forEach(function(b){
+    var k=btns.length,n=el('span',b[0],bar);n.run=b[1];n.onclick=b[1];n.onmouseover=function(){select(k)};btns.push(n);bar.insertBefore(n,timeEl);
+  });
+  var p=player,id=abs(url),pos=read('pos',{}),resume=type==='video'?pos[id]:0,last=0;
+  p.addEventListener('timeupdate',function(){
+    var d=p.duration,t=p.currentTime;if(type!=='video'||!isFinite(d)||d<60)return;
+    if(resume){var r=resume;resume=0;if(r<d-30){p.currentTime=r;return}}
+    if(Math.abs(t-last)<5)return;last=t;
+    var all=read('pos',{});if(t>d-30)delete all[id];else if(t>10)all[id]=Math.floor(t);save('pos',all);
+  });
+};
+var baseMore=more;
+more=function(){
+  var from=shown;baseMore();
+  for(var n=from;n<shown;n++)(function(e,d){
+    if(e.icon){var ic=el('div',e.icon);ic.className='ic';d.insertBefore(ic,d.firstChild)}
+    if(!e.item)return;
+    var st=el('b','★',d);if(read('fav',[]).indexOf(key(e.item))>=0)st.className='on';
+    st.onclick=function(ev){ev.stopPropagation();fav(e,st)};
+  })(list[n],T[n]);
+};
+function fav(e,st){
+  if(!e||!e.item)return;var f=read('fav',[]),k=key(e.item),at=f.indexOf(k);
+  if(at<0)f.push(k);else f.splice(at,1);save('fav',f);st.className=at<0?'on':'';
+}
+var baseKey=document.onkeydown;
+document.onkeydown=function(ev){
+  var k=ev.keyCode;
+  if(dlg){
+    if(k===461||k===27){ev.preventDefault();dlg.close()}
+    else if(k===38||k===40){ev.preventDefault();dlg.at=Math.max(0,Math.min(dlg.inputs.length-1,dlg.at+(k===40?1:-1)));dlg.inputs[dlg.at].focus()}
+    else if(k===13){ev.preventDefault();if(dlg.at<dlg.inputs.length-1)dlg.inputs[++dlg.at].focus();else dlg.ok()}
+    return;
+  }
+  if(player&&(k===33||k===34)){ev.preventDefault();return step(k===33?1:-1)}
+  if(k===403&&v.style.display!=='block'){var st=T[cur]&&T[cur].getElementsByTagName('b')[0];if(st)fav(list[cur],st);return}
+  baseKey(ev);
+};
+css.textContent+='.t{position:relative}.t b{position:absolute;top:6px;left:10px;font-size:50px;color:#D1D5DB}.t b.on{color:#F59E0B}.ic{width:140px;height:140px;margin:4px auto 6px;line-height:140px;font-size:80px;color:#fff;background:#512DA8;border-radius:30px}#c{font-size:28px}#c span{padding:10px 18px;margin:0 6px}#q{position:fixed;top:0;bottom:0;left:0;right:0;background:rgba(16,20,50,.96);color:#fff;text-align:center;font-size:40px;padding-top:80px}#q input{display:block;width:900px;margin:24px auto;font-size:40px;padding:14px;text-align:center}#q span{display:inline-block;margin:10px 20px;padding:14px 50px;background:#4F46E5;border-radius:18px}';
 load();
 })();
 (function(){
