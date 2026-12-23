@@ -309,12 +309,13 @@ entries=function(view){
   if(view.kind!=='detail')return ent2(view);
   var i=view.info,all=(i.url?[{label:'پخش',url:i.url}]:[]).concat(i.links),ss=[];
   i.links.forEach(function(l){if(l.season&&ss.indexOf(l.season)<0)ss.push(l.season)});ss.sort(function(a,b){return b-a});
-  return (ss.length>1?ss.map(function(n){return {title:'فصل '+n,season:n,cls:n===view.s?' tab on':' tab'}}):[])
-    .concat(all.filter(function(l){return ss.length<2||(l.season||0)===view.s||!l.season}).map(function(l){return {title:l.label||'پخش',url:l.url,type:'video',cls:' row'}}));
+  if(ss.length>1&&i.links.some(function(l){return !l.season}))ss.push(0);
+  return (ss.length>1?ss.map(function(n){return {title:n?'فصل '+n:'سایر',season:n,cls:n===view.s?' tab on':' tab'}}):[])
+    .concat(all.filter(function(l){return ss.length<2||(l.season||0)===view.s}).map(function(l){return {title:l.label||'پخش',url:l.url,type:'video',cls:' row'}}));
 };
 var open2=open;
 open=function(e){
-  if(e&&e.season){var w=stack[stack.length-1];w.s=e.season;w.cur=list.indexOf(e);var y=g.scrollTop;render();g.scrollTop=y;return}
+  if(e&&e.season!==undefined){var w=stack[stack.length-1];w.s=e.season;w.cur=list.indexOf(e);var y=g.scrollTop;render();g.scrollTop=y;return}
   open2(e);
 };
 var more2=more;
@@ -544,7 +545,7 @@ var ent5=entries;
 entries=function(view){
   if(view.kind==='menu')return [['درباره آسان‌نت و راه‌های ارتباطی','about'],['پیام به پشتیبانی','support'],['به‌روزرسانی برنامه','update'],['معرفی برنامه به دوستان','share'],['خروج از حساب','logout']].map(function(a){return {title:a[0],menu:a[1],cls:' row'}});
   var out=ent5(view);
-  if(view.kind==='detail'&&view.info.type==='video'){var st=stats[view.info.id];out=[{title:(st?'★ '+Number(st.avg_score).toFixed(1)+' ('+st.votes+' رأی) — ':'')+'امتیاز دادن',rate:view.info,cls:' row'}].concat(out)}
+  if(view.kind==='detail'&&view.info.type==='video'){var st=stats[view.info.id];out=[{title:(st?'★ '+Number(st.avg_score).toFixed(1)+' ('+st.votes+' رأی) — ':'')+'امتیاز دادن',rate:view.info,cls:' rate'}].concat(out)}
   return out;
 };
 var open5=open;
@@ -631,6 +632,36 @@ open=function(e){
   }
   open7(e);
 };
+function season(l){return Number(l.season)>0?Number(l.season):0}
+var VG=['فیلم','سریال','فیلم ایرانی','سریال ایرانی'];
+function group(i){var x=i.sec.trim();return VG.indexOf(x)>0?x:'فیلم'}
+var ent8=entries;
+entries=function(view){
+  if(view.kind==='folder'&&view.type==='video'){
+    if(!view.group)return VG.map(function(n){return {title:n,icon:'▶',group:n,cls:' cat'}});
+    return items.filter(function(i){return i.type==='video'&&group(i)===view.group}).map(card);
+  }
+  if(view.kind==='detail'&&view.info.type==='video'){
+    view.info.links.forEach(function(l){l.season=season(l)});
+    var nums=view.info.links.map(function(l){return l.season}).filter(function(n){return n>0});
+    if(!view.s&&nums.length)view.s=Math.max.apply(null,nums);
+  }
+  return ent8(view);
+};
+var PAGES='https://asanarzz.github.io/ASANNET-APP/';
+var open8=open;
+open=function(e){
+  if(e&&e.group)return push({kind:'folder',type:'video',path:'',group:e.group,title:e.group});
+  var i=e&&e.item;
+  if(i&&!i.locked){
+    var links=(i.url?[i.url]:[]).concat(i.links.map(function(l){return l.url}));
+    var pdf=links.filter(function(u){return /\.pdf/i.test(u)})[0],page=links.filter(function(u){return /\.html?($|[?#])/i.test(u)})[0];
+    if(pdf&&i.type!=='video'&&links.length===1)return openPdf(abs(pdf),i.title);
+    if(page&&i.type!=='video'&&links.length===1){queue=list;qi=list.indexOf(e);var u=/^https?:/i.test(page)?page:PAGES+encodeURI(page);return openWeb(u,i.title)}
+  }
+  open8(e);
+};
+css.textContent+='.t.rate{float:none;clear:both;width:460px;height:70px;margin:14px auto;padding:4px;line-height:50px;font-size:28px;background:#FFF7E0;border-color:#F59E0B;color:#B45309;border-radius:36px}.t.rate b{display:none}.t.cat{width:830px;height:340px;font-size:54px}';
 load();
 })();
 (function(){
