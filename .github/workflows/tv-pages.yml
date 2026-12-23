@@ -1,0 +1,35 @@
+name: Convert pages for TV
+on:
+  push:
+    branches: [main]
+    paths: ['content.json', '**.html', 'tv-webos/convert.js', '.github/workflows/tv-pages.yml']
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: tv-pages
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save @babel/core@7.25.9 @babel/preset-env@7.25.9 core-js-bundle@3.38.1 regenerator-runtime@0.14.1 whatwg-fetch@3.6.20 fast-text-encoding@1.0.6 css-vars-ponyfill@2.4.9
+      - run: node tv-webos/convert.js
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A tv-webos/pages
+          git diff --cached --quiet && exit 0
+          git commit -m "TV pages"
+          git pull --rebase
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds || true
