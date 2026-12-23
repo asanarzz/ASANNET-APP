@@ -121,7 +121,7 @@ function play(url,title,type){
   var p=player=el(sound?'audio':'video','',v),n=0,wait;
   var base=u.replace(/^https?:\/\/stream-\d+\.zeno\.fm\/([^?\/]+).*$/,'https://stream.zeno.fm/$1');
   var urls=sound&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
-  urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
+  if(/\.mp4($|\?)/i.test(base)&&!sound){tries.push([base,'video/mp4'],[base,''],['https://myproxy.asanarz2020.workers.dev/?url='+encodeURIComponent(base),'video/mp4'])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
   function start(){
     if(player!==p)return;
     var a=tries[n][0],type=tries[n][1],mine=n;
@@ -451,7 +451,7 @@ css.textContent+='#w{position:fixed;top:0;left:0;width:1920px;height:1080px;back
 var open4=open;
 open=function(e){
   var i=e&&e.item;
-  if(i&&!i.locked&&i.images.length&&i.type!=='video'&&i.type!=='music'){
+  if(i&&!i.locked&&i.images.length&&i.type!=='video'&&i.type!=='music'&&(!i.url||isImg(i.url))&&!i.links.length){
     queue=list;qi=list.indexOf(e);
     if(i.images.length===1)return picture(i.images[0],i.title);
     return push({kind:'detail2',title:i.title,list:i.images.map(function(u,k){return {title:'تصویر '+(k+1),img:u,url:u,type:'image'}})});
@@ -680,9 +680,9 @@ openWeb=function(u,title){
   u=String(u).replace(/^https:\/\/raw\.githubusercontent\.com\/asanarzz\/ASANNET-APP\/main\//,PAGES);
   var zoom=1,f=null;
   var w=shell(title,[['＋ بزرگ',function(){z(.25)}],['－ کوچک',function(){z(-.25)}],['↻ دوباره',function(){openWeb(u,title)}]]);
-  var line=el('u','',w.box),own=u.indexOf(PAGES)===0;
+  var line=el('u','',w.box),own=/^https:\/\/[^\/]+\.github\.io\//.test(u);
   function status(t,pc){if(web_!==w)return;w.info.textContent=t;line.style.width=pc+'%'}
-  function fit(){if(!f)return;f.style.width=(100/zoom)+'%';f.style.height=(990/zoom)+'px';f.style.webkitTransform=f.style.transform='scale('+zoom+')'}
+  function fit(){if(!f)return;f.style.position='absolute';f.style.left=0;f.style.top='98px';f.style.width=(1920/zoom)+'px';f.style.height=(982/zoom)+'px';f.style.webkitTransform=f.style.transform='scale('+zoom+')'}
   function z(d){zoom=Math.max(.5,Math.min(3,zoom+d));fit()}
   function show(html){
     if(web_!==w)return;status('در حال ساختن صفحه…',80);
@@ -703,8 +703,34 @@ openWeb=function(u,title){
   };
   r.onerror=function(){status('اتصال برقرار نشد',0)};r.ontimeout=function(){status('سایت دیر جواب داد',0)};r.send();
 };
-css.textContent+='#w u{position:absolute;top:90px;right:0;height:8px;background:#F59E0B;z-index:2}#w iframe{-webkit-transform-origin:100% 0;transform-origin:100% 0}#w>div{direction:rtl}';
-var CODE=19;
+css.textContent+='#w u{position:absolute;top:90px;right:0;height:8px;background:#F59E0B;z-index:2}#w iframe{-webkit-transform-origin:0 0;transform-origin:0 0}#w>div{direction:rtl}';
+var play9=play;
+play=function(url,title,type){
+  play9(url,title,type);if(!player)return;
+  var w=stack[stack.length-1],name=el('div',w.kind==='detail'?w.title+' - '+title:title,bar);name.id='tt';
+};
+function un64(x){x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';return JSON.parse(decodeURIComponent(escape(atob(x))))}
+function money(n){return '\u200E'+String(Math.round(n*100)/100).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+var LB={usd:'دلار',eur:'یورو',gbp:'پوند',aed:'درهم',try:'لیر ترکیه','18ayar':'طلای ۱۸ عیار',sekkeh:'سکه امامی',bahar:'سکه بهار آزادی',nim:'نیم سکه',rob:'ربع سکه',gerami:'سکه گرمی',btc:'بیت‌کوین (دلار)',eth:'اتریوم (دلار)'};
+var web9=openWeb;
+openWeb=function(u,title,local){
+  var m=/\/ASANNET-APP\/(price|asasi|khodro)\/[^#]*[?#&][sd]=([A-Za-z0-9_-]+)/.exec(u),D,rows=[];
+  if(!m)return web9(u,title,local);
+  try{
+    D=un64(m[2]);
+    if(m[1]==='price'){
+      var usd=0;D.i.forEach(function(p){if(p[0]==='usd')usd=+p[1]});
+      D.i.forEach(function(p){var k=String(p[0]).toLowerCase(),n=+p[1];if(/^(sekkeh|bahar|nim|rob|gerami)$/.test(k))n*=1000;if(/^(btc|eth)$/.test(k)&&n>1e7&&usd)n/=usd;rows.push([LB[k]||k,money(n)])});
+    }else if(m[1]==='asasi')D.n.forEach(function(r){rows.push([r[0],(D.u||[])[r[1]]||'',money(r[2])])});
+    else D.n.forEach(function(r){rows.push([r[0],'بازار: '+money(r[1]),+r[2]>0?'کارخانه: '+money(r[2]):''])});
+  }catch(e){return web9(u,title,local)}
+  var zoom=1,w=shell('',[['＋ بزرگ',function(){z(.2)}],['－ کوچک',function(){z(-.2)}]]),t=new Date(D.t*1000),box=el('div','',w.body);box.id='wx';
+  w.info.textContent=title+' • '+jalali(t)+' ساعت '+two(t.getHours())+':'+two(t.getMinutes());
+  function z(d){zoom=Math.max(.6,Math.min(1.4,zoom+d));box.style.zoom=zoom}
+  rows.forEach(function(r){var p=el('p','',box);el('b',r[0],p);r.slice(1).forEach(function(c){el('span',c,p)})});
+};
+css.textContent+='#tt{direction:rtl;font-size:34px;margin-top:14px;text-shadow:0 0 8px #000}';
+var CODE=20;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -743,6 +769,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 19 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 20 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
