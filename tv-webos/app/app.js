@@ -389,9 +389,11 @@ function openPdf(u,title){
   function go(d){if(doc&&page+d>0&&page+d<=doc.numPages){page+=d;w.body.scrollTop=0;draw()}}
   function z(m){if(doc){zoom=Math.max(.4,Math.min(3,zoom*m));draw()}}
   w.go=go;
-  function bad(){w.info.textContent='این PDF باز نشد'}
-  function run(){PDFJS.workerSrc=CDN+'pdf.worker.min.js';PDFJS.getDocument({url:u,isEvalSupported:false}).then(function(d){doc=d;draw()},bad)}
+  function bad(e){w.info.textContent='PDF باز نشد: '+((e&&e.message)||'نمایشگر PDF دریافت یا اجرا نشد')}
+  function run(){w.info.textContent='۲ از ۲: دریافت فایل…';PDFJS.disableWorker=true;PDFJS.workerSrc=CDN+'pdf.worker.min.js';PDFJS.getDocument({url:u,isEvalSupported:false}).then(function(d){doc=d;draw()},bad)}
+  window.onerror=function(m){if(web_===w&&!doc)w.info.textContent='خطای PDF: '+m};
   if(window.PDFJS)return run();
+  w.info.textContent='۱ از ۲: دریافت نمایشگر PDF…';
   var sc=el('script','',document.head);sc.onload=run;sc.onerror=bad;sc.src=CDN+'pdf.min.js';
 }
 function owner(){var t=read('owner','');if(!t){t=Date.now().toString(16)+Math.random().toString(16).slice(2);save('owner',t)}return t}
@@ -674,7 +676,35 @@ open=function(e){
   open8(e);
 };
 css.textContent+='.t.rate{float:none;clear:both;width:460px;height:70px;margin:14px auto;padding:4px;line-height:50px;font-size:28px;background:#FFF7E0;border-color:#F59E0B;color:#B45309;border-radius:36px}.t.rate b{display:none}.t.cat{width:830px;height:340px;font-size:54px}';
-var CODE=17;
+openWeb=function(u,title){
+  u=String(u).replace(/^https:\/\/raw\.githubusercontent\.com\/asanarzz\/ASANNET-APP\/main\//,PAGES);
+  var zoom=1,f=null;
+  var w=shell(title,[['＋ بزرگ',function(){z(.25)}],['－ کوچک',function(){z(-.25)}],['↻ دوباره',function(){openWeb(u,title)}]]);
+  var line=el('u','',w.box),own=u.indexOf(PAGES)===0;
+  function status(t,pc){if(web_!==w)return;w.info.textContent=t;line.style.width=pc+'%'}
+  function fit(){if(!f)return;f.style.width=(100/zoom)+'%';f.style.height=(990/zoom)+'px';f.style.webkitTransform=f.style.transform='scale('+zoom+')'}
+  function z(d){zoom=Math.max(.5,Math.min(3,zoom+d));fit()}
+  function show(html){
+    if(web_!==w)return;status('در حال ساختن صفحه…',80);
+    f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-forms'+(own?' allow-same-origin':''));
+    f.onload=function(){status(title+' - آماده',100)};
+    if(html===null)f.src=u;else f.srcdoc='<base href="'+u.replace(/"/g,'%22')+'">'+html;
+    w.body.appendChild(f);fit();
+  }
+  if(own)return show(null);
+  status('در حال دریافت صفحه…',10);
+  var r=new XMLHttpRequest();r.open('GET',PROXY+encodeURIComponent(u));r.timeout=30000;
+  r.onprogress=function(ev){status('در حال دریافت… '+Math.round(ev.loaded/1024)+' کیلوبایت',ev.lengthComputable?10+60*ev.loaded/ev.total:40)};
+  r.onload=function(){
+    var t=r.getResponseHeader('Content-Type')||'';
+    if(/pdf/i.test(t)){if(web_===w)openPdf(PROXY+encodeURIComponent(u),title);return}
+    if(r.status!==200)return status('سایت باز نشد (خطای '+r.status+')',0);
+    show(r.responseText);
+  };
+  r.onerror=function(){status('اتصال برقرار نشد',0)};r.ontimeout=function(){status('سایت دیر جواب داد',0)};r.send();
+};
+css.textContent+='#w u{position:absolute;top:90px;right:0;height:8px;background:#F59E0B;z-index:2}#w iframe{-webkit-transform-origin:100% 0;transform-origin:100% 0}#w>div{direction:rtl}';
+var CODE=18;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 openWeb=function(u,title){
   u=String(u).replace(/^https:\/\/raw\.githubusercontent\.com\/asanarzz\/ASANNET-APP\/main\//,PAGES);
@@ -718,6 +748,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 17 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 18 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
