@@ -122,17 +122,16 @@ function play(url,title,type){
   var base=u.replace(/^https?:\/\/stream-\d+\.zeno\.fm\/([^?\/]+).*$/,'https://stream.zeno.fm/$1');
   var urls=sound&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
   if(/\.mp4($|\?)/i.test(base)&&!sound){
-    tries.push([base,'video/mp4'],[base,'']);
     if(/github\.com\/.+\/releases\/download\//i.test(base)){
       var downloadUrl=base+(base.indexOf('?')<0?'?':'&')+'download=1';
-      tries.push([downloadUrl,'video/mp4'],[downloadUrl,'']);
-    }
+      tries.push([downloadUrl,'video/mp4'],[base,''],[base,'video/mp4'],[downloadUrl,'']);
+    }else tries.push([base,'video/mp4'],[base,'']);
   }else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
   function armTimeout(mine){
     clearTimeout(wait);
     wait=setTimeout(function(){
       if(player===p&&n===mine&&p.currentTime===0&&p.readyState<2)fail1();
-    },25000);
+    },10000);
   }
   function start(){
     if(player!==p||!tries[n])return;
