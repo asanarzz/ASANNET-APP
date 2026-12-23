@@ -26,13 +26,18 @@ jobs:
           json.dump(info,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=2)
           json.dump({'version':info['version']},open('tv-webos/app/version.json','w'))
           PY
+      - name: Add PDF viewer
+        run: |
+          curl -fsSL https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-1.10.100.tgz | tar xz
+          cp package/build/pdf.min.js package/build/pdf.worker.min.js tv-webos/app/
+          rm -rf package
       - run: npm i -g @webosose/ares-cli@2.4.0
       - run: ares-package tv-webos/app -o out --no-minify
       - name: Save new version
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add tv-webos/app/appinfo.json tv-webos/app/version.json
+          git add tv-webos/app/appinfo.json tv-webos/app/version.json tv-webos/app/pdf.min.js tv-webos/app/pdf.worker.min.js
           git commit -m "TV version bump"
           git pull --rebase
           git push
