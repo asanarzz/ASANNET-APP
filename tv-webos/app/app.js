@@ -704,29 +704,24 @@ openWeb=function(u,title){
   r.onerror=function(){status('اتصال برقرار نشد',0)};r.ontimeout=function(){status('سایت دیر جواب داد',0)};r.send();
 };
 css.textContent+='#w u{position:absolute;top:90px;right:0;height:8px;background:#F59E0B;z-index:2}#w iframe{-webkit-transform-origin:100% 0;transform-origin:100% 0}#w>div{direction:rtl}';
-var CODE=18;
+var CODE=19;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
-openWeb=function(u,title){
-  u=String(u).replace(/^https:\/\/raw\.githubusercontent\.com\/asanarzz\/ASANNET-APP\/main\//,PAGES);
-  var direct=false,w=shell(title,[['باز کردن مستقیم',function(){show(null)}]]),f;
-  w.body.innerHTML='<p style="color:#1E1B2E;background:none">در حال دریافت…</p>';
-  function show(html){
-    if(web_!==w||(direct&&html!==null))return;direct=html===null;
-    w.body.innerHTML='';f=document.createElement('iframe');
-    var own=u.indexOf(PAGES)===0;
-    f.setAttribute('sandbox','allow-scripts allow-forms allow-popups'+(html===null||own?' allow-same-origin':''));
-    if(html===null)f.src=u;else f.srcdoc='<base href="'+u.replace(/"/g,'%22')+'">'+html;
-    w.body.appendChild(f);
-  }
-  if(u.indexOf(PAGES)===0)return show(null);
-  var r=new XMLHttpRequest();r.open('GET',PROXY+encodeURIComponent(u));r.timeout=20000;
-  r.onload=function(){
-    var t=r.getResponseHeader('Content-Type')||'';
-    if(/pdf/i.test(t)){if(web_===w)openPdf(PROXY+encodeURIComponent(u),title);return}
-    if(r.status===200&&/html/i.test(t))show(r.responseText);else show(null);
-  };
-  r.onerror=r.ontimeout=function(){show(null)};r.send();
+var web0=openWeb;
+openWeb=function(u,title,local){
+  var m=/\/ASANNET-APP\/weather\/\?(?:.*&)?s=([^&#]+)/.exec(u),D=null;
+  if(m)try{var b=decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';D=JSON.parse(decodeURIComponent(escape(atob(b))))}catch(e){}
+  if(!D||!D.c)return web0(u,title,local);
+  var zoom=1,w=shell('',[['＋ بزرگ',function(){z(.2)}],['－ کوچک',function(){z(-.2)}]]),t=new Date((D.t||Date.now()/1000)*1000);
+  w.info.textContent='آب‌وهوای '+(D.p||'شهرهای ایران')+' • '+jalali(t)+' ساعت '+two(t.getHours())+':'+two(t.getMinutes());
+  var box=el('div','',w.body);box.id='wx';
+  function z(d){zoom=Math.max(.6,Math.min(2.4,zoom+d));box.style.zoom=zoom}
+  function kind(c){return c===0?'آفتابی':c<=2?'کمی ابری':c===3?'ابری':c<=48?'مه‌آلود':c<=57?'نم‌نم باران':c<=67?'بارانی':c<=77?'برفی':c<=82?'رگبار':c<=86?'بارش برف':'رعد و برق'}
+  D.c.forEach(function(r){
+    var row=el('p','',box);el('b',r[0],row);el('span',kind(+r[4]),row);
+    el('span','از \u200E'+Math.round(r[2])+'° تا \u200E'+Math.round(r[3])+'°',row);el('strong','\u200E'+Math.round(r[1])+'°',row);
+  });
 };
+css.textContent+='#wx{width:1300px;margin:16px auto}#w #wx p{display:-webkit-flex;display:flex;height:84px;line-height:84px;margin:10px 0;padding:0 34px;background:#fff;color:#1E1B2E;border-radius:18px;font-size:36px}#wx p>*{-webkit-flex:1;flex:1}#w #wx span{display:block;margin:0;padding:0;background:none;line-height:84px}#wx strong{color:#4F46E5;font-size:48px}';
 var pdf0=openPdf;
 openPdf=function(u,title){
   if(u.indexOf(PROXY)===0||u.indexOf(BASE)===0)return pdf0(u,title);
@@ -748,6 +743,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 18 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 19 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
