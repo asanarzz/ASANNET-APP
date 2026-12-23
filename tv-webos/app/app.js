@@ -390,7 +390,7 @@ function openPdf(u,title){
   function z(m){if(doc){zoom=Math.max(.4,Math.min(3,zoom*m));draw()}}
   w.go=go;
   function bad(e){w.info.textContent='PDF باز نشد: '+((e&&e.message)||'نمایشگر PDF دریافت یا اجرا نشد')}
-  function run(){w.info.textContent='۲ از ۲: دریافت فایل…';PDFJS.disableWorker=true;PDFJS.workerSrc=BASE+'tv-webos/app/pdf.worker.min.js';(function get(url,again){PDFJS.getDocument({url:url,isEvalSupported:false}).then(function(d){doc=d;draw()},function(e){if(again)get(again);else bad(e)})})(u,u.indexOf(PROXY)===0||u.indexOf(BASE)===0?null:PROXY+encodeURIComponent(u))}
+  function run(){w.info.textContent='۲ از ۲: دریافت فایل…';PDFJS.disableWorker=true;PDFJS.disableFontFace=true;PDFJS.workerSrc=BASE+'tv-webos/app/pdf.worker.min.js';(function get(url,again){PDFJS.getDocument({url:url,isEvalSupported:false}).then(function(d){doc=d;draw()},function(e){if(again)get(again);else bad(e)})})(u,u.indexOf(PROXY)===0||u.indexOf(BASE)===0?null:PROXY+encodeURIComponent(u))}
   window.onerror=function(m){if(web_===w&&!doc)w.info.textContent='خطای PDF: '+m};
   if(window.PDFJS)return run();
   w.info.textContent='۱ از ۲: دریافت نمایشگر PDF…';
@@ -746,7 +746,16 @@ openWeb=function(u,title,local){
   var w=shell(title,[]),f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin');
   f.src='https://www.google.com/webhp?igu=1';w.body.appendChild(f);
 };
-var CODE=23;
+var tvPages={};
+(function(){var r=new XMLHttpRequest();r.open('GET',BASE+'tv-webos/pages/index.json?t='+Date.now());r.onload=function(){try{if(r.status===200)tvPages=JSON.parse(r.responseText)}catch(e){}};r.send()})();
+var web12=openWeb;
+openWeb=function(u,title,local){
+  var k=u.replace(/[?#].*$/,'').replace(/^https?:\/\//,'').replace(/^raw\.githubusercontent\.com\/asanarzz\/ASANNET-APP\/main\//,'asanarzz.github.io/ASANNET-APP/').replace(/index\.html$/,'');
+  var file=tvPages[k];
+  if(!file||/\/(weather|price|asasi|khodro)\/[^#]*[?#&][sd]=/.test(u))return web12(u,title,local);
+  return web12(PAGES+'tv-webos/pages/'+file+(/[?#].*$/.exec(u)||[''])[0],title);
+};
+var CODE=25;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -784,6 +793,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 23 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 25 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
