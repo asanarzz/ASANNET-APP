@@ -552,12 +552,23 @@ var open5=open;
 open=function(e){
   if(e&&e.rate)return rate(e.rate);
   if(e&&e.menu){
-    if(e.menu==='about')return about();if(e.menu==='support')return support();if(e.menu==='update')return location.reload();
+    if(e.menu==='about')return about();if(e.menu==='support')return support();if(e.menu==='update')return checkUpdate();
     if(e.menu==='share')return message('آسان نت را از این آدرس بگیرید:\nasanarzz.github.io/ASANNET-APP/apk/latest.apk');
     save('session','');return location.reload();
   }
   open5(e);
 };
+function checkUpdate(){
+    message('در حال بررسی…');
+    var r=new XMLHttpRequest();r.open('GET',BASE+'tv-webos/app/app.js?t='+Date.now());r.timeout=15000;
+    function fail(){if(v.style.display==='block')message('به گیت‌هاب وصل نشد. کد فعلی: '+CODE)}
+    r.onload=function(){
+      var m=/var CODE=(\d+)/.exec(r.responseText);if(r.status!==200||!m)return fail();if(v.style.display!=='block')return;
+      if(+m[1]<=CODE)return message('برنامه به‌روز است. کد '+CODE);
+      message('کد جدید '+m[1]+' آماده است. در حال به‌روزرسانی…');setTimeout(function(){location.reload()},2000);
+    };
+    r.onerror=r.ontimeout=fail;r.send();
+  }
 var mb=el('div','☰',document.body);mb.id='mb';mb.onclick=function(){if(stack[stack.length-1].kind==='home'&&!dlg)push({kind:'menu',title:'منو'})};
 setInterval(function(){mb.style.display=stack.length===1&&v.style.display!=='block'?'block':'none'},200);
 css.textContent+='#mb{position:fixed;left:420px;top:40px;width:90px;height:80px;line-height:76px;text-align:center;font-size:56px;color:#fff;cursor:pointer;z-index:4}#w h2{font-size:34px;background:#fff;margin:12px 200px;padding:14px;border-radius:18px}#q{overflow:auto}';
@@ -662,6 +673,7 @@ open=function(e){
   open8(e);
 };
 css.textContent+='.t.rate{float:none;clear:both;width:460px;height:70px;margin:14px auto;padding:4px;line-height:50px;font-size:28px;background:#FFF7E0;border-color:#F59E0B;color:#B45309;border-radius:36px}.t.rate b{display:none}.t.cat{width:830px;height:340px;font-size:54px}';
+var CODE=16;
 load();
 })();
 (function(){
@@ -672,4 +684,11 @@ load();
   x.open('GET','https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/tv-webos/app/version.json?t='+Date.now());
   x.onload=function(){try{if(x.status===200)d.textContent='نسخه '+JSON.parse(x.responseText).version}catch(e){}};
   x.send();
+})();
+(function(){
+  var d=document.createElement('div');
+  var local=!!document.querySelector('script[src="app.js"]');
+  d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
+  d.textContent='کد 16 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  document.body.appendChild(d);
 })();
