@@ -20,14 +20,19 @@ function jalali(d){
   return jy+'/'+two(jm)+'/'+two(jd);
 }
 function two(n){return (n<10?'0':'')+n}
-function chrome(home){
+function refreshDate(){
   var d=new Date();
-  dateBox.innerHTML='';['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'].slice(d.getDay(),d.getDay()+1).concat([jalali(d),d.getFullYear()+'/'+two(d.getMonth()+1)+'/'+two(d.getDate())]).forEach(function(t){el('div',t,dateBox)});
+  dateBox.innerHTML='';
+  ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'].slice(d.getDay(),d.getDay()+1).concat([jalali(d),d.getFullYear()+'/'+two(d.getMonth()+1)+'/'+two(d.getDate())]).forEach(function(t){el('div',t,dateBox)});
+}
+function chrome(home){
+  refreshDate();
   bannerBox.style.display=home&&banners.length?'block':'none';
   if(home){el('small','با آسان نت کافی نت تو جیبته',h);slide()}
 }
 function slide(){if(!banners.length)return;bannerBox.innerHTML='';el('img','',bannerBox).src=abs(banners[bn%banners.length])}
 setInterval(function(){if(bannerBox.style.display==='block'){bn++;slide()}},6000);
+setInterval(refreshDate,60000);
 function toBrowser(u){
   try{var b=new PalmServiceBridge();b.onservicecallback=function(m){if(JSON.parse(m).returnValue===false)location.href=u};
     b.call('luna://com.webos.applicationManager/launch',JSON.stringify({id:'com.webos.app.browser',params:{target:u}}))}catch(e){location.href=u}
