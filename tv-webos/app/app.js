@@ -118,24 +118,44 @@ function play(url,title,type){
     return openWeb(u,title,!/^https?:/i.test(url));
   }
   message(title);var m=v.firstChild;m.style.bottom='180px';
-  var p=player=el(sound?'audio':'video','',v),n=0,wait;
+  var p=player=el(sound?'audio':'video','',v),n=0,wait,failed=false;
   var base=u.replace(/^https?:\/\/stream-\d+\.zeno\.fm\/([^?\/]+).*$/,'https://stream.zeno.fm/$1');
   var urls=sound&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
-  if(/\.mp4($|\?)/i.test(base)&&!sound){tries.push([base,'video/mp4'],[base,''],['https://myproxy.asanarz2020.workers.dev/?url='+encodeURIComponent(base),'video/mp4'])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
+  if(/\.mp4($|\?)/i.test(base)&&!sound){
+    tries.push([base,'video/mp4'],[base,'']);
+    if(/github\.com\/.+\/releases\/download\//i.test(base)){
+      var downloadUrl=base+(base.indexOf('?')<0?'?':'&')+'download=1';
+      tries.push([downloadUrl,'video/mp4'],[downloadUrl,'']);
+    }
+  }else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
+  function armTimeout(mine){
+    clearTimeout(wait);
+    wait=setTimeout(function(){
+      if(player===p&&n===mine&&p.currentTime===0&&p.readyState<2)fail1();
+    },25000);
+  }
   function start(){
-    if(player!==p)return;
+    if(player!==p||!tries[n])return;
     var a=tries[n][0],type=tries[n][1],mine=n;
-    clearTimeout(wait);{m.textContent=title+' - در حال اتصال '+(n+1)+' از '+tries.length;wait=setTimeout(function(){if(n===mine&&p.currentTime===0)fail1()},9000)}
-    p.innerHTML='';p.removeAttribute('src');
-    if(type){var src=el('source','',p);src.type=type;src.onerror=function(){if(n===mine)fail1()};src.src=a;p.load()}else p.src=a;
+    failed=false;armTimeout(mine);
+    m.textContent=title+' - در حال اتصال '+(n+1)+' از '+tries.length;
+    p.onerror=null;p.pause();p.innerHTML='';p.removeAttribute('src');
+    p.preload='auto';p.autoplay=true;
+    p.setAttribute('playsinline','');
+    if(type){
+      var src=el('source','',p);src.type=type;
+      src.onerror=function(){if(n===mine)fail1()};
+      src.src=a;p.load();
+    }else{p.src=a;p.load()}
+    p.onerror=function(){if(n===mine)fail1()};
     var q=p.play();if(q&&q.catch)q.catch(function(){});
   }
   function fail1(){
-    if(player!==p)return;clearTimeout(wait);
+    if(player!==p||failed)return;failed=true;clearTimeout(wait);
     if(++n<tries.length)return start();
     m.textContent='پخش نشد (خطای '+(p.error?p.error.code:p.networkState)+') '+base.slice(0,90);m.style.display='block';
   }
-  p.onerror=function(){if(n<tries.length&&!tries[n][1])fail1()};
+  p.onprogress=function(){if(p.readyState<2)armTimeout(n)};
   p.onplaying=function(){clearTimeout(wait);m.textContent=title;web='';if(!sound)m.style.display='none'};
   bar=el('div','',v);bar.id='c';btns=[];
   [['« ۳۰ ثانیه',function(){seek(-30)}],['پخش / مکث',toggle],['توقف',close],['۳۰ ثانیه »',function(){seek(30)}]].forEach(function(b,k){
