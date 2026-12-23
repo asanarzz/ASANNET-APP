@@ -697,7 +697,7 @@ openWeb=function(u,title){
   r.onprogress=function(ev){status('در حال دریافت… '+Math.round(ev.loaded/1024)+' کیلوبایت',ev.lengthComputable?10+60*ev.loaded/ev.total:40)};
   r.onload=function(){
     var t=r.getResponseHeader('Content-Type')||'';
-    if(/pdf/i.test(t)){if(web_===w)openPdf(PROXY+encodeURIComponent(u),title);return}
+    if(/pdf/i.test(t)||r.responseText.slice(0,5)==='%PDF-'){if(web_===w)openPdf(PROXY+encodeURIComponent(u),title);return}
     if(r.status!==200)return status('سایت باز نشد (خطای '+r.status+')',0);
     show(r.responseText);
   };
@@ -730,7 +730,12 @@ openWeb=function(u,title,local){
   rows.forEach(function(r){var p=el('p','',box);el('b',r[0],p);r.slice(1).forEach(function(c){el('span',c,p)})});
 };
 css.textContent+='#tt{direction:rtl;font-size:34px;margin-top:14px;text-shadow:0 0 8px #000}';
-var CODE=20;
+var web10=openWeb;
+openWeb=function(u,title,local){
+  if(/kanoon\.ir\/Downloads\//i.test(u))return openPdf(u,'نمونه سوال '+title);
+  return web10(u,title,local);
+};
+var CODE=21;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -769,6 +774,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 20 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 21 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
