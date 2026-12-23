@@ -390,11 +390,16 @@ function openPdf(u,title){
   function z(m){if(doc){zoom=Math.max(.4,Math.min(3,zoom*m));draw()}}
   w.go=go;
   function bad(e){w.info.textContent='PDF باز نشد: '+((e&&e.message)||'نمایشگر PDF دریافت یا اجرا نشد')}
-  function run(){w.info.textContent='۲ از ۲: دریافت فایل…';PDFJS.disableWorker=true;PDFJS.workerSrc=CDN+'pdf.worker.min.js';PDFJS.getDocument({url:u,isEvalSupported:false}).then(function(d){doc=d;draw()},bad)}
+  function run(){w.info.textContent='۲ از ۲: دریافت فایل…';PDFJS.disableWorker=true;(function get(url,again){PDFJS.getDocument({url:url,isEvalSupported:false}).then(function(d){doc=d;draw()},function(e){if(again)get(again);else bad(e)})})(u,u.indexOf(PROXY)===0||u.indexOf(BASE)===0?null:PROXY+encodeURIComponent(u))}
   window.onerror=function(m){if(web_===w&&!doc)w.info.textContent='خطای PDF: '+m};
   if(window.PDFJS)return run();
   w.info.textContent='۱ از ۲: دریافت نمایشگر PDF…';
-  var sc=el('script','',document.head);sc.onload=run;sc.onerror=bad;sc.src=CDN+'pdf.min.js';
+  (function next(files){
+    if(!files.length)return window.PDFJS?run():bad();
+    var x=new XMLHttpRequest();x.open('GET',BASE+'tv-webos/app/'+files[0]);x.timeout=30000;
+    x.onload=function(){if(x.status!==200&&x.status!==0)return bad({message:'فایل نمایشگر در مخزن نیست'});el('script',x.responseText,document.head);next(files.slice(1))};
+    x.onerror=x.ontimeout=function(){bad({message:'نمایشگر دریافت نشد'})};x.send();
+  })(['pdf.min.js','pdf.worker.min.js']);
 }
 function owner(){var t=read('owner','');if(!t){t=Date.now().toString(16)+Math.random().toString(16).slice(2);save('owner',t)}return t}
 function polls(){
@@ -693,15 +698,15 @@ openWeb=function(u,title){
   }
   if(own)return show(null);
   status('در حال دریافت صفحه…',10);
-  var r=new XMLHttpRequest();r.open('GET',PROXY+encodeURIComponent(u));r.timeout=30000;
+  var r=new XMLHttpRequest();r.open('GET',PROXY+encodeURIComponent(u));r.timeout=12000;
   r.onprogress=function(ev){status('در حال دریافت… '+Math.round(ev.loaded/1024)+' کیلوبایت',ev.lengthComputable?10+60*ev.loaded/ev.total:40)};
   r.onload=function(){
     var t=r.getResponseHeader('Content-Type')||'';
     if(/pdf/i.test(t)||r.responseText.slice(0,5)==='%PDF-'){if(web_===w)openPdf(PROXY+encodeURIComponent(u),title);return}
-    if(r.status!==200)return status('سایت باز نشد (خطای '+r.status+')',0);
+    if(r.status!==200)return show(null);
     show(r.responseText);
   };
-  r.onerror=function(){status('اتصال برقرار نشد',0)};r.ontimeout=function(){status('سایت دیر جواب داد',0)};r.send();
+  r.onerror=r.ontimeout=function(){show(null)};r.send();
 };
 css.textContent+='#w u{position:absolute;top:90px;right:0;height:8px;background:#F59E0B;z-index:2}#w iframe{-webkit-transform-origin:0 0;transform-origin:0 0}#w>div{direction:rtl}';
 var play9=play;
@@ -735,7 +740,7 @@ openWeb=function(u,title,local){
   if(/kanoon\.ir\/Downloads\//i.test(u))return openPdf(u,'نمونه سوال '+title);
   return web10(u,title,local);
 };
-var CODE=21;
+var CODE=22;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -755,8 +760,7 @@ openWeb=function(u,title,local){
 css.textContent+='#wx{width:1300px;margin:16px auto}#w #wx p{display:-webkit-flex;display:flex;height:84px;line-height:84px;margin:10px 0;padding:0 34px;background:#fff;color:#1E1B2E;border-radius:18px;font-size:36px}#wx p>*{-webkit-flex:1;flex:1}#w #wx span{display:block;margin:0;padding:0;background:none;line-height:84px}#wx strong{color:#4F46E5;font-size:48px}';
 var pdf0=openPdf;
 openPdf=function(u,title){
-  if(u.indexOf(PROXY)===0||u.indexOf(BASE)===0)return pdf0(u,title);
-  pdf0(PROXY+encodeURIComponent(u),title);
+  pdf0(u,title);
 };
 css.textContent+='#mb i{display:block;width:56px;height:8px;margin:11px auto;background:#fff;border-radius:4px}';
 load();
@@ -774,6 +778,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 21 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 22 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
