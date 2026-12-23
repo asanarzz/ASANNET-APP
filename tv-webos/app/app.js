@@ -457,7 +457,7 @@ open=function(e){
   open4(e);
 };
 function picture(u,title){message(title);el('img','',v).src=abs(u);v.firstChild.style.bottom='20px'}
-var back=el('div','➜',document.body);back.id='bk';
+var back=el('div','→',document.body);back.id='bk';
 back.onclick=function(){if(v.style.display==='block')close();else if(stack.length>1){stack.pop();render()}};
 setInterval(function(){back.style.display=stack.length>1||v.style.display==='block'?'block':'none'},200);
 var MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],events=null;
@@ -487,7 +487,7 @@ function calendar(){
   if(!events){var r=new XMLHttpRequest();r.open('GET',BASE+'app/src/main/assets/calendar_events.json');r.onload=function(){try{events=JSON.parse(r.responseText);if(web_===w)draw()}catch(e){}};r.send()}
 }
 dateBox.onclick=calendar;
-css.textContent+='#bk{display:none;position:fixed;left:420px;top:40px;width:90px;height:80px;line-height:76px;text-align:center;font-size:56px;color:#fff;background:rgba(0,0,0,.45);border-radius:20px;transform:scaleX(-1);-webkit-transform:scaleX(-1);z-index:4}#cal{width:1610px;margin:10px auto;overflow:hidden}#cal b,#cal i{float:right;width:222px;margin:3px;border-radius:14px;font-style:normal}#cal b{height:50px;line-height:50px;font-size:28px}#cal i{height:100px;background:#fff;font-size:44px;line-height:64px}#cal i:empty{background:none}#cal small{display:block;font-size:22px;line-height:28px;color:#6B7280}#cal .off{color:#E53935}#cal .now{background:#4F46E5;color:#fff}#ev{height:auto!important;line-height:1.7!important;background:none!important;color:#1E1B2E!important;white-space:normal!important;font-size:28px!important;padding:0 40px}';
+css.textContent+='#bk{display:none;position:fixed;left:420px;top:40px;width:90px;height:80px;line-height:76px;text-align:center;font-size:56px;color:#fff;background:rgba(0,0,0,.45);border-radius:20px;z-index:4}#cal{width:1610px;margin:10px auto;overflow:hidden}#cal b,#cal i{float:right;width:222px;margin:3px;border-radius:14px;font-style:normal}#cal b{height:50px;line-height:50px;font-size:28px}#cal i{height:100px;background:#fff;font-size:44px;line-height:64px}#cal i:empty{background:none}#cal small{display:block;font-size:22px;line-height:28px;color:#6B7280}#cal .off{color:#E53935}#cal .now{background:#4F46E5;color:#fff}#ev{height:auto!important;line-height:1.7!important;background:none!important;color:#1E1B2E!important;white-space:normal!important;font-size:28px!important;padding:0 40px}';
 function hdr(){return {apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'}}
 function http(method,path,body,cb,extra){
   var r=new XMLHttpRequest(),h=hdr(),k;r.open(method,SB+path);for(k in extra)h[k]=extra[k];for(k in h)r.setRequestHeader(k,h[k]);
@@ -569,7 +569,7 @@ function checkUpdate(){
     };
     r.onerror=r.ontimeout=fail;r.send();
   }
-var mb=el('div','☰',document.body);mb.id='mb';mb.onclick=function(){if(stack[stack.length-1].kind==='home'&&!dlg)push({kind:'menu',title:'منو'})};
+var mb=el('div','',document.body);mb.id='mb';for(var q=0;q<3;q++)el('i','',mb);mb.onclick=function(){if(stack[stack.length-1].kind==='home'&&!dlg)push({kind:'menu',title:'منو'})};
 setInterval(function(){mb.style.display=stack.length===1&&v.style.display!=='block'?'block':'none'},200);
 css.textContent+='#mb{position:fixed;left:420px;top:40px;width:90px;height:80px;line-height:76px;text-align:center;font-size:56px;color:#fff;cursor:pointer;z-index:4}#w h2{font-size:34px;background:#fff;margin:12px 200px;padding:14px;border-radius:18px}#q{overflow:auto}';
 var HS=20089,HM=7,HL='100100101110101010010110110101001010110110101001010110111001001101101100100101101101010010101101101010010110101101001010101';
@@ -653,7 +653,8 @@ entries=function(view){
     return items.filter(function(i){return i.type==='video'&&group(i)===view.group}).map(card);
   }
   if(view.kind==='detail'&&view.info.type==='video'){
-    view.info.links.forEach(function(l){l.season=season(l)});
+    var has=view.info.links.some(function(l){return season(l)>0});
+    view.info.links.forEach(function(l){var m=!has&&/S\s*0*(\d{1,2})[\s._-]*E\s*\d/i.exec(l.label||'');l.season=m?+m[1]:season(l)});
     var nums=view.info.links.map(function(l){return l.season}).filter(function(n){return n>0});
     if(!view.s&&nums.length)view.s=Math.max.apply(null,nums);
   }
@@ -664,7 +665,7 @@ var open8=open;
 open=function(e){
   if(e&&e.group)return push({kind:'folder',type:'video',path:'',group:e.group,title:e.group});
   var i=e&&e.item;
-  if(i&&!i.locked){
+  if(i&&!i.locked&&!(i.images.length&&/^(price|weather|newspaper)$/.test(i.type))){
     var links=(i.url?[i.url]:[]).concat(i.links.map(function(l){return l.url}));
     var pdf=links.filter(function(u){return /\.pdf/i.test(u)})[0],page=links.filter(function(u){return /\.html?($|[?#])/i.test(u)})[0];
     if(pdf&&i.type!=='video'&&links.length===1)return openPdf(abs(pdf),i.title);
@@ -673,7 +674,35 @@ open=function(e){
   open8(e);
 };
 css.textContent+='.t.rate{float:none;clear:both;width:460px;height:70px;margin:14px auto;padding:4px;line-height:50px;font-size:28px;background:#FFF7E0;border-color:#F59E0B;color:#B45309;border-radius:36px}.t.rate b{display:none}.t.cat{width:830px;height:340px;font-size:54px}';
-var CODE=16;
+var CODE=17;
+var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
+openWeb=function(u,title){
+  u=String(u).replace(/^https:\/\/raw\.githubusercontent\.com\/asanarzz\/ASANNET-APP\/main\//,PAGES);
+  var direct=false,w=shell(title,[['باز کردن مستقیم',function(){show(null)}]]),f;
+  w.body.innerHTML='<p style="color:#1E1B2E;background:none">در حال دریافت…</p>';
+  function show(html){
+    if(web_!==w||(direct&&html!==null))return;direct=html===null;
+    w.body.innerHTML='';f=document.createElement('iframe');
+    var own=u.indexOf(PAGES)===0;
+    f.setAttribute('sandbox','allow-scripts allow-forms allow-popups'+(html===null||own?' allow-same-origin':''));
+    if(html===null)f.src=u;else f.srcdoc='<base href="'+u.replace(/"/g,'%22')+'">'+html;
+    w.body.appendChild(f);
+  }
+  if(u.indexOf(PAGES)===0)return show(null);
+  var r=new XMLHttpRequest();r.open('GET',PROXY+encodeURIComponent(u));r.timeout=20000;
+  r.onload=function(){
+    var t=r.getResponseHeader('Content-Type')||'';
+    if(/pdf/i.test(t)){if(web_===w)openPdf(PROXY+encodeURIComponent(u),title);return}
+    if(r.status===200&&/html/i.test(t))show(r.responseText);else show(null);
+  };
+  r.onerror=r.ontimeout=function(){show(null)};r.send();
+};
+var pdf0=openPdf;
+openPdf=function(u,title){
+  if(u.indexOf(PROXY)===0||u.indexOf(BASE)===0)return pdf0(u,title);
+  pdf0(PROXY+encodeURIComponent(u),title);
+};
+css.textContent+='#mb i{display:block;width:56px;height:8px;margin:11px auto;background:#fff;border-radius:4px}';
 load();
 })();
 (function(){
@@ -689,6 +718,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 16 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 17 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
