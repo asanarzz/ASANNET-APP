@@ -88396,5 +88396,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051002_1401",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 14:01",
+    "description": "چهارشنبه 2 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MDIxODYwLCJpIjpbWyJ1c2QiLDI4ODc1MF0sWyIxOGF5YXIiLDI0OTc4NjI4XSxbInNla2tlaCIsMjUyMTMwXSxbImJhaGFyIiwyNDU3NTBdLFsibmltIiwxMzA2MzVdLFsicm9iIiw3MjIxNV0sWyJ1c2RfYnRjIiwxMzY1MTg0MDEyNV0sWyJ1c2RfZXRoIiw0Mzg2MDgzNjNdLFsidXNkX3VzZHQiLDI5MTUzNF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
