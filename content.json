@@ -88366,5 +88366,28 @@
     "section": "قیمت خودرو",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_newsauto_14051003",
+    "type": "newspaper",
+    "title": "پنجشنبه",
+    "description": "صفحه نخست روزنامه های کشور پنجشنبه 3 دی 1405",
+    "url": "",
+    "images": [
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/f29c21d4.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/816b112c.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/9b861925.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/bf822969.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/f61d6947.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/7250eb93.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/81e5f81d.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/c75b6f11.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/44c4c173.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/193002e6.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/42ffcf05.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/8c01a759.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/495dabfd.jpg",
+      "https://static.jaaar.com/assets/images/pishkhan/1405/10/3/faafda66.jpg"
+    ]
   }
 ]
