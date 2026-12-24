@@ -106,7 +106,9 @@ class MainActivity : AppCompatActivity() {
             // دستیار آسان‌نت (ربات محلی داخل برنامه)
             CategoryEntry(null, "دستیار", R.drawable.cat_assistant, 0),
             // آلارم: ساعت زنگ‌دار داخل برنامه
-            CategoryEntry(null, "آلارم", R.drawable.cat_alarm, 0, isAlarm = true)
+            CategoryEntry(null, "آلارم", R.drawable.cat_alarm, 0, isAlarm = true),
+            // اخبار: سیاسی، اقتصادی، اجتماعی و ورزشی
+            CategoryEntry(null, "اخبار", R.drawable.cat_news, 0, isNews = true)
         )
         categoryEntries = categories
 
@@ -136,6 +138,8 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(this, FileManagerActivity::class.java))
             } else if (entry.isAlarm) {
                 startActivity(Intent(this, AlarmsActivity::class.java))
+            } else if (entry.isNews) {
+                startActivity(Intent(this, NewsActivity::class.java))
             } else if (entry.type == null) {
                 // دستیار آسان‌نت: صفحهٔ محلی داخل assets (بدون اینترنت)
                 startActivity(Intent(this, WebViewActivity::class.java).apply {

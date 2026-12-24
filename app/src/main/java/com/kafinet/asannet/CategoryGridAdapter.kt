@@ -17,7 +17,9 @@ data class CategoryEntry(
     /** true یعنی آیکون «مدیریت فایل» (فایل منیجر کامل). */
     val isFileManager: Boolean = false,
     /** true یعنی آیکون «آلارم» (ساعت زنگ‌دار داخل برنامه). */
-    val isAlarm: Boolean = false
+    val isAlarm: Boolean = false,
+    /** true یعنی آیکون «اخبار». */
+    val isNews: Boolean = false
 )
 
 class CategoryGridAdapter(
