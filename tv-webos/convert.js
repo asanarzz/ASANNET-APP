@@ -5,6 +5,8 @@ const lib=p=>fs.readFileSync(require.resolve(p),'utf8');
 const inline=c=>'<script>'+c.replace(/<\/script/gi,'<\\/script')+'</script>';
 const polyfills=['core-js-bundle/minified.js','regenerator-runtime/runtime.js','whatwg-fetch/dist/fetch.umd.js','fast-text-encoding/text.min.js','css-vars-ponyfill/dist/css-vars-ponyfill.min.js'].map(p=>inline(lib(p))).join('');
 // old engine: no closest/append, and no pointer events (the Magic Remote sends mouse events)
+// show script errors on screen: the TV has no developer console
+const ERRBAR=`window.onerror=function(m,f,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#b00;color:#fff;font-size:24px;padding:8px;direction:ltr';d.textContent='TV error: '+m+' (line '+l+')';(document.body||document.documentElement).appendChild(d)};`;
 const SHIM=`(function(){var E=Element.prototype;
 E.matches=E.matches||E.webkitMatchesSelector;
 E.closest=E.closest||function(s){var e=this;while(e&&e.nodeType===1){if(e.matches(s))return e;e=e.parentNode}return null};
@@ -51,7 +53,7 @@ function urls(){
         parts.push(html.slice(last,m.index),out);last=re.lastIndex;
       }
       parts.push(html.slice(last));html=parts.join('');
-      const head='<meta charset="utf-8"><base href="'+res.url+'">'+polyfills+inline(SHIM)+inline('document.addEventListener("DOMContentLoaded",function(){cssVars()})');
+      const head='<meta charset="utf-8"><base href="'+res.url+'">'+polyfills+inline(ERRBAR)+inline(SHIM)+inline('document.addEventListener("DOMContentLoaded",function(){cssVars()})');
       html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,h=>h+head):head+html;
       const file=crypto.createHash('md5').update(u).digest('hex').slice(0,12)+'.html';
       fs.writeFileSync(path.join(OUT,file),html);map[key(u)]=file;console.log('OK',u);
