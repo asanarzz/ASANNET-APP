@@ -121,7 +121,7 @@ function play(url,title,type){
   var p=player=el(sound?'audio':'video','',v),n=0,wait;
   var base=u.replace(/^https?:\/\/stream-\d+\.zeno\.fm\/([^?\/]+).*$/,'https://stream.zeno.fm/$1');
   var urls=(sound||/m3u8/i.test(base))&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
-  if(/\.mp4($|\?)/i.test(base)&&!sound){tries.push([base,'video/mp4'],[base,''],['https://myproxy.asanarz2020.workers.dev/?url='+encodeURIComponent(base),'video/mp4'])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
+  if(/\.(mp4|mkv)($|\?)/i.test(base)&&!sound){for(var r=0;r<6;r++)tries.push([base,/mp4/i.test(base)?'video/mp4':''])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
   function start(){
     if(player!==p)return;
     var a=tries[n][0],type=tries[n][1],mine=n;
@@ -132,10 +132,24 @@ function play(url,title,type){
   }
   function fail1(){
     if(player!==p)return;clearTimeout(wait);
-    if(++n<tries.length)return start();
-    m.textContent='پخش نشد (خطای '+(p.error?p.error.code:p.networkState)+') '+base.slice(0,90);m.style.display='block';
+    if(++n>=tries.length&&!probed&&/\.m3u8/i.test(base)){
+      probed=1;m.style.display='block';m.textContent='در حال بررسی لینک…';
+      var x=new XMLHttpRequest();x.open('GET',base);x.timeout=10000;
+      x.onloadend=function(){
+        if(player!==p)return;var t=x.status===200?x.responseText:'',L=t.split('\n'),found=[];
+        L.forEach(function(line,k){if(line.indexOf('#EXT-X-STREAM-INF')===0&&L[k+1]){var bw=/BANDWIDTH=(\d+)/.exec(line),a=document.createElement('a');var u=L[k+1].trim();
+          found.push([/^https?:/i.test(u)?u:base.replace(/[^\/]*([?#].*)?$/,'')+u,bw?+bw[1]:0])}});
+        note=x.status===200?(found.length?'فهرست خوانده شد':'فهرست کیفیت ندارد'):'تلویزیون به سرور وصل نشد (کد '+x.status+')';
+        found.sort(function(a,b){return a[1]-b[1]}).forEach(function(f){tries.push([f[0],'application/x-mpegURL'],[f[0],''])});
+        if(n<tries.length)start();else{n=tries.length-1;fail1()}
+      };
+      x.send();return;
+    }
+    if(n<tries.length){m.style.display='block';m.textContent='تلاش دوباره…';return setTimeout(start,1500)}
+    m.textContent='پخش نشد (خطای '+(p.error?p.error.code:p.networkState)+') '+note+' '+base.slice(0,90);m.style.display='block';
   }
-  p.onerror=function(){if(n<tries.length&&!tries[n][1])fail1()};
+  p.onerror=function(){if(n<tries.length&&(!tries[n][1]||at>0))fail1()};
+  var at=0,probed=0,note='';p.addEventListener('timeupdate',function(){if(p.currentTime>1){if(p.currentTime>at+5)n=0;at=p.currentTime}});p.addEventListener('loadedmetadata',function(){if(at>5)p.currentTime=at});
   p.onplaying=function(){clearTimeout(wait);m.textContent=title;web='';if(!sound)m.style.display='none'};
   bar=el('div','',v);bar.id='c';btns=[];
   [['« ۳۰ ثانیه',function(){seek(-30)}],['پخش / مکث',toggle],['توقف',close],['۳۰ ثانیه »',function(){seek(30)}]].forEach(function(b,k){
@@ -457,7 +471,7 @@ css.textContent+='#w{position:fixed;top:0;left:0;width:1920px;height:1080px;back
 var open4=open;
 open=function(e){
   var i=e&&e.item;
-  if(i&&!i.locked&&i.images.length&&i.type!=='video'&&i.type!=='music'&&(!i.url||isImg(i.url))&&!i.links.length){
+  if(i&&!i.locked&&i.images.length&&i.type!=='video'&&i.type!=='music'&&(/^(newspaper|price|weather)$/.test(i.type)||((!i.url||isImg(i.url))&&!i.links.length))){
     queue=list;qi=list.indexOf(e);
     if(i.images.length===1)return picture(i.images[0],i.title);
     return push({kind:'detail2',title:i.title,list:i.images.map(function(u,k){return {title:'تصویر '+(k+1),img:u,url:u,type:'image'}})});
@@ -467,7 +481,7 @@ open=function(e){
 function picture(u,title){message(title);el('img','',v).src=abs(u);v.firstChild.style.bottom='20px'}
 var back=el('div','→',document.body);back.id='bk';
 back.onclick=function(){if(v.style.display==='block')close();else if(stack.length>1){stack.pop();render()}};
-setInterval(function(){back.style.display=stack.length>1||v.style.display==='block'?'block':'none'},200);
+setInterval(function(){back.style.display=player&&player.tagName==='VIDEO'&&bar&&bar.style.display==='none'?'none':stack.length>1||v.style.display==='block'?'block':'none'},200);
 var MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],events=null;
 function calendar(){
   var off=0,w=shell('',[['ماه قبل',function(){go(-1)}],['ماه بعد',function(){go(1)}]]);
@@ -803,7 +817,45 @@ document.onkeydown=function(ev){
   }
   key13(ev);
 };
-var CODE=26;
+setInterval(function(){
+  if(player&&player.tagName==='VIDEO'&&bar&&bar.style.display==='none')back.style.display='none';
+},100);
+var PS={};
+(function(){var r=new XMLHttpRequest();r.open('GET',BASE+'player_settings.json?t='+Date.now());r.onload=function(){try{if(r.status===200)PS=JSON.parse(r.responseText)}catch(e){}};r.send()})();
+function mb_(b){return b>1e9?(b/1073741824).toFixed(2)+' گیگابایت':(b/1048576).toFixed(1)+' مگابایت'}
+var play15=play;
+play=function(url,title,type){
+  play15(url,title,type);if(!player||!bar)return;
+  var p=player,src=abs(url),vars=[],q=-1,used=0,last=0,size=0,hls=/\.m3u8/i.test(src),pre=type==='tv'?'tv':type==='radio'?'radio':'';
+  var meter=!pre||PS[pre+'UsageMeter']!==false,info=el('div','',bar);info.id='us';
+  if(hls&&(!pre||PS[pre+'Quality']!==false)){
+    var x=new XMLHttpRequest();x.open('GET',src);x.onload=function(){
+      if(player!==p||x.status!==200)return;var L=x.responseText.split('\n');
+      L.forEach(function(line,k){if(line.indexOf('#EXT-X-STREAM-INF')||!L[k+1])return;var bw=/[:,]BANDWIDTH=(\d+)/.exec(line),h=/RESOLUTION=\d+x(\d+)/.exec(line),u=L[k+1].trim();
+        vars.push({u:/^https?:/i.test(u)?u:src.replace(/[^\/]*([?#].*)?$/,'')+u,bw:bw?+bw[1]:0,h:h?+h[1]:0})});
+      if(vars.length<2)return;vars.sort(function(a,b){return b.bw-a.bw});
+      var k=btns.length,b=el('span','کیفیت: خودکار',bar);
+      b.run=b.onclick=function(){
+        q=q+1>=vars.length?-1:q+1;var o=vars[q];b.textContent='کیفیت: '+(o?(o.h?o.h+'p':Math.round(o.bw/1000)+' kbps'):'خودکار');
+        p.innerHTML='';p.src=o?o.u:src;p.load();p.play();
+      };
+      b.onmouseover=function(){select(k)};btns.push(b);bar.insertBefore(b,timeEl);
+    };x.send();
+  }else if(!hls){
+    var hd=new XMLHttpRequest();hd.open('HEAD',src);hd.onload=function(){if(hd.status===200)size=+hd.getResponseHeader('Content-Length')||0};hd.send();
+  }
+  p.addEventListener('timeupdate',function(){
+    if(!meter)return;var t=p.currentTime,step=t-last;last=t;if(step<0||step>2)step=0;
+    var rate=0,o=vars[q];
+    if(!o&&vars.length)o=vars.filter(function(a){return a.h&&a.h===p.videoHeight})[0]||vars[0];
+    if(o)rate=o.bw/8;else if(size&&isFinite(p.duration)&&p.duration>0)rate=size/p.duration;
+    used+=rate*step;
+    var real=(p.webkitVideoDecodedByteCount||0)+(p.webkitAudioDecodedByteCount||0),n=used||real;
+    info.textContent=n?'مصرف تقریبی: '+mb_(n):'مصرف: نامشخص';
+  });
+};
+css.textContent+='#us{direction:rtl;font-size:28px;margin-top:8px;text-shadow:0 0 8px #000}';
+var CODE=29;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -841,6 +893,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 26 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 29 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
