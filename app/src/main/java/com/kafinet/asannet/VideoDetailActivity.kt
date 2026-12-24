@@ -278,7 +278,7 @@ class VideoDetailActivity : AppCompatActivity() {
     private fun addDownloadButton(label: String, url: String) {
         val density = resources.displayMetrics.density
         val button = Button(this)
-        button.text = label.ifBlank { getString(R.string.btn_download) }
+        button.text = label.ifBlank { "پخش / " + getString(R.string.btn_download) }
         button.textDirection = android.view.View.TEXT_DIRECTION_LTR
         button.textLocales = android.os.LocaleList(java.util.Locale.US)
         // فونت پیش‌فرض برنامه (yekan_boom) اعداد رو تو محیط راست‌به‌چپ خودکار به فارسی
@@ -299,10 +299,8 @@ class VideoDetailActivity : AppCompatActivity() {
         }
 
         button.setOnClickListener {
-            if (DownloadHelper.ensureStoragePermission(this)) {
-                val downloadTitle = if (label.isBlank()) itemTitle else "$itemTitle - $label"
-                showDownloadChoice(resolveUrl(url), downloadTitle)
-            }
+            val downloadTitle = if (label.isBlank()) itemTitle else "$itemTitle - $label"
+            showDownloadChoice(resolveUrl(url), downloadTitle)
         }
 
         binding.layoutDownloadLinks.addView(button, params)
@@ -311,17 +309,29 @@ class VideoDetailActivity : AppCompatActivity() {
     /** دو انتخاب: دانلود همین الان، یا فقط اضافه‌کردن به لیست دانلود (بعداً از «دانلودها» شروعش می‌کنی). */
     private fun showDownloadChoice(url: String, downloadTitle: String) {
         // مثل پنجره‌ی آهنگ‌ها: هر گزینه یه دکمه‌ی جدا (نوشته تو یه کادر)
-        val labels = arrayOf("دانلود همین الان", "افزودن به لیست دانلود")
+        val labels = arrayOf("پخش آنلاین", "دانلود همین الان", "افزودن به لیست دانلود")
         StyledDialog.Builder(this)
             .setTitle(downloadTitle)
             .setItems(labels) { _, which ->
                 if (which == 0) {
-                    DownloadHelper.downloadUrl(this, url, downloadTitle)
-                } else {
-                    DownloadHelper.addToDownloadList(this, url, downloadTitle)
+                    playOnline(url, downloadTitle)
+                } else if (DownloadHelper.ensureStoragePermission(this)) {
+                    if (which == 1) {
+                        DownloadHelper.downloadUrl(this, url, downloadTitle)
+                    } else {
+                        DownloadHelper.addToDownloadList(this, url, downloadTitle)
+                    }
                 }
             }
             .show()
+    }
+
+    /** پخش آنلاین از همان لینک دانلود، با پخش‌کننده‌ی خود برنامه. */
+    private fun playOnline(url: String, title: String) {
+        val intent = android.content.Intent(this, ExoPlayerActivity::class.java)
+        intent.putExtra(VideoPlayerActivity.EXTRA_URL, url)
+        intent.putExtra(VideoPlayerActivity.EXTRA_TITLE, title)
+        startActivity(intent)
     }
 
     private fun resolveUrl(url: String): String {
