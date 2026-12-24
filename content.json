@@ -88491,5 +88491,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051003_1600",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 16:00",
+    "description": "پنجشنبه 3 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MTE1NDMzLCJpIjpbWyJ1c2QiLDI5MDE2MF0sWyIxOGF5YXIiLDI0OTMxNDQ5XSxbInNla2tlaCIsMjUyNDgwXSxbImJhaGFyIiwyNDU3MDNdLFsibmltIiwxMzA3NjVdLFsicm9iIiw3MjM4NV0sWyJ1c2RfYnRjIiwxNDAyNjMyMjc5NF0sWyJ1c2RfZXRoIiw0NTM5MDAxOTBdLFsidXNkX3VzZHQiLDI5MjU4NF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
