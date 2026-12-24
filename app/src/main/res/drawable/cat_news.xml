@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- آیکون بخش اخبار: بلندگو -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M3,9.5h4l8,-5v15l-8,-5h-4z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M5.5,15.5h3l1.2,5h-3z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M18,8.5L20.5,7 M18.5,12L21.5,12 M18,15.5L20.5,17" />
+</vector>
