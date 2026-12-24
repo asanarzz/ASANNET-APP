@@ -4,6 +4,21 @@ const SITE='asanarzz.github.io/',OUT='tv-webos/pages/';
 const lib=p=>fs.readFileSync(require.resolve(p),'utf8');
 const inline=c=>'<script>'+c.replace(/<\/script/gi,'<\\/script')+'</script>';
 const polyfills=['core-js-bundle/minified.js','regenerator-runtime/runtime.js','whatwg-fetch/dist/fetch.umd.js','fast-text-encoding/text.min.js','css-vars-ponyfill/dist/css-vars-ponyfill.min.js'].map(p=>inline(lib(p))).join('');
+// old engine: no closest/append, and no pointer events (the Magic Remote sends mouse events)
+const SHIM=`(function(){var E=Element.prototype;
+E.matches=E.matches||E.webkitMatchesSelector;
+E.closest=E.closest||function(s){var e=this;while(e&&e.nodeType===1){if(e.matches(s))return e;e=e.parentNode}return null};
+function node(x){return typeof x==='string'?document.createTextNode(x):x}
+E.append=E.append||function(){for(var i=0;i<arguments.length;i++)this.appendChild(node(arguments[i]))};
+E.prepend=E.prepend||function(){for(var i=arguments.length-1;i>=0;i--)this.insertBefore(node(arguments[i]),this.firstChild)};
+if(window.PointerEvent)return;
+E.setPointerCapture=E.releasePointerCapture=function(){};
+var down=false;
+['down','move','up'].forEach(function(n){document.addEventListener('mouse'+n,function(m){
+if(n==='down')down=true;if(n==='up')down=false;
+var p=document.createEvent('MouseEvents');p.initMouseEvent('pointer'+n,true,true,window,0,m.screenX,m.screenY,m.clientX,m.clientY,m.ctrlKey,m.altKey,m.shiftKey,m.metaKey,m.button,null);
+var x={pointerId:1,pointerType:'mouse',isPrimary:true,buttons:down?1:0};for(var k in x)Object.defineProperty(p,k,{value:x[k]});
+if(!m.target.dispatchEvent(p))m.preventDefault();},true)})})();`;
 const es5=c=>babel.transformSync(c,{babelrc:false,configFile:false,sourceType:'script',compact:false,presets:[[require.resolve('@babel/preset-env'),{targets:{chrome:'38'}}]]}).code;
 const key=u=>u.replace(/[?#].*$/,'').replace(/^https?:\/\//,'').replace(/^raw\.githubusercontent\.com\/asanarzz\/ASANNET-APP\/main\//,SITE+'ASANNET-APP/').replace(/index\.html$/,'');
 function urls(){
@@ -36,7 +51,7 @@ function urls(){
         parts.push(html.slice(last,m.index),out);last=re.lastIndex;
       }
       parts.push(html.slice(last));html=parts.join('');
-      const head='<meta charset="utf-8"><base href="'+res.url+'">'+polyfills+inline('document.addEventListener("DOMContentLoaded",function(){cssVars()})');
+      const head='<meta charset="utf-8"><base href="'+res.url+'">'+polyfills+inline(SHIM)+inline('document.addEventListener("DOMContentLoaded",function(){cssVars()})');
       html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,h=>h+head):head+html;
       const file=crypto.createHash('md5').update(u).digest('hex').slice(0,12)+'.html';
       fs.writeFileSync(path.join(OUT,file),html);map[key(u)]=file;console.log('OK',u);
