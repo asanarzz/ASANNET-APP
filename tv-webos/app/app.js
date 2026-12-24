@@ -768,8 +768,9 @@ var web12=openWeb;
 openWeb=function(u,title,local){
   var k=u.replace(/[?#].*$/,'').replace(/^https?:\/\//,'').replace(/^raw\.githubusercontent\.com\/asanarzz\/ASANNET-APP\/main\//,'asanarzz.github.io/ASANNET-APP/').replace(/index\.html$/,'');
   var file=tvPages[k];
-  if(!file||/\/(weather|price|asasi|khodro)\/[^#]*[?#&][sd]=/.test(u))return web12(u,title,local);
-  return web12(PAGES+'tv-webos/pages/'+file+(/[?#].*$/.exec(u)||[''])[0],title);
+  if(/\/(weather|price|asasi|khodro)\/[^#]*[?#&][sd]=/.test(u))return web12(u,title,local);
+  if(!file)return web12(u,/asanarzz\.github\.io|ASANNET-APP\/main/.test(u)?title+' (تبدیل‌نشده)':title,local);
+  return web12(PAGES+'tv-webos/pages/'+file+(/[?#].*$/.exec(u)||[''])[0],title+' (نسخهٔ تلویزیون)');
 };
 var opened={},open13=open;
 open=function(e){
@@ -856,7 +857,7 @@ play=function(url,title,type){
   });
 };
 css.textContent+='#us{direction:rtl;font-size:28px;margin-top:8px;text-shadow:0 0 8px #000}';
-var CODE=33;
+var CODE=34;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -894,6 +895,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 33 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 34 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
