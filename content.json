@@ -87932,12 +87932,47 @@
     "description": "سریال میمون مست \n🌎 محصـول : 1405 ایران\n🎭 ژانر : کمدی ، خانوادگی\n👔 کارگردان : ایمان یزدی\n\n👥 بازیگران : سیامک انصاری، هادی کاظمی، سمانه پاکدل، امیرحسین رستمی، غلامرضا نیکخواه، امید روحانی، یاسر جعفری، عادل تبریزی، مرتضی علی‌آبادی، راضیه دهقان، مجید قناد، سعید امیرسلیمانی، امیر سیدزاده، مهری آل‌آقا و...\n.\n📝 خلاصه داستان : ماموریت توفیق برای استقبال از جکی چان، با اتفاقاتی غیرمنتظره به ماجراهایی پرهیجان، عجیب و خنده‌دار تبدیل می‌شود.",
     "url": "",
     "addedAt": 1797539061653,
+    "episodeAt": 1798097100780,
     "section": "سریال ایرانی",
     "images": [
       "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1797539057874-0-img-20261217-235319-228.jpg"
     ],
+    "links": [
+      {
+        "label": "mimonmost.E1-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/mimonmost.E1-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Maymoonmast-E02-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Maymoonmast-E02-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Mimonmost-e03-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mimonmost-e03-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Mimonmost-e04-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mimonmost-e04-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Mimonmost-e05-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mimonmost-e05-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "Mimonmost-e06-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Mimonmost-e06-480.mp4",
+        "season": 1
+      }
+    ],
     "allowExternalBrowser": false,
-    "desktopMode": false
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   },
   {
     "id": "item_1797978768967",
