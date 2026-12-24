@@ -88449,5 +88449,27 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1798097285267",
+    "type": "video",
+    "title": "بعد از رفتن",
+    "description": "فیلم سینمایی بعد از رفتن \n📌 موضوع: : درام خانوادگی \n\n📆 سال تولید: 1401 \n📆 سال انتشار: 1402\n\n👥 بازیگران: صابر ابر، سارا بهرامی، پوریا رحیمی سام، پانته‌آ پناهی‌ها، بهرام شاه محمدلو، احترام برومند، روشنک گرامی، یسنا میرطهماسب، خسرو احمدی، حامی ترابی\n و... \n\n👤 کارگردان: رضا نجاتی\n\n📄 خلاصه داستان: آرش بعد از مدت‌ها دوری به زادگاهش باز می‌گردد و به دنبال گمشده‌اش است…",
+    "url": "",
+    "addedAt": 1798097285267,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798097282546-0-img-20261224-104939-929.jpg"
+    ],
+    "links": [
+      {
+        "label": "Bad.Az.Raftan-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Bad.Az.Raftan-480.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
