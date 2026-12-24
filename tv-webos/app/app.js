@@ -121,7 +121,8 @@ function play(url,title,type){
   var p=player=el(sound?'audio':'video','',v),n=0,wait;
   var base=u.replace(/^https?:\/\/stream-\d+\.zeno\.fm\/([^?\/]+).*$/,'https://stream.zeno.fm/$1');
   var urls=(sound||/m3u8/i.test(base))&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
-  if(/\.(mp4|mkv)($|\?)/i.test(base)&&!sound){for(var r=0;r<6;r++)tries.push([base,/mp4/i.test(base)?'video/mp4':''])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
+  if(/\.(mp4|mkv)($|\?)/i.test(base)&&!sound){for(var r=0;r<2;r++)tries.push([base,/mp4/i.test(base)?'video/mp4':''])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
+  if(type==='tv')tries=/m3u8/i.test(base)?[[base,'application/x-mpegURL'],[base,''],[base,'application/vnd.apple.mpegurl']]:[[base,''],[base,'application/x-mpegURL'],[base,'video/mp4']];
   function start(){
     if(player!==p)return;
     var a=tries[n][0],type=tries[n][1],mine=n;
@@ -132,7 +133,7 @@ function play(url,title,type){
   }
   function fail1(){
     if(player!==p)return;clearTimeout(wait);
-    if(++n>=tries.length&&!probed&&/\.m3u8/i.test(base)){
+    if(++n>=tries.length&&!probed&&type!=='tv'&&/\.m3u8/i.test(base)){
       probed=1;m.style.display='block';m.textContent='در حال بررسی لینک…';
       var x=new XMLHttpRequest();x.open('GET',base);x.timeout=10000;
       x.onloadend=function(){
@@ -855,7 +856,7 @@ play=function(url,title,type){
   });
 };
 css.textContent+='#us{direction:rtl;font-size:28px;margin-top:8px;text-shadow:0 0 8px #000}';
-var CODE=29;
+var CODE=33;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -893,6 +894,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 29 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 33 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
