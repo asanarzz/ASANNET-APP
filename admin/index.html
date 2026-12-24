@@ -270,6 +270,7 @@
       <div class="main-tab" id="main-tab-player">تنظیمات پخش</div>
       <div class="main-tab" id="main-tab-contact">راه‌های ارتباطی</div>
       <div class="main-tab" id="main-tab-recovery">بازیابی رمز</div>
+      <div class="main-tab" id="main-tab-news">اخبار</div>
     </div>
 
     <div id="section-content">
@@ -826,6 +827,39 @@
         <div id="ct-list"></div>
         <button type="button" class="btn-outline btn-full" id="btn-ct-add">+ افزودن</button>
         <button type="button" class="btn-primary btn-full" id="btn-ct-save">ذخیره</button>
+      </div>
+    </div>
+
+    <!-- News section -->
+    <div id="section-news" class="hidden">
+      <div class="card">
+        <h2>منبع‌های خبر</h2>
+        <p class="muted">ربات هر ۳۰ دقیقه از منبع‌های فعال خبر می‌گیرد. برای تغییر، اول باید در تب «قفل و توکن» وارد شده باشی.</p>
+        <div id="nw-list"></div>
+        <button type="button" class="btn-primary btn-full" id="btn-nw-run">دریافت خبرها همین حالا</button>
+        <div id="nw-status" class="muted"></div>
+      </div>
+      <div class="card">
+        <h2>افزودن منبع (فید RSS)</h2>
+        <label>دسته</label>
+        <select id="nw-cat">
+          <option value="politics">سیاسی</option>
+          <option value="economy">اقتصادی</option>
+          <option value="society">اجتماعی</option>
+          <option value="sport">ورزشی</option>
+          <option value="car">ثبت نام جدید خودرو</option>
+        </select>
+        <label>نام منبع</label>
+        <input type="text" id="nw-name" placeholder="مثلاً: ایسنا">
+        <label>آدرس فید</label>
+        <input type="text" id="nw-url" placeholder="https://..." dir="ltr">
+        <button type="button" class="btn-primary btn-full" id="btn-nw-add">افزودن</button>
+      </div>
+      <div class="card">
+        <h2>پاک‌سازی شبانه</h2>
+        <p class="muted">هر شب در این ساعت (به وقت تهران) خبرها از Supabase حذف می‌شوند. خبرهای خودرو استثنا هستند و ۷ روز می‌مانند.</p>
+        <input type="time" id="nw-time" dir="ltr">
+        <button type="button" class="btn-primary btn-full" id="btn-nw-time">ذخیره‌ی ساعت</button>
       </div>
     </div>
 
@@ -2838,6 +2872,7 @@ function initTabs() {
   $('main-tab-player').addEventListener('click', () => switchMainTab('player'));
 $('main-tab-contact').addEventListener('click', () => switchMainTab('contact'));
 $('main-tab-recovery').addEventListener('click', () => switchMainTab('recovery'));
+  $('main-tab-news').addEventListener('click', () => switchMainTab('news'));
 $('btn-rc-reload').addEventListener('click', () => rcLoad());
 $('btn-rc-direct').addEventListener('click', () => rcDirect());
 $('rc-list').addEventListener('click', rcListClick);
@@ -3198,6 +3233,9 @@ function switchMainTab(which) {
   $('main-tab-recovery').classList.toggle('active', which === 'recovery');
   $('section-recovery').classList.toggle('hidden', which !== 'recovery');
   if (which === 'recovery') rcLoad();
+  $('main-tab-news').classList.toggle('active', which === 'news');
+  $('section-news').classList.toggle('hidden', which !== 'news');
+  if (which === 'news') nwLoad();
   $('section-locks').classList.toggle('hidden', which !== 'locks');
   if (which === 'locks') lkOnOpen();
   $('section-ads').classList.toggle('hidden', which !== 'ads');
@@ -5058,6 +5096,106 @@ async function hpRun(dryRun) {
 $('btn-hp-scan').addEventListener('click', () => hpRun(true));
 $('btn-hp-run').addEventListener('click', () => {
   if (confirm('تاریخچه‌ی گیت بازنویسی شود و فایل‌های پیدا شده برای همیشه پاک شوند؟\n\nاین کار برگشت‌پذیر نیست. فایل‌های فعلی برنامه دست نمی‌خورند.')) hpRun(false);
+});
+
+// ───── اخبار ─────
+const NW_CATS = { politics: 'سیاسی', economy: 'اقتصادی', society: 'اجتماعی', sport: 'ورزشی', car: 'ثبت نام جدید خودرو' };
+let nwRows = [];
+
+async function nwApi(path, opts) {
+  if (!cfg || !cfg.supabaseUrl || !cfg.supabaseAnonKey) throw new Error('اول آدرس و کلید Supabase را از «تغییر تنظیمات» وارد کن');
+  adsLoadSession();
+  if (!adsSession) throw new Error('اول در تب «قفل و توکن» وارد شو، بعد به این تب برگرد');
+  const o = Object.assign({}, opts || {});
+  o.headers = Object.assign({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, o.headers || {});
+  const res = await adsFetch(path, o);
+  const text = await res.text();
+  if (!res.ok) throw new Error('خطا ' + res.status + ': ' + text.slice(0, 200));
+  return text ? JSON.parse(text) : null;
+}
+
+// ویرایش و حذف: اگر هیچ ردیفی برنگردد یعنی این ایمیل اجازه‌ی مدیر را ندارد
+async function nwWrite(path, opts) {
+  const rows = await nwApi(path, opts);
+  if (!rows || !rows.length) throw new Error('ذخیره نشد؛ با ایمیل مدیر وارد شو');
+}
+
+async function nwLoad() {
+  const area = $('nw-list');
+  area.innerHTML = '<div class="empty-msg">در حال بارگذاری…</div>';
+  try {
+    nwRows = await nwApi('/rest/v1/news_sources?select=*&order=category.asc,id.asc');
+    const settings = await nwApi('/rest/v1/news_settings?select=purge_time&id=eq.1');
+    if (settings.length) $('nw-time').value = settings[0].purge_time.slice(0, 5);
+    if (!nwRows.length) { area.innerHTML = '<div class="empty-msg">منبعی نیست (یا با ایمیل مدیر وارد نشده‌ای)</div>'; return; }
+    area.innerHTML = nwRows.map((r) => `
+      <div style="border-bottom:1px solid #e5e7eb; padding:10px 0;">
+        <b>${NW_CATS[r.category]} — ${escapeHtml(r.name)}</b> ${r.enabled ? '' : '(خاموش)'}
+        <div class="muted" dir="ltr" style="word-break:break-all;">${escapeHtml(r.url)}</div>
+        <div class="muted">${escapeHtml(r.last_status || 'هنوز اجرا نشده')}</div>
+        <button type="button" class="btn-outline btn-small" data-nw-toggle="${r.id}">${r.enabled ? 'خاموش کن' : 'روشن کن'}</button>
+        <button type="button" class="btn-outline btn-small" data-nw-del="${r.id}">حذف</button>
+      </div>`).join('');
+  } catch (e) {
+    area.innerHTML = '<div class="empty-msg">' + escapeHtml(e.message) + '</div>';
+  }
+}
+
+$('nw-list').addEventListener('click', async (ev) => {
+  const t = ev.target;
+  const toggleId = t.getAttribute('data-nw-toggle');
+  const delId = t.getAttribute('data-nw-del');
+  try {
+    if (toggleId) {
+      const row = nwRows.find((r) => String(r.id) === toggleId);
+      await nwWrite('/rest/v1/news_sources?id=eq.' + toggleId, { method: 'PATCH', body: JSON.stringify({ enabled: !row.enabled }) });
+    } else if (delId) {
+      if (!confirm('این منبع حذف شود؟')) return;
+      await nwWrite('/rest/v1/news_sources?id=eq.' + delId, { method: 'DELETE' });
+    } else return;
+    nwLoad();
+  } catch (e) { toast(e.message, 'error'); }
+});
+
+$('btn-nw-add').addEventListener('click', async () => {
+  const name = $('nw-name').value.trim();
+  const url = $('nw-url').value.trim();
+  if (!name || !/^https?:\/\//i.test(url)) { toast('نام و آدرس درست فید را وارد کن', 'error'); return; }
+  try {
+    await nwWrite('/rest/v1/news_sources', { method: 'POST', body: JSON.stringify({ category: $('nw-cat').value, name, url }) });
+    $('nw-name').value = '';
+    $('nw-url').value = '';
+    toast('اضافه شد', 'success');
+    nwLoad();
+  } catch (e) { toast(e.message, 'error'); }
+});
+
+$('btn-nw-run').addEventListener('click', async () => {
+  const btn = $('btn-nw-run');
+  const status = $('nw-status');
+  btn.disabled = true;
+  try {
+    const active = nwRows.filter((r) => r.enabled);
+    for (let i = 0; i < active.length; i++) {
+      status.textContent = 'در حال دریافت ' + (i + 1) + ' از ' + active.length + ' (' + active[i].name + ')…';
+      await nwApi('/rest/v1/rpc/admin_news_collect', { method: 'POST', body: JSON.stringify({ p_id: active[i].id }) });
+    }
+    status.textContent = 'تمام شد ✔';
+    nwLoad();
+  } catch (e) {
+    status.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('btn-nw-time').addEventListener('click', async () => {
+  const value = $('nw-time').value;
+  if (!value) { toast('ساعت را انتخاب کن', 'error'); return; }
+  try {
+    await nwWrite('/rest/v1/news_settings?id=eq.1', { method: 'PATCH', body: JSON.stringify({ purge_time: value }) });
+    toast('ذخیره شد ✓', 'success');
+  } catch (e) { toast(e.message, 'error'); }
 });
 </script>
 </body>
