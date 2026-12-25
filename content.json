@@ -88428,5 +88428,15 @@
     "section": "قیمت خودرو",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051004_0800",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 08:00",
+    "description": "جمعه 4 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MTczMDQzLCJpIjpbWyJ1c2QiLDI5MDEwNV0sWyIxOGF5YXIiLDI0OTMxNjQ5XSxbInNla2tlaCIsMjUyMzEwXSxbImJhaGFyIiwyNDU2OTVdLFsibmltIiwxMzA3NjVdLFsicm9iIiw3MjM4NV0sWyJ1c2RfYnRjIiwxNDMyMDAyOTU2Ml0sWyJ1c2RfZXRoIiw0NTQ3ODg5MDVdLFsidXNkX3VzZHQiLDI5MTU5NF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
