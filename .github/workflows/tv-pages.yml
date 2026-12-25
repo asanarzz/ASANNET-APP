@@ -30,6 +30,12 @@ jobs:
           git add -A tv-webos/pages
           git diff --cached --quiet && exit 0
           git commit -m "TV pages"
-          git pull --rebase
-          git push
+          # another workflow or the admin panel may push at the same moment: retry
+          ok=
+          for i in 1 2 3 4 5 6; do
+            if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i*10))
+          done
+          test -n "$ok"
           gh api -X POST repos/${{ github.repository }}/pages/builds || true
