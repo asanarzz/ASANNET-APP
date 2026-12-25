@@ -134,6 +134,9 @@ class MainActivity : AppCompatActivity() {
                 val photoIntent = Intent(this, PhotoHubActivity::class.java)
                 photoIntent.putExtra(PhotoHubActivity.EXTRA_LABEL, entry.label)
                 startActivity(photoIntent)
+            } else if (entry.type == ContentType.POWER_OUTAGE) {
+                // خاموشی برق: جدول استان‌ها؛ فایل‌های مدیر هم از داخل همان صفحه باز می‌شوند
+                startActivity(Intent(this, NewsActivity::class.java).putExtra(NewsActivity.EXTRA_POWER, true))
             } else if (entry.isFileManager) {
                 startActivity(Intent(this, FileManagerActivity::class.java))
             } else if (entry.isAlarm) {

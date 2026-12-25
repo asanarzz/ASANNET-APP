@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.bumptech.glide.Glide
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -28,28 +29,49 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.time.OffsetDateTime
 
-/** بخش اخبار: پنج دسته که ربات سرور از خبرگزاری‌ها پر می‌کند (جدول news_items). */
+/**
+ * بخش اخبار (چهار دسته) و بخش خاموشی برق (استان به استان).
+ * هر دو از جدول news_items خوانده می‌شوند که ربات سرور پر می‌کند.
+ */
 class NewsActivity : AppCompatActivity() {
+
+    companion object {
+        /** true یعنی صفحه‌ی خاموشی برق باز شود. */
+        const val EXTRA_POWER = "extra_power"
+
+        private val PROVINCES = arrayOf(
+            "آذربایجان شرقی", "آذربایجان غربی", "اردبیل", "اصفهان", "البرز", "ایلام", "بوشهر",
+            "تهران", "چهارمحال و بختیاری", "خراسان جنوبی", "خراسان رضوی", "خراسان شمالی",
+            "خوزستان", "زنجان", "سمنان", "سیستان و بلوچستان", "فارس", "قزوین", "قم", "کردستان",
+            "کرمان", "کرمانشاه", "کهگیلویه و بویراحمد", "گلستان", "گیلان", "لرستان",
+            "مازندران", "مرکزی", "هرمزگان", "همدان", "یزد"
+        )
+    }
+
+    private var powerMode = false
+    private var province: String? = null
+    private lateinit var provinceButton: TextView
 
     private data class NewsItem(
         val title: String,
         val summary: String,
         val source: String,
         val link: String,
-        val publishedAt: Long
+        val publishedAt: Long,
+        val imageUrl: String
     )
 
     private val categories = listOf(
+        "car" to "ثبت نام جدید خودرو",
         "politics" to "سیاسی",
         "economy" to "اقتصادی",
-        "society" to "اجتماعی",
-        "sport" to "ورزشی",
-        "car" to "ثبت نام جدید خودرو"
+        "sport" to "ورزشی"
     )
 
-    private var selected = "politics"
+    private var selected = "car"
     private var loadJob: Job? = null
     private val tabs = mutableMapOf<String, TextView>()
     private val items = mutableListOf<NewsItem>()
@@ -64,7 +86,9 @@ class NewsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        selected = savedInstanceState?.getString("category") ?: "politics"
+        powerMode = intent.getBooleanExtra(EXTRA_POWER, false)
+        selected = if (powerMode) "power" else savedInstanceState?.getString("category") ?: "car"
+        province = getSharedPreferences("news", Context.MODE_PRIVATE).getString("province", null)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -84,7 +108,7 @@ class NewsActivity : AppCompatActivity() {
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(dp(34), dp(34)))
         header.addView(TextView(this).apply {
-            text = "اخبار"
+            text = if (powerMode) "خاموشی برق" else "اخبار"
             textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
@@ -121,10 +145,14 @@ class NewsActivity : AppCompatActivity() {
                 marginEnd = dp(4)
             })
         }
-        root.addView(HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(tabRow)
-        })
+        if (powerMode) {
+            addPowerControls(root)
+        } else {
+            root.addView(HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(tabRow)
+            })
+        }
 
         emptyText = TextView(this).apply {
             textSize = 16f
@@ -150,6 +178,52 @@ class NewsActivity : AppCompatActivity() {
         setContentView(root)
         styleTabs()
         load()
+        if (powerMode && province == null) chooseProvince()
+    }
+
+    private fun addPowerControls(root: LinearLayout) {
+        fun button(label: String, filled: Boolean, onClick: () -> Unit): TextView =
+            TextView(this).apply {
+                text = label
+                textSize = 15f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                setTextColor(if (filled) Color.WHITE else col(R.color.text_main))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(if (filled) Color.parseColor("#4F2DB7") else col(R.color.surface))
+                }
+                setOnClickListener { onClick() }
+                root.addView(this, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(dp(12), dp(10), dp(12), 0) })
+            }
+        provinceButton = button(provinceLabel(), true) { chooseProvince() }
+        // فایل‌ها و لینک‌هایی که مدیر از پنل برای خاموشی برق گذاشته
+        button("فایل‌ها و لینک‌های کافی‌نت", false) {
+            startActivity(Intent(this, CategoryListActivity::class.java).apply {
+                putExtra(CategoryListActivity.EXTRA_TYPE, ContentType.POWER_OUTAGE.key)
+                putExtra(CategoryListActivity.EXTRA_LABEL, getString(R.string.cat_power))
+            })
+        }
+    }
+
+    private fun provinceLabel(): String = province?.let { "استان: $it  ▾" } ?: "انتخاب استان  ▾"
+
+    private fun chooseProvince() {
+        AlertDialog.Builder(this)
+            .setTitle("استان خود را انتخاب کنید")
+            .setSingleChoiceItems(PROVINCES, PROVINCES.indexOf(province)) { dialog, which ->
+                dialog.dismiss()
+                province = PROVINCES[which]
+                getSharedPreferences("news", Context.MODE_PRIVATE).edit().putString("province", province).apply()
+                provinceButton.text = provinceLabel()
+                items.clear()
+                adapter.notifyDataSetChanged()
+                load()
+            }
+            .show()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -171,10 +245,17 @@ class NewsActivity : AppCompatActivity() {
     private fun load() {
         loadJob?.cancel()
         val category = selected
+        val wantedProvince = if (powerMode) province else null
+        if (powerMode && wantedProvince == null) {
+            swipe.isRefreshing = false
+            emptyText.text = "برای دیدن جدول خاموشی، استان را انتخاب کنید."
+            emptyText.visibility = View.VISIBLE
+            return
+        }
         emptyText.visibility = View.GONE
         swipe.isRefreshing = true
         loadJob = lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) { fetch(applicationContext, category) }
+            val result = withContext(Dispatchers.IO) { fetch(applicationContext, category, wantedProvince) }
             swipe.isRefreshing = false
             if (result != null) {
                 items.clear()
@@ -183,6 +264,8 @@ class NewsActivity : AppCompatActivity() {
             }
             emptyText.text = if (result == null) {
                 "دریافت خبرها ممکن نشد. اینترنت را بررسی کنید و صفحه را به پایین بکشید."
+            } else if (powerMode) {
+                "برای این استان هنوز جدول تازه‌ای نرسیده است."
             } else {
                 "هنوز خبر تازه‌ای نرسیده است."
             }
@@ -191,14 +274,15 @@ class NewsActivity : AppCompatActivity() {
     }
 
     /** null یعنی خطای شبکه یا سرور. */
-    private fun fetch(context: Context, category: String): List<NewsItem>? {
+    private fun fetch(context: Context, category: String, province: String?): List<NewsItem>? {
         var connection: HttpURLConnection? = null
         return try {
             val base = context.getString(R.string.supabase_url).trimEnd('/')
             val key = context.getString(R.string.supabase_anon_key)
+            val filter = province?.let { "&province=eq." + URLEncoder.encode(it, "UTF-8").replace("+", "%20") } ?: ""
             val url = URL(
-                "$base/rest/v1/news_items?select=title,summary,source,link,published_at" +
-                    "&category=eq.$category&order=published_at.desc&limit=100"
+                "$base/rest/v1/news_items?select=title,summary,source,link,published_at,image_url" +
+                    "&category=eq.$category$filter&order=published_at.desc&limit=100"
             )
             connection = url.openConnection() as HttpURLConnection
             connection.connectTimeout = 12000
@@ -218,7 +302,8 @@ class NewsActivity : AppCompatActivity() {
                         link = row.getString("link"),
                         publishedAt = runCatching {
                             OffsetDateTime.parse(row.getString("published_at")).toInstant().toEpochMilli()
-                        }.getOrDefault(0L)
+                        }.getOrDefault(0L),
+                        imageUrl = if (row.isNull("image_url")) "" else row.getString("image_url")
                     )
                 }
             }
@@ -257,10 +342,13 @@ class NewsActivity : AppCompatActivity() {
                 .show()
             return
         }
+        // پیام کانال‌ها همین‌جا کامل نشان داده می‌شود و آدرس کانال باز نمی‌شود
+        if (item.link.contains("eitaa.com/") || item.link.contains("t.me/")) return
         startActivity(Intent(this, WebViewActivity::class.java).apply {
             putExtra(WebViewActivity.EXTRA_URL, item.link)
             putExtra(WebViewActivity.EXTRA_TITLE, item.source)
             putExtra(WebViewActivity.EXTRA_DESKTOP_MODE, false)
+            putExtra(WebViewActivity.EXTRA_ALLOW_EXTERNAL_BROWSER, false)
         })
     }
 
@@ -297,8 +385,14 @@ class NewsActivity : AppCompatActivity() {
                 maxLines = 3
                 ellipsize = TextUtils.TruncateAt.END
             }
+            val image = ImageView(parent.context).apply {
+                adjustViewBounds = true
+                card.addView(this, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(6) })
+            }
             val meta = line(12f, R.color.text_muted, false)
-            return NewsHolder(card, title, summary, meta)
+            return NewsHolder(card, title, summary, image, meta)
         }
 
         override fun onBindViewHolder(holder: NewsHolder, position: Int) {
@@ -306,6 +400,23 @@ class NewsActivity : AppCompatActivity() {
             holder.title.text = item.title
             holder.summary.text = item.summary
             holder.summary.visibility = if (item.summary.isBlank()) View.GONE else View.VISIBLE
+            // در خاموشی برق متن کامل لازم است (ساعت و محله‌ها) و عکسِ جدول هم نشان داده می‌شود
+            holder.summary.maxLines = if (powerMode) Int.MAX_VALUE else 3
+            holder.title.visibility = if (powerMode && item.summary.startsWith(item.title)) View.GONE else View.VISIBLE
+            if (powerMode && item.imageUrl.isNotBlank()) {
+                holder.image.visibility = View.VISIBLE
+                Glide.with(holder.image).load(item.imageUrl).into(holder.image)
+                holder.image.setOnClickListener {
+                    startActivity(Intent(this@NewsActivity, ImageViewerActivity::class.java).apply {
+                        putExtra(ImageViewerActivity.EXTRA_URL, item.imageUrl)
+                        putExtra(ImageViewerActivity.EXTRA_TITLE, item.source)
+                    })
+                }
+            } else {
+                Glide.with(holder.image).clear(holder.image)
+                holder.image.visibility = View.GONE
+                holder.image.setOnClickListener(null)
+            }
             holder.meta.text = listOf(item.source, timeAgo(item.publishedAt))
                 .filter { it.isNotBlank() }
                 .joinToString("  •  ")
@@ -319,6 +430,7 @@ class NewsActivity : AppCompatActivity() {
         view: View,
         val title: TextView,
         val summary: TextView,
+        val image: ImageView,
         val meta: TextView
     ) : RecyclerView.ViewHolder(view)
 }
