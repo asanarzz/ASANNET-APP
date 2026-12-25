@@ -11,8 +11,8 @@ android {
         applicationId "com.kafinet.asannet"
         minSdk 26
         targetSdk 34
-        versionCode 336
-        versionName "5.9.6"
+        versionCode 337
+        versionName "5.9.7"
 
     }
 
