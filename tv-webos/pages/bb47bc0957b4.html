@@ -1457,7 +1457,37 @@ var down=false;
 if(n==='down')down=true;if(n==='up')down=false;
 var p=document.createEvent('MouseEvents');p.initMouseEvent('pointer'+n,true,true,window,0,m.screenX,m.screenY,m.clientX,m.clientY,m.ctrlKey,m.altKey,m.shiftKey,m.metaKey,m.button,null);
 var x={pointerId:1,pointerType:'mouse',isPrimary:true,buttons:down?1:0};for(var k in x)Object.defineProperty(p,k,{value:x[k]});
-if(!m.target.dispatchEvent(p))m.preventDefault();},true)})})();</script><script>document.addEventListener("DOMContentLoaded",function(){cssVars()})</script>
+if(!m.target.dispatchEvent(p))m.preventDefault();},true)})})();</script><script>function cssCompat(){
+  var styles=Array.prototype.slice.call(document.querySelectorAll('style')),vars={},probe=document.createElement('div');
+  styles.forEach(function(s){s.textContent.replace(/(--[\w-]+)\s*:\s*([^;}]+)/g,function(a,n,v){if(!(n in vars))vars[n]=v.trim()})});
+  document.body.appendChild(probe);
+  function unvar(t){for(var i=0;i<5;i++)t=t.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?))?\)/g,function(a,n,d){return n in vars?vars[n]:d||a});return t}
+  function px(x){probe.style.cssText='position:absolute;visibility:hidden';probe.style.width='calc('+x+')';return probe.style.width?probe.offsetWidth:NaN}
+  function math(t){
+    var re=/(^|[^\w-])(min|max|clamp)\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/,m,n=0;
+    while((m=re.exec(t))&&n++<20){
+      var v=m[3].split(/,(?![^()]*\))/).map(function(x){return px(math(x).replace(/env\([^()]*\)/g,'0px'))});
+      var r=m[2]==='clamp'?Math.max(v[0],Math.min(v[1],v[2])):Math[m[2]].apply(Math,v);
+      if(!isFinite(r))break;t=t.slice(0,m.index)+m[1]+r+'px'+t.slice(m.index+m[0].length);
+    }
+    return t;
+  }
+  styles.forEach(function(s){
+    s.textContent=s.textContent.replace(/\/\*[\s\S]*?\*\//g,'').replace(/([^{}]+)\{([^{}]*)\}/g,function(all,sel,body){
+      var extra='';
+      if(/(^|[^\w-])(min|max|clamp)\(/.test(body))body=math(unvar(body));
+      body=body.replace(/(^|;)\s*inset\s*:\s*([^;]+)/g,function(a,p,v){var x=v.trim().split(/\s+/);return p+'top:'+x[0]+';right:'+(x[1]||x[0])+';bottom:'+(x[2]||x[0])+';left:'+(x[3]||x[1]||x[0])});
+      if(/display\s*:\s*(inline-)?grid/.test(body)){
+        var u=unvar(body),col=/grid-template-columns\s*:\s*([^;]+)/.exec(u),num=0;
+        if(col){var rp=/repeat\(\s*(\d+)/.exec(col[1]);num=rp?+rp[1]:col[1].trim().split(/\s+/).length}
+        body=body.replace(/display\s*:\s*(inline-)?grid/,'display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap');
+        if(num>1)extra=sel.split(',').map(function(q){return q.trim()+'>*'}).join(',')+'{box-sizing:border-box;width:'+(100/num-0.01)+'%}';
+      }
+      return sel+'{'+body+'}'+extra;
+    });
+  });
+  document.body.removeChild(probe);
+};document.addEventListener("DOMContentLoaded",function(){try{cssCompat()}catch(e){}cssVars()})</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>حباب‌بازی آسان‌نت</title>
