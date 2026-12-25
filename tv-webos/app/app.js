@@ -118,7 +118,7 @@ function play(url,title,type){
     return openWeb(u,title,!/^https?:/i.test(url));
   }
   message(title);var m=v.firstChild;m.style.bottom='180px';
-  var p=player=el(sound?'audio':'video','',v),n=0,wait;
+  var p=player=el(sound&&!/m3u8/i.test(u)?'audio':'video','',v),n=0,wait;
   var base=u.replace(/^https?:\/\/stream-\d+\.zeno\.fm\/([^?\/]+).*$/,'https://stream.zeno.fm/$1');
   var urls=(sound||/m3u8/i.test(base))&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
   if(/\.(mp4|mkv)($|\?)/i.test(base)&&!sound){for(var r=0;r<2;r++)tries.push([base,/mp4/i.test(base)?'video/mp4':''])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
@@ -857,7 +857,37 @@ play=function(url,title,type){
   });
 };
 css.textContent+='#us{direction:rtl;font-size:28px;margin-top:8px;text-shadow:0 0 8px #000}';
-var CODE=34;
+// when a stream fails: show which step the TV cannot do (playlist, quality list, first segment)
+var play35=play;
+play=function(url,title,type){
+  play35(url,title,type);if(!player||!/\.m3u8/i.test(url))return;
+  var p=player,done=false,box=el('div','',v);box.id='dg';
+  var timer=setInterval(function(){
+    if(player!==p)return clearInterval(timer);
+    if(done||p.currentTime>0)return;
+    if(v.firstChild.textContent.indexOf('پخش نشد')<0)return;
+    done=true;clearInterval(timer);test(abs(url));
+    if(/^https:/.test(abs(url)))test(abs(url).replace(/^https/,'http'));
+  },1000);
+  function line(t){if(player===p)el('div',t,box)}
+  function get(u,name,binary,next){
+    var x=new XMLHttpRequest(),t0=Date.now(),over=false;
+    function end(){if(over)return;over=true;var st=x.status;x.onprogress=x.onloadend=null;line(u.split(':')[0]+' '+name+': '+st+' ('+(Date.now()-t0)+'ms)');if(next&&(st===200||st===206))next(x.responseText)}
+    x.open('GET',u);x.timeout=10000;if(binary){x.setRequestHeader('Range','bytes=0-1000')}x.onloadend=end;x.send();
+  }
+  function first(text,base){
+    var L=text.split('\n');for(var k=0;k<L.length;k++){var t=L[k].trim();if(t&&t.charAt(0)!=='#')return /^https?:/i.test(t)?t:t.charAt(0)==='/'?base.replace(/^(https?:\/\/[^\/]+).*/,'$1')+t:base.replace(/[^\/]*([?#].*)?$/,'')+t}
+  }
+  function test(u){
+    get(u,'playlist',false,function(a){
+      var one=first(a,u),codec=/CODECS="([^"]+)"/.exec(a);if(codec)line('codec: '+codec[1]);if(!one)return line('playlist is empty');
+      if(!/\.m3u8/i.test(one))return get(one,'segment',true);
+      get(one,'quality',false,function(b){var seg=first(b,one);if(/#EXT-X-KEY:METHOD=(?!NONE)/.test(b))line('encrypted');if(seg)get(seg,'segment',true)});
+    });
+  }
+};
+css.textContent+='#dg{position:absolute;top:140px;left:60px;direction:ltr;text-align:left;font-size:32px;line-height:1.6;color:#fff}';
+var CODE=35;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -895,6 +925,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 34 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 35 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
