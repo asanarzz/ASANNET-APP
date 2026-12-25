@@ -834,30 +834,32 @@
     <div id="section-news" class="hidden">
       <div class="card">
         <h2>منبع‌های خبر</h2>
-        <p class="muted">ربات هر ۳۰ دقیقه از منبع‌های فعال خبر می‌گیرد. برای تغییر، اول باید در تب «قفل و توکن» وارد شده باشی.</p>
+        <p class="muted">ربات سایت‌ها را هر ۳۰ دقیقه و کانال‌ها را نوبتی هر ۱۰ دقیقه می‌خواند. برای تغییر، اول باید در تب «قفل و توکن» وارد شده باشی.</p>
         <div id="nw-list"></div>
         <button type="button" class="btn-primary btn-full" id="btn-nw-run">دریافت خبرها همین حالا</button>
         <div id="nw-status" class="muted"></div>
       </div>
       <div class="card">
-        <h2>افزودن منبع (فید RSS)</h2>
+        <h2>افزودن منبع (سایت یا کانال)</h2>
         <label>دسته</label>
         <select id="nw-cat">
           <option value="politics">سیاسی</option>
           <option value="economy">اقتصادی</option>
-          <option value="society">اجتماعی</option>
           <option value="sport">ورزشی</option>
           <option value="car">ثبت نام جدید خودرو</option>
+          <option value="power">خاموشی برق</option>
         </select>
         <label>نام منبع</label>
         <input type="text" id="nw-name" placeholder="مثلاً: ایسنا">
-        <label>آدرس فید</label>
+        <label>استان (فقط برای کانال خاموشی برق)</label>
+        <input type="text" id="nw-province" placeholder="مثلاً: گیلان">
+        <label>آدرس فید RSS، یا کانال ایتا (https://eitaa.com/نام) یا تلگرام (https://t.me/s/نام)</label>
         <input type="text" id="nw-url" placeholder="https://..." dir="ltr">
         <button type="button" class="btn-primary btn-full" id="btn-nw-add">افزودن</button>
       </div>
       <div class="card">
         <h2>پاک‌سازی شبانه</h2>
-        <p class="muted">هر شب در این ساعت (به وقت تهران) خبرها از Supabase حذف می‌شوند. خبرهای خودرو استثنا هستند و ۷ روز می‌مانند.</p>
+        <p class="muted">هر شب در این ساعت (به وقت تهران) خبرها از Supabase حذف می‌شوند (۱۵ خبر آخر هر دسته می‌ماند تا بخش‌ها خالی نشوند). خبرهای خودرو ۷ روز و خاموشی برق ۳ روز می‌مانند.</p>
         <input type="time" id="nw-time" dir="ltr">
         <button type="button" class="btn-primary btn-full" id="btn-nw-time">ذخیره‌ی ساعت</button>
       </div>
@@ -5099,7 +5101,7 @@ $('btn-hp-run').addEventListener('click', () => {
 });
 
 // ───── اخبار ─────
-const NW_CATS = { politics: 'سیاسی', economy: 'اقتصادی', society: 'اجتماعی', sport: 'ورزشی', car: 'ثبت نام جدید خودرو' };
+const NW_CATS = { politics: 'سیاسی', economy: 'اقتصادی', sport: 'ورزشی', car: 'ثبت نام جدید خودرو', power: 'خاموشی برق' };
 let nwRows = [];
 
 async function nwApi(path, opts) {
@@ -5130,7 +5132,7 @@ async function nwLoad() {
     if (!nwRows.length) { area.innerHTML = '<div class="empty-msg">منبعی نیست (یا با ایمیل مدیر وارد نشده‌ای)</div>'; return; }
     area.innerHTML = nwRows.map((r) => `
       <div style="border-bottom:1px solid #e5e7eb; padding:10px 0;">
-        <b>${NW_CATS[r.category]} — ${escapeHtml(r.name)}</b> ${r.enabled ? '' : '(خاموش)'}
+        <b>${NW_CATS[r.category]}${r.province ? ' (' + escapeHtml(r.province) + ')' : ''} — ${escapeHtml(r.name)}</b> ${r.enabled ? '' : '(خاموش)'}
         <div class="muted" dir="ltr" style="word-break:break-all;">${escapeHtml(r.url)}</div>
         <div class="muted">${escapeHtml(r.last_status || 'هنوز اجرا نشده')}</div>
         <button type="button" class="btn-outline btn-small" data-nw-toggle="${r.id}">${r.enabled ? 'خاموش کن' : 'روشن کن'}</button>
@@ -5161,8 +5163,10 @@ $('btn-nw-add').addEventListener('click', async () => {
   const name = $('nw-name').value.trim();
   const url = $('nw-url').value.trim();
   if (!name || !/^https?:\/\//i.test(url)) { toast('نام و آدرس درست فید را وارد کن', 'error'); return; }
+  if ($('nw-cat').value === 'power' && /(eitaa\.com|t\.me)\//i.test(url) && !$('nw-province').value.trim()) { toast('برای کانال برق، نام استان را بنویس', 'error'); return; }
   try {
-    await nwWrite('/rest/v1/news_sources', { method: 'POST', body: JSON.stringify({ category: $('nw-cat').value, name, url }) });
+    await nwWrite('/rest/v1/news_sources', { method: 'POST', body: JSON.stringify({ category: $('nw-cat').value, name, url, province: $('nw-province').value.trim() || null }) });
+    $('nw-province').value = '';
     $('nw-name').value = '';
     $('nw-url').value = '';
     toast('اضافه شد', 'success');
