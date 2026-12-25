@@ -23,9 +23,8 @@ class ReferralActivity : AppCompatActivity() {
     private var code: String? = null
 
     companion object {
-        // لینک کوتاهِ دانلود که برای دوستان فرستاده می‌شود (آدرس اصلی پشت آن مخفی است).
-        // اگر اسم دیگری برای لینک کوتاه گرفتید، فقط همین خط را عوض کنید.
-        private const val DOWNLOAD_URL = "https://zaya.io/mnhjy"
+        // صفحه‌ی دانلود (get.html) که آخرین نسخه‌ی برنامه را دانلود می‌کند
+        private const val DOWNLOAD_URL = "https://asanarzz.github.io/ASANNET-APP/get.html"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,7 +77,7 @@ class ReferralActivity : AppCompatActivity() {
 
     /** متن پیامی که برای دوستان فرستاده می‌شود (هم در ارسال لینک، هم در ارسال فایل). */
     private fun buildShareMessage(c: String): String =
-        "سلام! برنامه «آسان نت» را از این لینک دانلود و نصب کن:\n" +
+        "سلام! برنامه «آسان نت» را نصب کن.\n\n⬇️ برای دانلود، اینجا را بزن 👇\n" +
             DOWNLOAD_URL + "\n\n" +
             "موقع ثبت‌نام، در کادر «کد معرف» این کد را بنویس:\n\n" +
             c + "\n\n" +
