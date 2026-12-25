@@ -7,6 +7,14 @@ const polyfills=['core-js-bundle/minified.js','regenerator-runtime/runtime.js','
 // old engine: no closest/append, and no pointer events (the Magic Remote sends mouse events)
 // show script errors on screen: the TV has no developer console
 const ERRBAR=`window.onerror=function(m,f,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#b00;color:#fff;font-size:24px;padding:8px;direction:ltr';d.textContent='TV error: '+m+' (line '+l+')';(document.body||document.documentElement).appendChild(d)};`;
+// old engine drops style.setProperty('--x') silently: pass those values to the CSS variable polyfill
+const VARS=`(function(){if(window.CSS&&CSS.supports&&CSS.supports('(--a:0)'))return;
+var V={},timer,old=CSSStyleDeclaration.prototype.setProperty;
+function relayout(){var e=document.createEvent('Event');e.initEvent('resize',true,false);window.dispatchEvent(e)}
+function apply(){timer=0;cssVars({variables:V})}
+CSSStyleDeclaration.prototype.setProperty=function(n,v,p){if(String(n).indexOf('--')!==0)return old.call(this,n,v,p||'');
+if(V[n]===String(v))return;V[n]=String(v);if(!timer)timer=setTimeout(apply,0)};
+window.addEventListener('load',function(){setTimeout(relayout,100);setTimeout(relayout,800)})})();`;
 const SHIM=`(function(){var E=Element.prototype;
 E.matches=E.matches||E.webkitMatchesSelector;
 E.closest=E.closest||function(s){var e=this;while(e&&e.nodeType===1){if(e.matches(s))return e;e=e.parentNode}return null};
@@ -24,7 +32,7 @@ if(!m.target.dispatchEvent(p))m.preventDefault();},true)})})();`;
 // old engine: no min()/max()/clamp(), inset or CSS grid. Rewrite them before the page is shown.
 function cssCompat(){
   var styles=Array.prototype.slice.call(document.querySelectorAll('style')),vars={},probe=document.createElement('div');
-  styles.forEach(function(s){s.textContent.replace(/(--[\w-]+)\s*:\s*([^;}]+)/g,function(a,n,v){if(!(n in vars))vars[n]=v.trim()})});
+  styles.forEach(function(s){s.textContent.replace(/(--[\w-]+)\s*:\s*((?:url\([^)]*\)|[^;}])+)/g,function(a,n,v){if(!(n in vars))vars[n]=v.trim()})});
   document.body.appendChild(probe);
   function unvar(t){for(var i=0;i<5;i++)t=t.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?))?\)/g,function(a,n,d){return n in vars?vars[n]:d||a});return t}
   function px(x){probe.style.cssText='position:absolute;visibility:hidden';probe.style.width='calc('+x+')';return probe.style.width?probe.offsetWidth:NaN}
@@ -85,7 +93,7 @@ function urls(){
         parts.push(html.slice(last,m.index),out);last=re.lastIndex;
       }
       parts.push(html.slice(last));html=parts.join('');
-      const head='<meta charset="utf-8"><base href="'+res.url+'">'+polyfills+inline(ERRBAR)+inline(SHIM)+inline(cssCompat.toString()+';document.addEventListener("DOMContentLoaded",function(){try{cssCompat()}catch(e){}cssVars()})');
+      const head='<meta charset="utf-8"><base href="'+res.url+'">'+polyfills+inline(VARS)+inline(ERRBAR)+inline(SHIM)+inline(cssCompat.toString()+';document.addEventListener("DOMContentLoaded",function(){try{cssCompat()}catch(e){}cssVars()})');
       html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,h=>h+head):head+html;
       const file=crypto.createHash('md5').update(u).digest('hex').slice(0,12)+'.html';
       fs.writeFileSync(path.join(OUT,file),html);map[key(u)]=file;console.log('OK',u);
