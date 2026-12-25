@@ -88448,5 +88448,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051004_1200",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 12:00",
+    "description": "جمعه 4 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MTg3NDQxLCJpIjpbWyJ1c2QiLDI5MDEwNV0sWyIxOGF5YXIiLDI0ODg3Nzg4XSxbInNla2tlaCIsMjUyMzEwXSxbImJhaGFyIiwyNDU2OTVdLFsibmltIiwxMzA3NjVdLFsicm9iIiw3MjM4NV0sWyJ1c2RfYnRjIiwxNDQwOTU4MjA3NF0sWyJ1c2RfZXRoIiw0NTc3ODg1OTFdLFsidXNkX3VzZHQiLDI5MDkzMl1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
