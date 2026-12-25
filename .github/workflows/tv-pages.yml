@@ -21,6 +21,8 @@ jobs:
         with: { node-version: 20 }
       - run: npm i --no-save @babel/core@7.25.9 @babel/preset-env@7.25.9 core-js-bundle@3.38.1 regenerator-runtime@0.14.1 whatwg-fetch@3.6.20 fast-text-encoding@1.0.6 css-vars-ponyfill@2.4.9
       - run: node tv-webos/convert.js
+      - uses: actions/upload-artifact@v4
+        with: { name: tv-pages, path: tv-webos/pages }
       - name: Save and publish
         env:
           GH_TOKEN: ${{ github.token }}
