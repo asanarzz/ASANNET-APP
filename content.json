@@ -89383,5 +89383,63 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798320345353",
+    "type": "video",
+    "title": "Lockwood & Co. 2023 7.4 /10",
+    "description": "لاکوود و شرکا؛ سریالی در سبک کارآگاهی مهیج محصول شبکه نتفلیکس است. داستان سه جوان تازه وارد با استعدادهای فوق‌العاده است که به کمک هم یک کسب و کار کوچک را اداره می‌کنند. اما این سه نفر به زودی رازی را کشف می‌کنند که مسیر تاریخ را تغییر خواهد داد…\n\nزمان : 44 دقیقه\nاکران :\n1401/11/06\nانتشار :\n1401/11/10\nوضعیت :\nبه اتمام رسیده\nرده‌سنی : TV-14\nکشور سازنده :\nUnited Kingdom\nزبان :\nEnglish\nشبکه :\nNetflix (2023 - 2023)",
+    "url": "",
+    "addedAt": 1798320345353,
+    "section": "سریال",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798320343146-0-lxwsgo8d6mbfbqmm9tqhbag80tp-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Lockwood.and.Co.S01E01.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Lockwood.and.Co/S01/Lockwood.and.Co.S01E01.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub.Film2Media.mkv?v=802803040707",
+        "season": 1
+      },
+      {
+        "label": "Lockwood.and.Co.S01E02.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Lockwood.and.Co/S01/Lockwood.and.Co.S01E02.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub.Film2Media.mkv?v=220326837389",
+        "season": 1
+      },
+      {
+        "label": "Lockwood.and.Co.S01E03.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Lockwood.and.Co/S01/Lockwood.and.Co.S01E03.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub.Film2Media.mkv?v=962022393099",
+        "season": 1
+      },
+      {
+        "label": "Lockwood.and.Co.S01E04.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Lockwood.and.Co/S01/Lockwood.and.Co.S01E04.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub.Film2Media.mkv?v=171931386800",
+        "season": 1
+      },
+      {
+        "label": "Lockwood.and.Co.S01E05.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Lockwood.and.Co/S01/Lockwood.and.Co.S01E05.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub.Film2Media.mkv?v=755398078445",
+        "season": 1
+      },
+      {
+        "label": "Lockwood.and.Co.S01E06.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Lockwood.and.Co/S01/Lockwood.and.Co.S01E06.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub.Film2Media.mkv?v=759992300375",
+        "season": 1
+      },
+      {
+        "label": "Lockwood.and.Co.S01E07.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Lockwood.and.Co/S01/Lockwood.and.Co.S01E07.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub.Film2Media.mkv?v=556217119751",
+        "season": 1
+      },
+      {
+        "label": "Lockwood.and.Co.S01E08.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Lockwood.and.Co/S01/Lockwood.and.Co.S01E08.10bit.x265.720p.WEBRip.2CH.PSA.Farsi.Sub.Film2Media.mkv?v=135922852376",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
