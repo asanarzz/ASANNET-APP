@@ -123,8 +123,10 @@ function play(url,title,type){
   var urls=(sound||/m3u8/i.test(base))&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
   if(/\.(mp4|mkv)($|\?)/i.test(base)&&!sound){for(var r=0;r<2;r++)tries.push([base,/mp4/i.test(base)?'video/mp4':''])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
   if(type==='tv')tries=/m3u8/i.test(base)?[[base,'application/x-mpegURL'],[base,''],[base,'application/vnd.apple.mpegurl']]:[[base,''],[base,'application/x-mpegURL'],[base,'video/mp4']];
+  var triedHls=false;
   function start(){
     if(player!==p)return;
+    if(useHls){useHls=false;triedHls=true;clearTimeout(wait);return hlsPlay(p,base,title,m)}
     var a=tries[n][0],type=tries[n][1],mine=n;
     clearTimeout(wait);{m.textContent=title+' - در حال اتصال '+(n+1)+' از '+tries.length;wait=setTimeout(function(){if(n===mine&&p.currentTime===0)fail1()},9000)}
     p.innerHTML='';p.removeAttribute('src');
@@ -133,6 +135,7 @@ function play(url,title,type){
   }
   function fail1(){
     if(player!==p)return;clearTimeout(wait);
+    if(n+1>=tries.length&&!triedHls&&/\.m3u8/i.test(base)&&window.MediaSource){useHls=true;return start()}
     if(++n>=tries.length&&!probed&&type!=='tv'&&/\.m3u8/i.test(base)){
       probed=1;m.style.display='block';m.textContent='در حال بررسی لینک…';
       var x=new XMLHttpRequest();x.open('GET',base);x.timeout=10000;
@@ -839,6 +842,7 @@ play=function(url,title,type){
       var k=btns.length,b=el('span','کیفیت: خودکار',bar);
       b.run=b.onclick=function(){
         q=q+1>=vars.length?-1:q+1;var o=vars[q];b.textContent='کیفیت: '+(o?(o.h?o.h+'p':Math.round(o.bw/1000)+' kbps'):'خودکار');
+        if(p.hls){p.hls.currentLevel=o?vars.length-1-q:-1;return}
         p.innerHTML='';p.src=o?o.u:src;p.load();p.play();
       };
       b.onmouseover=function(){select(k)};btns.push(b);bar.insertBefore(b,timeEl);
@@ -907,15 +911,36 @@ play=function(url,title,type){
         found.push({u:/^https?:/i.test(l)?l:l.charAt(0)==='/'?src.replace(/^(https?:\/\/[^\/]+).*/,'$1')+l:src.replace(/[^\/]*([?#].*)?$/,'')+l,h:h?+h[1]:0,b:b?+b[1]:0});info=null}
       else if(/^EXT/.test(l))broken=true;
     });
-    if(broken&&found.length){
-      found.sort(function(a,b){return (a.h>1080)-(b.h>1080)||b.b-a.b});
-      return play37(found[0].u,title,type);
-    }
+    if(broken&&found.length)useHls=true;
     play37(url,title,type);
   };
   x.send();
 };
-var CODE=37;
+var useHls=false,hlsNow=null;
+function hlsPlay(p,url,title,m){
+  function say(t){if(player===p){m.textContent=t;m.style.display='block'}}
+  p.onerror=null;p.innerHTML='';p.removeAttribute('src');
+  say(title+' - در حال اتصال (روش دوم)…');
+  function go(){
+    if(player!==p)return;if(!window.Hls||!Hls.isSupported())return say('پخش نشد: روش دوم روی این تلویزیون اجرا نمی‌شود');
+    if(hlsNow)hlsNow.destroy();
+    var h=hlsNow=p.hls=new Hls({enableWorker:false,maxBufferLength:20}),fixed=0;
+    h.on(Hls.Events.ERROR,function(e,d){
+      if(!d.fatal||player!==p)return;
+      if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&fixed++<2)return h.recoverMediaError();
+      say('پخش نشد ('+d.details+(d.response&&d.response.code?' '+d.response.code:'')+') '+url.slice(0,90));h.destroy();
+    });
+    h.on(Hls.Events.MANIFEST_PARSED,function(){var q=p.play();if(q&&q.catch)q.catch(function(){})});
+    h.loadSource(url);h.attachMedia(p);
+  }
+  if(window.Hls)return go();
+  var x=new XMLHttpRequest();x.open('GET',BASE+'tv-webos/app/hls.min.js');x.timeout=30000;
+  x.onload=function(){if(x.status!==200&&x.status!==0)return say('پخش نشد: فایل hls.min.js در مخزن نیست');el('script',x.responseText,document.head);go()};
+  x.onerror=x.ontimeout=function(){say('پخش نشد: فایل پخش دریافت نشد')};x.send();
+}
+var close38=close;
+close=function(){if(hlsNow){hlsNow.destroy();hlsNow=null}close38()};
+var CODE=38;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -953,6 +978,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 37 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 38 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
