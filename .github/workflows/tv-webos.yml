@@ -31,15 +31,18 @@ jobs:
           curl -fsSL https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-1.10.100.tgz | tar xz
           cp package/build/pdf.min.js package/build/pdf.worker.min.js tv-webos/app/
           rm -rf package
+          curl -fsSL https://registry.npmjs.org/hls.js/-/hls.js-0.14.17.tgz | tar xz
+          cp package/dist/hls.min.js tv-webos/app/
+          rm -rf package
       - run: npm i -g @webosose/ares-cli@2.4.0
       - run: ares-package tv-webos/app -o out --no-minify
       - name: Save new version
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add tv-webos/app/appinfo.json tv-webos/app/version.json tv-webos/app/pdf.min.js tv-webos/app/pdf.worker.min.js
+          git add tv-webos/app/appinfo.json tv-webos/app/version.json tv-webos/app/pdf.min.js tv-webos/app/pdf.worker.min.js tv-webos/app/hls.min.js
           git commit -m "TV version bump"
-          git pull --rebase
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; git rebase --abort || true; sleep $((i*10)); done
+          exit 1
       - uses: actions/upload-artifact@v4
         with: { name: asannet-tv-ipk, path: out/*.ipk }
