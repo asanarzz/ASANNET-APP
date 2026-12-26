@@ -393,6 +393,8 @@
         <div id="links-list"></div>
         <button type="button" class="btn-outline btn-full" id="btn-add-link" style="margin-top:8px;">+ افزودن لینک</button>
         <button type="button" class="btn-outline btn-full" id="btn-toggle-bulk-link" style="margin-top:8px; color:#2563EB; border-color:#2563EB;">+ افزودن چند لینک با هم</button>
+        <label>حذف از برچسب (اسم سایت‌های دیگر، با ویرگول جدا کن)</label>
+        <input type="text" id="in-site-words" placeholder="مثلاً: MySite, OtherSite" dir="ltr">
         <div id="bulk-link-box" class="hidden" style="margin-top:10px;">
           <textarea id="in-url-bulk" placeholder="هر خط یه لینک&#10;https://... 720p&#10;https://... 1080p&#10;..." style="min-height:120px;"></textarea>
           <p class="muted">هر خط: آدرس + فاصله + برچسب (مثلاً 720p یا قسمت 1). اگه برچسب نباشه، اسم فایل رو از توی لینک درمیاره و می‌نویسه. این قابلیت برای همه‌ی دسته‌ها کار می‌کنه.</p>
@@ -3370,6 +3372,39 @@ if (btnToggleBulk && bulkBox) {
   });
 }
 
+// ───── حذف اسم و آدرس سایت از برچسب ─────
+// سایت‌های شناخته‌شده؛ برای سایت دیگر، اسمش را در کادر «حذف از برچسب» بنویس
+const SITE_NAMES = ['film2media', 'film2medi', 'film2movie', 'film2serial', 'f2m', 'digimoviez', 'digimovie', '30nama',
+  'zarfilm', 'zarmovie', 'avamovie', 'avadl', 'film9', 'filmkio', 'doostihaa', 'nightmovie', 'mybia', 'mobomovie',
+  'bia2movies', 'bia2hd', 'uptvs', 'almasmovie', 'valamovie', 'golchindl', 'parsfilm'];
+const siteWordsKey = 'kafinet_site_words';
+
+function extraSiteWords() {
+  const box = $('in-site-words');
+  return String((box && box.value) || '').split(/[,،\n]+/).map((w) => w.trim()).filter((w) => w.length > 1);
+}
+
+function removeSiteNames(name) {
+  const tld = '(?:com|ir|net|org|info|xyz|top)';
+  const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const words = SITE_NAMES.concat(extraSiteWords()).sort((a, b) => b.length - a.length).map(esc).join('|');
+  const out = String(name)
+    // [Site.ir] یا (www.site.com)
+    .replace(new RegExp('[\\[(][^\\[\\]()]*\\.' + tld + '(?![A-Za-z0-9])[^\\[\\]()]*[\\])]', 'gi'), ' ')
+    // www.site.com
+    .replace(new RegExp('(?<![A-Za-z0-9])www[._ -]?[A-Za-z0-9-]+[._ ]' + tld + '(?![A-Za-z0-9])', 'gi'), ' ')
+    // اسم سایت‌های شناخته‌شده، با یا بدون پسوند دامنه
+    .replace(new RegExp('(?<![A-Za-z0-9])(?:www[._ -]?)?(?:' + words + ')(?:[._ -]?' + tld + ')?(?![A-Za-z0-9])', 'gi'), ' ')
+    // دامنه‌ی ناشناس در آخر اسم: something.ir
+    .replace(/[._ -]+[A-Za-z0-9-]+\.(?:ir|com)$/i, '')
+    // مرتب کردن نقطه‌ها و خط‌های باقی‌مانده
+    .replace(/[\[(]\s*[\])]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/ ?([._-])(?:[ ._-]*[._-])? ?/g, '$1')
+    .replace(/^[ ._-]+|[ ._-]+$/g, '');
+  return out;
+}
+
 // اسم فایل را از آخر آدرس درمی‌آورد (بدون کوئری، دیکد‌شده و بدون پسوند)
 function fileNameFromUrl(url) {
   try {
@@ -3377,7 +3412,7 @@ function fileNameFromUrl(url) {
     let name = path.split('/').filter(Boolean).pop() || '';
     try { name = decodeURIComponent(name); } catch (e) {}
     name = name.replace(/\+/g, ' ').replace(/\.[A-Za-z0-9]{1,5}$/, '').trim();
-    return name;
+    return removeSiteNames(name);
   } catch (e) { return ''; }
 }
 
@@ -3420,6 +3455,12 @@ function parseBulkLinks() {
   } else {
     toast('هیچ لینک معتبری پیدا نشد', 'error');
   }
+}
+
+const siteWordsBox = $('in-site-words');
+if (siteWordsBox) {
+  try { siteWordsBox.value = localStorage.getItem(siteWordsKey) || ''; } catch (e) {}
+  siteWordsBox.addEventListener('input', () => { try { localStorage.setItem(siteWordsKey, siteWordsBox.value); } catch (e) {} });
 }
 
 const btnImgsToLinks = $('btn-imgs-to-links');
