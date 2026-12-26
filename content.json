@@ -89224,5 +89224,63 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1798281459740",
+    "type": "video",
+    "title": "The Peripheral 2022 7.5 /10",
+    "description": "پریفرال یا جانبی یا محیطی؛ سریالی علمی تخیلی به تهیه کنندگی اختصاصی جاناتان نولان و لیزا جوی خالقین Westworld و محصول شبکه آمازون پرایم ویدئو و بازیگری کلویی گریس مورتس است. داستان درباره جوانی به نام «فلین فیشر» است که در گوشه‌ای فراموش‌شده از آمریکای آینده می‌کوشد بنیان خانواده‌اش را حفظ کند. فلین زیرک و جاه‌طلب است که بخت با او یار نبوده. او آینده‌ای برای خود متصور نیست، تا اینکه آینده او را فرامی‌خواند…\nدوبله فارسی \nزمان : 60 دقیقه\nاکران :\n1401/07/29\nانتشار :\n1401/09/11\nوضعیت :\nبه اتمام رسیده\nرده‌سنی : TV-MA\nکشور سازنده :\nUnited States\nزبان :\nEnglish\nشبکه :\nPrime Video (2022 - 2022)",
+    "url": "",
+    "addedAt": 1798281459740,
+    "section": "سریال",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798281457114-0-2e5nnqu9b1fxbnllrj8fzyscgup-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "The.Peripheral.S01E01.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/The.Peripheral/S01/The.Peripheral.S01E01.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=227407265903",
+        "season": 1
+      },
+      {
+        "label": "The.Peripheral.S01E02.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/The.Peripheral/S01/The.Peripheral.S01E02.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=315947190312",
+        "season": 1
+      },
+      {
+        "label": "The.Peripheral.S01E03.480p.WEB-DL.Farsi.Dubbe",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/The.Peripheral/S01/The.Peripheral.S01E03.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=264305024768",
+        "season": 1
+      },
+      {
+        "label": "The.Peripheral.S01E04.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/The.Peripheral/S01/The.Peripheral.S01E04.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=998971483579",
+        "season": 1
+      },
+      {
+        "label": "The.Peripheral.S01E05.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/The.Peripheral/S01/The.Peripheral.S01E05.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=823589957316",
+        "season": 1
+      },
+      {
+        "label": "The.Peripheral.S01E06.480p.WEB-DL.New.Farsi.Dubbed",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/The.Peripheral/S01/The.Peripheral.S01E06.480p.WEB-DL.New.Farsi.Dubbed.Film2Media.mkv?v=971674260914",
+        "season": 1
+      },
+      {
+        "label": "The.Peripheral.S01E07.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/The.Peripheral/S01/The.Peripheral.S01E07.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=176416150245",
+        "season": 1
+      },
+      {
+        "label": "The.Peripheral.S01E08.480p.WEB-DL.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/The.Peripheral/S01/The.Peripheral.S01E08.480p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=889917070592",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": true
   }
 ]
