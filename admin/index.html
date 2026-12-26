@@ -469,12 +469,37 @@
       </div>
 
       <div class="card">
+        <h2>ثبت‌نام‌شده‌ها <span id="stats-members-count"></span></h2>
+        <input type="text" id="in-members-search" placeholder="جستجو با نام یا شماره…">
+        <div id="stats-members" style="max-height:520px; overflow:auto;"></div>
+      </div>
+
+      <div class="card">
         <h2>بازدید هر بخش</h2>
         <div id="stats-by-category"></div>
       </div>
 
       <div class="card">
-        <h2>لیست بازدیدکنندگان <input type="text" id="in-stats-search" placeholder="جستجو با نام یا شماره…" style="width:auto; display:inline-block; float:left; padding:6px 10px; font-size:13px;"></h2>
+        <h2>زمان حضور در هر بخش</h2>
+        <p class="muted">از وقتی نسخه‌ی جدید اپ روی گوشی کاربر نصب شود ثبت می‌شود.</p>
+        <div id="stats-time"></div>
+      </div>
+
+      <div class="card">
+        <h2>آمار هر روز</h2>
+        <div id="stats-days" style="max-height:360px; overflow:auto;"></div>
+      </div>
+
+      <div class="card">
+        <h2>کاربران (ریز فعالیت)</h2>
+        <label>فقط یک روز (خالی = همه‌ی روزها)</label>
+        <input type="date" id="in-stats-day" dir="ltr">
+        <p class="muted">روی هر کاربر بزن تا بخش‌ها، زمان‌ها و فایل‌هایش را ببینی.</p>
+        <div id="stats-users"></div>
+      </div>
+
+      <div class="card">
+        <h2>آخرین بازدیدها <input type="text" id="in-stats-search" placeholder="جستجو با نام یا شماره…" style="width:auto; display:inline-block; float:left; padding:6px 10px; font-size:13px;"></h2>
         <div id="stats-table"></div>
       </div>
     </div>
@@ -1591,66 +1616,135 @@ function renderDocuments(rows) {
 // ---------- Supabase: آمار بازدید ----------
 let statsRowsCache = [];
 
+async function statsRpc(name, body) {
+  const res = await sbFetch(`${cfg.supabaseUrl}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { ...sbHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  });
+  if (!res.ok) throw new Error('خطا در دریافت آمار (' + res.status + ')');
+  return res.json();
+}
+
+function statsNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+function statsDuration(sec) {
+  sec = Math.round(Number(sec || 0));
+  if (!sec) return '—';
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+  if (h) return h + ' ساعت' + (m ? ' و ' + m + ' دقیقه' : '');
+  if (m) return m + ' دقیقه' + (x ? ' و ' + x + ' ثانیه' : '');
+  return x + ' ثانیه';
+}
+
+function statsTableHtml(heads, rows) {
+  if (!rows.length) return '<div class="empty-msg">هنوز چیزی ثبت نشده</div>';
+  return '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:13px;">' +
+    '<tr>' + heads.map((h) => `<th style="text-align:right; padding:6px; border-bottom:2px solid #e5e7eb;">${h}</th>`).join('') + '</tr>' +
+    rows.map((r) => '<tr>' + r.map((c) => `<td style="padding:6px; border-bottom:1px solid #eef0f4; word-break:break-word;">${c}</td>`).join('') + '</tr>').join('') +
+    '</table></div>';
+}
+
 async function loadVisitStats() {
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
     $('stats-summary').innerHTML = '<div class="empty-msg">آدرس و کلید Supabase تنظیم نشده — از «تغییر تنظیمات» واردشان کن</div>';
     return;
   }
   $('stats-summary').innerHTML = '<div class="empty-msg">در حال بارگذاری…</div>';
-  $('stats-by-category').innerHTML = '';
-  $('stats-table').innerHTML = '';
+  ['stats-members', 'stats-by-category', 'stats-time', 'stats-days', 'stats-users', 'stats-table'].forEach((id) => { $(id).innerHTML = ''; });
   try {
-    const url = `${cfg.supabaseUrl}/rest/v1/rpc/get_visit_report`;
-    const res = await sbFetch(url, {
-      method: 'POST',
-      headers: { ...sbHeaders(), 'Content-Type': 'application/json' },
-      body: '{}',
-    });
-    if (!res.ok) throw new Error('خطا در دریافت آمار (' + res.status + ') — شاید هنوز تابع get_visit_report را در Supabase نساخته‌ای');
-    statsRowsCache = await res.json();
-    renderVisitStats(statsRowsCache);
+    renderVisitStats(await statsRpc('admin_stats'));
+    membersCache = await statsRpc('admin_users');
+    renderMembers();
+    await loadStatsUsers();
+    statsRowsCache = await statsRpc('get_visit_report');
+    renderStatsTable(statsRowsCache);
   } catch (e) {
     $('stats-summary').innerHTML = '<div class="empty-msg">خطا در بارگذاری آمار</div>';
     toast(e.message, 'error');
   }
 }
 
-function isSameLocalDay(iso, ref) {
-  const d = new Date(iso);
-  return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth() && d.getDate() === ref.getDate();
+function renderVisitStats(d) {
+  const box = (label, value) => `<div><div class="muted" style="font-size:12px;">${label}</div><div style="font-size:24px; font-weight:700;">${statsNum(value)}</div></div>`;
+  $('stats-summary').innerHTML = '<div style="display:flex; gap:24px; flex-wrap:wrap;">' +
+    box('بازدید امروز (نفر یکتا)', d.users_today) + box('کل بازدیدکنندگان یکتا', d.users_total) +
+    box('رویدادهای امروز', d.today) + box('کل رویدادهای ثبت‌شده', d.total) + '</div>';
+  $('stats-by-category').innerHTML = statsTableHtml(['بخش', 'امروز', 'کل'],
+    d.sections.map((r) => [escapeHtml(r.name), statsNum(r.today), statsNum(r.total)]));
+  $('stats-time').innerHTML = statsTableHtml(['بخش', 'امروز', 'کل'],
+    d.time.map((r) => [escapeHtml(r.name), statsDuration(r.today), statsDuration(r.total)]));
+  $('stats-days').innerHTML = statsTableHtml(['روز', 'نفر', 'رویداد', 'زمان حضور'],
+    d.days.map((r) => [new Date(r.day + 'T12:00:00').toLocaleDateString('fa-IR'), statsNum(r.users), statsNum(r.events), statsDuration(r.seconds)]));
 }
 
-function renderVisitStats(rows) {
-  const now = new Date();
-  const todayRows = rows.filter((r) => r.viewed_at && isSameLocalDay(r.viewed_at, now));
-  const todayUnique = new Set(todayRows.map((r) => r.national_code)).size;
-  const allUnique = new Set(rows.map((r) => r.national_code)).size;
+let membersCache = [];
 
-  $('stats-summary').innerHTML = `
-    <div style="display:flex; gap:24px; flex-wrap:wrap;">
-      <div><div class="muted" style="font-size:12px;">بازدید امروز (نفر یکتا)</div><div style="font-size:24px; font-weight:700; color:var(--primary);">${todayUnique}</div></div>
-      <div><div class="muted" style="font-size:12px;">کل بازدیدکنندگان یکتا</div><div style="font-size:24px; font-weight:700;">${allUnique}</div></div>
-      <div><div class="muted" style="font-size:12px;">کل رویدادهای ثبت‌شده</div><div style="font-size:24px; font-weight:700;">${rows.length}</div></div>
-    </div>
-  `;
-
-  const catCounts = {};
-  rows.forEach((r) => {
-    const key = r.category || 'باز کردن برنامه';
-    catCounts[key] = (catCounts[key] || 0) + 1;
-  });
-  const catEntries = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
-  $('stats-by-category').innerHTML = catEntries.length
-    ? catEntries.map(([name, count]) => `
-        <div class="item" style="justify-content:space-between;">
-          <div class="info"><div class="t">${escapeHtml(name)}</div></div>
-          <div style="font-weight:700; color:var(--primary);">${count}</div>
-        </div>
-      `).join('')
-    : '<div class="empty-msg">هنوز بازدیدی ثبت نشده</div>';
-
-  renderStatsTable(rows);
+function renderMembers() {
+  const q = $('in-members-search').value.trim().toLowerCase();
+  const list = membersCache.filter((u) => !q || [u.first_name, u.last_name, u.phone, u.login].join(' ').toLowerCase().includes(q));
+  $('stats-members-count').textContent = '(' + statsNum(membersCache.length) + ' نفر)';
+  const line = (label, v) => v ? `<div class="muted">${label}: <span style="color:#1f2937;">${escapeHtml(String(v))}</span></div>` : '';
+  $('stats-members').innerHTML = list.length ? list.map((u) => {
+    const photo = /^https?:\/\//i.test(u.photo || '') ? u.photo : '';
+    return `
+    <div style="display:flex; gap:12px; border-bottom:1px solid #e5e7eb; padding:12px 0;">
+      ${photo
+        ? `<a href="${escapeHtml(photo)}" target="_blank" rel="noopener"><img src="${escapeHtml(photo)}" loading="lazy" alt="" style="width:64px; height:64px; border-radius:50%; object-fit:cover;"></a>`
+        : '<div style="width:64px; height:64px; border-radius:50%; background:#e5e7eb; flex:none; display:flex; align-items:center; justify-content:center; font-size:26px;">👤</div>'}
+      <div style="flex:1; min-width:0; word-break:break-word;">
+        <b>${escapeHtml([u.first_name, u.last_name].filter(Boolean).join(' ') || 'بدون نام')}</b>
+        ${line('موبایل', u.phone || u.login)}
+        ${u.login && u.phone && u.login !== u.phone ? line('شناسه‌ی ورود', u.login) : ''}
+        ${line('تاریخ تولد', u.birth_date)}
+        ${line('سریال شناسنامه', u.birth_serial)}
+        ${line('ایمیل', u.email)}
+        ${line('تاریخ ثبت‌نام', formatPersianDateTime(u.created_at))}
+        ${line('آخرین بازدید', formatPersianDateTime(u.last_seen))}
+        ${line('کد معرف خودش', u.referral_code)}
+        ${line('معرف او', u.invited_by)}
+        ${u.invited ? line('تعداد دعوت‌شده‌ها', u.invited) : ''}
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty-msg">کسی پیدا نشد</div>';
 }
+
+$('in-members-search').addEventListener('input', renderMembers);
+
+async function loadStatsUsers() {
+  const day = $('in-stats-day').value || null;
+  const users = await statsRpc('admin_stats_users', { p_day: day });
+  $('stats-users').innerHTML = users.length ? users.map((u) => `
+    <div style="border-bottom:1px solid #e5e7eb; padding:10px 0;">
+      <button type="button" class="link-btn" data-stats-user="${escapeHtml(u.phone || '')}"><b>${escapeHtml(u.name || 'بدون نام')}</b> — ${escapeHtml(u.phone || '')}</button>
+      <div class="muted">رویداد: ${statsNum(u.events)} • حضور: ${statsDuration(u.seconds)} • پخش صدا: ${statsDuration(u.play)} • آخرین بار: ${escapeHtml(formatPersianDateTime(u.last))}</div>
+      <div class="hidden" data-stats-detail></div>
+    </div>`).join('') : '<div class="empty-msg">فعالیتی نیست</div>';
+}
+
+$('stats-users').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('[data-stats-user]');
+  if (!btn) return;
+  const area = btn.parentElement.querySelector('[data-stats-detail]');
+  if (!area.classList.contains('hidden')) { area.classList.add('hidden'); return; }
+  area.classList.remove('hidden');
+  area.innerHTML = '<div class="empty-msg">در حال بارگذاری…</div>';
+  try {
+    const d = await statsRpc('admin_stats_user', { p_phone: btn.getAttribute('data-stats-user'), p_day: $('in-stats-day').value || null });
+    const types = { play: 'پخش' };
+    area.innerHTML =
+      '<h3>ورود به بخش‌ها</h3>' + statsTableHtml(['بخش', 'دفعه'], d.opens.map((r) => [escapeHtml(r.name), statsNum(r.count)])) +
+      '<h3>زمان در هر بخش</h3>' + statsTableHtml(['بخش', 'مدت'], d.time.map((r) => [escapeHtml(r.name), statsDuration(r.seconds)])) +
+      '<h3>فایل‌های دیده، باز یا پخش‌شده</h3>' + statsTableHtml(['نام', 'بخش', 'کار', 'دفعه', 'مدت', 'آخرین بار'],
+        d.files.map((r) => [escapeHtml(r.title), escapeHtml(r.section || ''), escapeHtml(types[r.type] || r.type || ''), statsNum(r.count), statsDuration(r.seconds), escapeHtml(formatPersianDateTime(r.last))])) +
+      '<h3>به ترتیب زمان (۵۰۰ مورد آخر)</h3><div style="max-height:320px; overflow:auto;">' + statsTableHtml(['زمان', 'بخش', 'صفحه', 'نام', 'مدت'],
+        d.timeline.map((r) => [escapeHtml(formatPersianDateTime(r.at)), escapeHtml(r.section || ''), escapeHtml(r.screen || ''), escapeHtml(r.title || ''), statsDuration(r.seconds)])) + '</div>';
+  } catch (e) {
+    area.innerHTML = '<div class="empty-msg">' + escapeHtml(e.message) + '</div>';
+  }
+});
+
+$('in-stats-day').addEventListener('change', () => { loadStatsUsers().catch((e) => toast(e.message, 'error')); });
 
 function renderStatsTable(rows) {
   const area = $('stats-table');
