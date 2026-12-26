@@ -888,7 +888,34 @@ play=function(url,title,type){
   }
 };
 css.textContent+='#dg{word-break:break-all;right:60px;position:absolute;top:140px;left:60px;direction:ltr;text-align:left;font-size:32px;line-height:1.6;color:#fff}';
-var CODE=36;
+// some playlists have a broken line (a tag without '#'): the TV takes it for an address.
+// Then play the real quality playlist directly. Healthy playlists are left as they are.
+var play37=play;
+play=function(url,title,type){
+  if(!/\.m3u8/i.test(url))return play37(url,title,type);
+  var src=abs(url),x=new XMLHttpRequest();
+  message(title+' - در حال اتصال…');var mine=v.firstChild;
+  x.open('GET',src);x.timeout=7000;
+  x.onloadend=function(){
+    if(mine.parentNode!==v||v.style.display!=='block')return;
+    var L=x.status===200?x.responseText.split('\n').map(function(l){return l.trim()}):[],broken=false,found=[],info=null;
+    L.forEach(function(l){
+      if(!l)return;
+      if(l.indexOf('#EXT-X-STREAM-INF')===0){info=l;return}
+      if(l.charAt(0)==='#')return;
+      if(info){var h=/RESOLUTION=\d+x(\d+)/.exec(info),b=/[:,]BANDWIDTH=(\d+)/.exec(info);
+        found.push({u:/^https?:/i.test(l)?l:l.charAt(0)==='/'?src.replace(/^(https?:\/\/[^\/]+).*/,'$1')+l:src.replace(/[^\/]*([?#].*)?$/,'')+l,h:h?+h[1]:0,b:b?+b[1]:0});info=null}
+      else if(/^EXT/.test(l))broken=true;
+    });
+    if(broken&&found.length){
+      found.sort(function(a,b){return (a.h>1080)-(b.h>1080)||b.b-a.b});
+      return play37(found[0].u,title,type);
+    }
+    play37(url,title,type);
+  };
+  x.send();
+};
+var CODE=37;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -926,6 +953,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 36 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 37 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
