@@ -1,6 +1,6 @@
 {
   "id": "com.kafinet.asannet.tv",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "vendor": "AsanNet",
   "type": "web",
   "main": "index.html",
