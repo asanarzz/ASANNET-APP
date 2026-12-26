@@ -89204,5 +89204,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051005_1200",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 12:00",
+    "description": "شنبه 5 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MjczODQ2LCJpIjpbWyJ1c2QiLDI4ODc2MF0sWyIxOGF5YXIiLDI0ODgwNDAxXSxbInNla2tlaCIsMjUxNDI4XSxbImJhaGFyIiwyNDU0MzBdLFsibmltIiwxMzA5NTBdLFsicm9iIiw3MjM4MF0sWyJ1c2RfYnRjIiwxNDIwNDExNTk1MF0sWyJ1c2RfZXRoIiw0NTI2NzE3MjZdLFsidXNkX3VzZHQiLDI5MTU4NF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
