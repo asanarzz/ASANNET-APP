@@ -872,7 +872,7 @@ play=function(url,title,type){
   function line(t){if(player===p)el('div',t,box)}
   function get(u,name,binary,next){
     var x=new XMLHttpRequest(),t0=Date.now(),over=false;
-    function end(){if(over)return;over=true;var st=x.status;x.onprogress=x.onloadend=null;line(u.split(':')[0]+' '+name+': '+st+' ('+(Date.now()-t0)+'ms)');if(next&&(st===200||st===206))next(x.responseText)}
+    function end(){if(over)return;over=true;var st=x.status;x.onprogress=x.onloadend=null;line(u.split(':')[0]+' '+name+': '+st+' ('+(Date.now()-t0)+'ms)');if(st>=400){var body='';try{body=x.responseText.slice(0,150)}catch(e){}line('server: '+body)}if(next&&(st===200||st===206))next(x.responseText)}
     x.open('GET',u);x.timeout=10000;if(binary){x.setRequestHeader('Range','bytes=0-1000')}x.onloadend=end;x.send();
   }
   function first(text,base){
@@ -881,13 +881,14 @@ play=function(url,title,type){
   function test(u){
     get(u,'playlist',false,function(a){
       var one=first(a,u),codec=/CODECS="([^"]+)"/.exec(a);if(codec)line('codec: '+codec[1]);if(!one)return line('playlist is empty');
-      if(!/\.m3u8/i.test(one))return get(one,'segment',true);
+      if(a.indexOf('#EXT-X-STREAM-INF')<0)return get(one,'segment',true);
+      line(one.slice(0,200));
       get(one,'quality',false,function(b){var seg=first(b,one);if(/#EXT-X-KEY:METHOD=(?!NONE)/.test(b))line('encrypted');if(seg)get(seg,'segment',true)});
     });
   }
 };
-css.textContent+='#dg{position:absolute;top:140px;left:60px;direction:ltr;text-align:left;font-size:32px;line-height:1.6;color:#fff}';
-var CODE=35;
+css.textContent+='#dg{word-break:break-all;right:60px;position:absolute;top:140px;left:60px;direction:ltr;text-align:left;font-size:32px;line-height:1.6;color:#fff}';
+var CODE=36;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -925,6 +926,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 35 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 36 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
