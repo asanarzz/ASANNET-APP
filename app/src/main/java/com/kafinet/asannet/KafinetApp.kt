@@ -9,5 +9,6 @@ class KafinetApp : Application() {
         NotificationHelper.createChannel(this)
         ContentCheckWorker.schedule(this)
         CloseButtonInjector.install(this)
+        UsageTracker.install(this)
     }
 }
