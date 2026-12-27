@@ -91186,5 +91186,48 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798352694901",
+    "type": "video",
+    "title": "Cunk on Earth 2022 8.1 /10",
+    "description": "کانک در زمین؛ سریالی کمدی مستندنما ساخته چارلی بروکر است. فیلومنا کانک، داستان بزرگ‌ترین اختراعات بشر را به صورت کمدی تعریف می‌کند و از کارشناسان سؤالات سختی در مورد پیشرفت بشریت می‌پرسد…\n\nزمان : 30 دقیقه\nاکران :\n1401/06/29\nانتشار :\n1402/02/15\nوضعیت :\nبه اتمام رسیده\nرده‌سنی : TV-MA\nکشور سازنده :\nUnited Kingdom\nزبان :\nEnglish\nشبکه :\nBBC iPlayer (2022 - 2024)",
+    "url": "",
+    "addedAt": 1798352694901,
+    "section": "سریال",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798352692856-0-2zezf2ivqkaalfc8l3oh7j8zjdy-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Cunk.on.Earth.S01E01.720p.WEB-DL.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Cunk.on.Earth/S01/Cunk.on.Earth.S01E01.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=495448971095",
+        "season": 1
+      },
+      {
+        "label": "Cunk.on.Earth.S01E02.720p.WEB-DL.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Cunk.on.Earth/S01/Cunk.on.Earth.S01E02.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=546418624155",
+        "season": 1
+      },
+      {
+        "label": "Cunk.on.Earth.S01E03.720p.WEB-DL.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Cunk.on.Earth/S01/Cunk.on.Earth.S01E03.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=152353106575",
+        "season": 1
+      },
+      {
+        "label": "Cunk.on.Earth.S01E04.720p.WEB-DL.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Cunk.on.Earth/S01/Cunk.on.Earth.S01E04.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=842372464481",
+        "season": 1
+      },
+      {
+        "label": "Cunk.on.Earth.S01E05.720p.WEB-DL.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Cunk.on.Earth/S01/Cunk.on.Earth.S01E05.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=158276061610",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
