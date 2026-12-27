@@ -91501,5 +91501,27 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_1798357280337",
+    "type": "video",
+    "title": "جانان",
+    "description": "فیلم سینمایی جانان\n📌 موضوع: درام، عاشقانه\n📆 سال تولید: 1397\n📆 سال انتشار: 1399\n\n👤 کارگردان:  کامران قدکچیان\n\n💎 بازیگران:امین حیایی، بیژن بنفشه خواه، سحر زکریا، مهران رجبی، پروانه معصومی، مژگان بیات، چنگیز وثوقی، شهربانو موسوی، محمد بانشی، ماریا کارسیا کوژاسو، یواندریس بکرامندز و…\n.\n☑️ خلاصه داستان:جانان دختری جوان از یک خانواده فرهنگی و شاعر مسلک است که به طور اتفاقی از دیوان حافظ قدیمی نامه‌ای پیدا می‌کند که حکایت از عشــقی دیرین در سال‌های بسیار دور دارد. جانان حس غریبی به نامه دارد، نمی‌داند چه کند، پس تفالی به حافظ می‌زند و.‌.‌.",
+    "url": "",
+    "addedAt": 1798357280338,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798357277377-0-img-20261227-105426-213.jpg"
+    ],
+    "links": [
+      {
+        "label": "Janan-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/film/Janan-480.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
