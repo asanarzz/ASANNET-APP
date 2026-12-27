@@ -89873,16 +89873,6 @@
     "subtitled": true
   },
   {
-    "id": "item_priceauto_14051006_0800",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 08:00",
-    "description": "یکشنبه 6 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MzQ1ODM4LCJpIjpbWyJ1c2QiLDI4Njc1MF0sWyIxOGF5YXIiLDI0NjUzMTM4XSxbInNla2tlaCIsMjQ4ODY4XSxbImJhaGFyIiwyNDM1MjBdLFsibmltIiwxMzAwNzBdLFsicm9iIiw3MTM2MF0sWyJ1c2RfYnRjIiwxNDE0NjQ2MTQxNV0sWyJ1c2RfZXRoIiw0NTMwMDc2NTBdLFsidXNkX3VzZHQiLDI5MDY5NV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
     "id": "item_1798351014171",
     "type": "video",
     "title": "Celebrity 2023 7.4 /10",
@@ -90910,16 +90900,6 @@
     "subtitled": true
   },
   {
-    "id": "item_priceauto_14051006_1000",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 10:00",
-    "description": "یکشنبه 6 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MzUzMDQ0LCJpIjpbWyJ1c2QiLDI4Njc1MF0sWyIxOGF5YXIiLDI0NjE1MDQ3XSxbInNla2tlaCIsMjQ4NjE4XSxbImJhaGFyIiwyNDI3NzBdLFsibmltIiwxMjk4MjBdLFsicm9iIiw3MTM2MF0sWyJ1c2RfYnRjIiwxNDEyMTc1NTAzNV0sWyJ1c2RfZXRoIiw0NTI0MTY5NDVdLFsidXNkX3VzZHQiLDI5MDcyOV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
     "id": "item_1798353054728",
     "type": "video",
     "title": "Perry Mason 2020 7.6 /10",
@@ -91128,55 +91108,5 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": false
-  },
-  {
-    "id": "item_priceauto_14051006_1201",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 12:01",
-    "description": "یکشنبه 6 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MzYwMjY4LCJpIjpbWyJ1c2QiLDI4NzUwMF0sWyIxOGF5YXIiLDI0NzU5MzMwXSxbInNla2tlaCIsMjQ4OTEwXSxbImJhaGFyIiwyNDIwNzVdLFsibmltIiwxMjk5MjBdLFsicm9iIiw3MTE2NV0sWyJ1c2RfYnRjIiwxNDI4NTcyNTUwMF0sWyJ1c2RfZXRoIiw0NTgzNDExMjVdLFsidXNkX3VzZHQiLDI5MTAwNl1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14051006_1400",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 14:00",
-    "description": "یکشنبه 6 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MzY3NDQzLCJpIjpbWyJ1c2QiLDI4NjM2NV0sWyIxOGF5YXIiLDI0NTk5OTI3XSxbInNla2tlaCIsMjQ5MDg4XSxbImJhaGFyIiwyNDIzNjVdLFsibmltIiwxMjk2MjBdLFsicm9iIiw3MTI2NV0sWyJ1c2RfYnRjIiwxNDI1MTUyMTIyOF0sWyJ1c2RfZXRoIiw0NTYzNTY5OTFdLFsidXNkX3VzZHQiLDI5MDk4MF1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14051006_1601",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 16:01",
-    "description": "یکشنبه 6 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4Mzc0NjY4LCJpIjpbWyJ1c2QiLDI4NjY0NV0sWyIxOGF5YXIiLDI0NjYxMDEwXSxbInNla2tlaCIsMjQ4OTM1XSxbImJhaGFyIiwyNDIxMjNdLFsibmltIiwxMjkzNDVdLFsicm9iIiw3MTMzNV0sWyJ1c2RfYnRjIiwxNDI4NTcyNDY1MF0sWyJ1c2RfZXRoIiw0NTY1NDgwOTFdLFsidXNkX3VzZHQiLDI5MDYwN11dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14051006_1801",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 18:01",
-    "description": "یکشنبه 6 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MzgxODY2LCJpIjpbWyJ1c2QiLDI4NTM3NV0sWyIxOGF5YXIiLDI0NTkwOTMzXSxbInNla2tlaCIsMjQ4NDkzXSxbImJhaGFyIiwyNDIwMzVdLFsibmltIiwxMjkzNDVdLFsicm9iIiw3MTI0MF0sWyJ1c2RfYnRjIiwxNDIwMTAxMDUzNl0sWyJ1c2RfZXRoIiw0NTQxNTE0ODNdLFsidXNkX3VzZHQiLDI5MTMzNl1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14051006_2000",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 20:00",
-    "description": "یکشنبه 6 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4Mzg5MDQ1LCJpIjpbWyJ1c2QiLDI4NTg1MF0sWyIxOGF5YXIiLDI0NjIzMjI1XSxbInNla2tlaCIsMjQ4NDQwXSxbImJhaGFyIiwyNDIwNTBdLFsibmltIiwxMjkxNzVdLFsicm9iIiw3MTE5NV0sWyJ1c2RfYnRjIiwxNDI4MTgzNzc5NV0sWyJ1c2RfZXRoIiw0NTcyMTcwNzVdLFsidXNkX3VzZHQiLDI5MDc3NV1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
   }
 ]
