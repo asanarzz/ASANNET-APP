@@ -91555,5 +91555,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051006_1400",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 14:00",
+    "description": "یکشنبه 6 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4MzY3NDQzLCJpIjpbWyJ1c2QiLDI4NjM2NV0sWyIxOGF5YXIiLDI0NTk5OTI3XSxbInNla2tlaCIsMjQ5MDg4XSxbImJhaGFyIiwyNDIzNjVdLFsibmltIiwxMjk2MjBdLFsicm9iIiw3MTI2NV0sWyJ1c2RfYnRjIiwxNDI1MTUyMTIyOF0sWyJ1c2RfZXRoIiw0NTYzNTY5OTFdLFsidXNkX3VzZHQiLDI5MDk4MF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
