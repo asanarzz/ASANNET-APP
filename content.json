@@ -91523,5 +91523,27 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": false
+  },
+  {
+    "id": "item_1798357426157",
+    "type": "video",
+    "title": "خواب زده",
+    "description": "فیلم سینمایی خواب زده_ها\n📌 موضوع: کمدی خانوادگی \n📆 سال تولید: ۱۳۹۲\n📆 سال انتشار: ۱۳۹۳\n\n👥 بازیگران: اکبر عبدی، فرهاد اصلانی، ساره بیات، صابر ابر، شقایق فراهانی و…\n\n👤 کارگردان: فریدون جیرانی \n\n☑️ خلاصه داستان: مادر فیروز به خواب همه دوستان، آشنایان و کارمندان او می‌رود و از همین طریق هشدار میدهد که فقط بیست و چهار ساعت بیشتر فرصت ندارد تا رضایت ناز گل مشرقی دختر خدمتکارش را بدست آورد و در غیر این صورت خواهد مرد. فیروز ناز گل را پیدا می‌کند اما راضی کردن او کار دشواری است…",
+    "url": "",
+    "addedAt": 1798357426157,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798357423583-0-img-20261227-111217-282.jpg"
+    ],
+    "links": [
+      {
+        "label": "chunk",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/film/chunk.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
