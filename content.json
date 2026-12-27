@@ -90523,5 +90523,38 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_1798351588321",
+    "type": "video",
+    "title": "Arnold 2023 8.0 /10",
+    "description": "آرنولد؛ مستندی بیوگرافی محصول شبکه نتفلیکس است. مجموعه‌ای سه قسمتی که آرنولد را در طول دوران حرفه‌ای‌اش به عنوان بدنساز، بازیگر و سیاستمدار دنبال می‌کند. در این مینی سریال، آرنولد به این موضوع می‌پردازد که چگونه یک تصادف او را مجبور به کناره گیری از مسابقات فیزیکی کرد و چگونه تصمیم گرفت از بازیگری به سیاست برود و خودش را به چالش بکشد…\n\nزمان : 60 دقیقه\nاکران :\n1402/03/17\nانتشار :\n1402/03/18\nوضعیت :\nبه اتمام رسیده\nرده‌سنی : TV-MA\nکشور سازنده :\nUnited States\nزبان :\nEnglish\n,\nGerman\nشبکه :\nNetflix (2023 - 2023)",
+    "url": "",
+    "addedAt": 1798351588321,
+    "section": "سریال",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798351585716-0-o9kmwrg9rbfhb7jww4vfhtmqv28-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Arnold.S01E01.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Arnold/S01/Arnold.S01E01.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=699254548483",
+        "season": 1
+      },
+      {
+        "label": "Arnold.S01E02.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Arnold/S01/Arnold.S01E02.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=890266870446",
+        "season": 1
+      },
+      {
+        "label": "Arnold.S01E03.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/Arnold/S01/Arnold.S01E03.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=518768092817",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
