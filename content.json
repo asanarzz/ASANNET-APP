@@ -90754,5 +90754,63 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": true
+  },
+  {
+    "id": "item_1798352067017",
+    "type": "video",
+    "title": "A Small Light 2023 8.4 /10",
+    "description": "بارقه امید؛ مینی سریالی بیوگرافی درام تاریخی محصول شبکه نشنال جیوگرافیک است. داستان جوانی نام میپ خیز را روایت میکند که زندگی خود را برای پناه دادن به خانواده «آنه فرانک» (نویسنده خاطرات یک دختر جوان) از دست نیروهای آلمان نازی برای بیش از دو سال در طول جنگ جهانی دوم به خطر انداخت…\n\nزمان : 50 دقیقه\nاکران :\n1402/02/11\nانتشار :\n1402/03/11\nوضعیت :\nبه اتمام رسیده\nرده‌سنی : TV-14\nکشور سازنده :\nUnited States\nزبان :\nEnglish\nشبکه :\nNational Geographic (2023 - 2023)",
+    "url": "",
+    "addedAt": 1798352067017,
+    "section": "سریال",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798352064783-0-ksddvtxup07yu8fdoaxwjeytilu-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "A.Small.Light.S01E01.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/A.Small.Light/S01/A.Small.Light.S01E01.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=141923552432",
+        "season": 1
+      },
+      {
+        "label": "A.Small.Light.S01E02.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/A.Small.Light/S01/A.Small.Light.S01E02.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=758955465967",
+        "season": 1
+      },
+      {
+        "label": "A.Small.Light.S01E03.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/A.Small.Light/S01/A.Small.Light.S01E03.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=396986377103",
+        "season": 1
+      },
+      {
+        "label": "A.Small.Light.S01E04.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/A.Small.Light/S01/A.Small.Light.S01E04.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=738927501325",
+        "season": 1
+      },
+      {
+        "label": "A.Small.Light.S01E05.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/A.Small.Light/S01/A.Small.Light.S01E05.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=960126364163",
+        "season": 1
+      },
+      {
+        "label": "A.Small.Light.S01E06.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/A.Small.Light/S01/A.Small.Light.S01E06.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=343853945020",
+        "season": 1
+      },
+      {
+        "label": "A.Small.Light.S01E07.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/A.Small.Light/S01/A.Small.Light.S01E07.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=695300705777",
+        "season": 1
+      },
+      {
+        "label": "A.Small.Light.S01E08.480p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://zz6rb5sa7t84cqpedeeqwjw5.abrtech.top/oG4i/Series/A.Small.Light/S01/A.Small.Light.S01E08.480p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=665166606841",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
