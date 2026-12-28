@@ -93317,5 +93317,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798493412381",
+    "type": "video",
+    "title": "I Play Rocky 2026 8.1 /10",
+    "description": "من راکی رو بازی میکنم، داستان واقعی سیلوستر استالونه، بازیگر گمنامی است که رویایش فقط نوشتن فیلمنامه‌ راکی نبود، او می‌خواست خودش هم نقش راکی بالبوا را بازی کند و با وجود رد شدن‌های پیاپی، استالونه از خواسته‌اش دست نمی‌کشد و برای رسیدن به رویایش، همه‌چیز را به خطر می‌اندازد.\n\nزمان : 128 دقیقه\nاکران :\n1405/08/29\nانتشار :\n1405/09/26\nرده‌سنی : PG-13\nکشور سازنده :\nUnited States\nزبان :\nEnglish",
+    "url": "",
+    "addedAt": 1798493412381,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798493401913-0-xe5ty3lppzuyg7wkkthsuyhuahr-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "I.Play.Rocky.2026.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/I.Play.Rocky.2026/RDUB/I.Play.Rocky.2026.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=123857512233"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
