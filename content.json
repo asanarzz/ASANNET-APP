@@ -93099,5 +93099,26 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_1798490789748",
+    "type": "video",
+    "title": "The Further Mis-Adventures of Cliff Booth 2026 2026 7.4 /10",
+    "description": "هشت سال پس از اتفاقات روزی روزگاری در هالیوود، کیف بوث بدلکار سابق حالا به یک کار چاق کن و حلال مشکلات عجیب استودیوهای هالیوودی تبدیل شده است…\n\nزمان : 143 دقیقه\nاکران :\n1405/10/02\nانتشار :\n1405/10/07\nرده‌سنی : R\nکشور سازنده :\nUnited States\nزبان :\nEnglish",
+    "url": "",
+    "addedAt": 1798490789748,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798490786878-0-kfbjcbrhrc7eofvyx0npbvmd9so.jpg"
+    ],
+    "links": [
+      {
+        "label": "The.Further.Mis-Adventures.of.Cliff.Booth.2026.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/The.Further.Mis.Adventures.Of.Cliff.Booth.2026/RDUB/The.Further.Mis-Adventures.of.Cliff.Booth.2026.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=427356460328"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
