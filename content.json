@@ -93273,5 +93273,27 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": false
+  },
+  {
+    "id": "item_1798480491280",
+    "type": "video",
+    "title": "به خاطر پونه",
+    "description": "فیلم ایرانی به خاطر پونه\n📌 موضوع: اجتماعی\n📆 سال تولید: 1391\n\n👤 کارگردان: هاتف علیمردانی\n\n💎 بازیگران: فرهاد اصلانی، هانیه توسلی، ترلان پروانه، علی افشین راد\n.\n☑️ خلاصه داستان: مجید یک مرد میانسال از خانواده ای متوسط است و در کل سنتی رفتار می کند. وی اعتیاد دارد و علاوه بر آن، به همسرش پونه شک دارد. پونه برخلاف مجید، از خانواده ای سنتی نیست و …",
+    "url": "",
+    "addedAt": 1798480491280,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798480487351-0-img-20261228-212330-505.jpg"
+    ],
+    "links": [
+      {
+        "label": "chunk",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/chunk.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
