@@ -93057,5 +93057,26 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_1798490452405",
+    "type": "video",
+    "title": "Digger 2026 2026 7.5 /10",
+    "description": "حفار، قدرتمندترین مرد جهان در ماموریتی دیوانه وار تلاش می کند ناجی بشریت شود و همه را از فاجعه ای که خودش آن را به راه انداخته و ممکن است همه چیز را نابود کند، نجات دهد…\n\nزمان : 128 دقیقه\nاکران :\n1405/07/10\nانتشار :\n1405/10/07\nرده‌سنی : R\nکشور سازنده :\nUnited States\nزبان :\nEnglish",
+    "url": "",
+    "addedAt": 1798490452405,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798490449699-0-3-12-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Digger.2026.720p.HDTS.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Digger.2026/CAMDUB/Digger.2026.720p.HDTS.Farsi.Dubbed.Film2Media.mkv?v=170446650779"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
