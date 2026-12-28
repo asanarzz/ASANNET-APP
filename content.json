@@ -91525,5 +91525,15 @@
       "https://static.jaaar.com/assets/images/pishkhan/1405/10/7/b132ecc1.jpg",
       "https://static.jaaar.com/assets/images/pishkhan/1405/10/7/44c4c173.jpg"
     ]
+  },
+  {
+    "id": "item_priceauto_14051007_0800",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 08:00",
+    "description": "دوشنبه 7 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDMyMjU0LCJpIjpbWyJ1c2QiLDI4NTg4NV0sWyIxOGF5YXIiLDI0NjE5NDU0XSxbInNla2tlaCIsMjQ4NTE1XSxbImJhaGFyIiwyNDIwNjBdLFsibmltIiwxMjkxNzVdLFsicm9iIiw3MTE5NV0sWyJ1c2RfYnRjIiwxMzgwNTE2MzY2MF0sWyJ1c2RfZXRoIiw0NDQxOTA5NjBdLFsidXNkX3VzZHQiLDI5MDUxNF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
