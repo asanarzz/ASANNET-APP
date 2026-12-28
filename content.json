@@ -93339,5 +93339,33 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": false
+  },
+  {
+    "id": "item_1798480929431",
+    "type": "video",
+    "title": "زرافه",
+    "description": "سریال زرافه\n🌎 محصـول : 1405 ایران\n🎭 ژانر : معمایی ، جنایی\n\n👔 کارگردان : سیدجمال سیدحاتمی\n\n👥 بازیگران : مهران احمدی، الناز ملک، نیما شعبان‌نژاد، نسیم ادبی، حسین مهری، سیامک صفری، رامین ناصرنصیر، سوگل طهماسبی، هلیا امامی، ملیکا شریفی نیا، مهرداد ضیایی، بهراد خرازی، سوگل قلاتیان، علی اکبر فتحعلی و...\n.\n📝 خلاصه داستان : من هیروشیمای بعد بمبم، با من از مصیبت حرف نزن.",
+    "url": "",
+    "addedAt": 1798480929431,
+    "section": "سریال ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798480925703-0-img-20261228-213033-673.jpg"
+    ],
+    "links": [
+      {
+        "label": "Giraffe-S01-E01-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Giraffe-S01-E01-480.mp4",
+        "season": 1
+      },
+      {
+        "label": "zarafe-s01-e02-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/zarafe-s01-e02-480.mp4",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
