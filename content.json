@@ -93234,5 +93234,33 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1798480029788",
+    "type": "video",
+    "title": "دفتر یادداشت",
+    "description": "سریال دفتر یادداشت \n\nژانر: #کمدی | #جنایی \nسال تولید: 1401\nسال انتشار: 1402\nبازیگران: رضا عطاران، حسن معجونی، مینا ساداتی، کاظم سیاحی، زهرا داوودنژاد، ریما رامین‌فر، سیامک انصاری، سوگل خلیق، حسین سلیمانی، نعیمه نظام دوست و... \nکارگردان: کیارش اسدی‌زاده\nخلاصه داستان: ایرج و حمید، رفقای قدیمی از دوران کودکی سرشان برای پیگیری پرونده‌های جنایی درد می‌کند، پای آنها ناخواسته به پرونده قتل‌‍‌های زنجیره‌ای باز می‌شود… پرونده‌ای که با ورود آنها آبستن حوادث خطرناک‌تری می‌شود، اما ماجرا پیچیده‌تر از این حرف‌هاست، در این بین ایرج به دلیل مشکل مغزی منحصر به فردش مرتبا همه‌چیز و همه‌کس را از خاطر می‌برد...",
+    "url": "",
+    "addedAt": 1798480029788,
+    "section": "سریال ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798480026153-0-img-20261228-211436-476.jpg"
+    ],
+    "links": [
+      {
+        "label": "daftar.yaddasht-s01-e01.360",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/daftar.yaddasht-s01-e01.360.mp4",
+        "season": 1
+      },
+      {
+        "label": "daftar.yaddasht-s01e02-360",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/daftar.yaddasht-s01e02-360.mp4",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
