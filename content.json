@@ -93078,5 +93078,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798490631081",
+    "type": "video",
+    "title": "The Hunger Games: Sunrise on the Reaping 2026 7.4 /10",
+    "description": "بازی های عطش: طلوع در روز برداشت، فیلمی اکشن ماجراجویی فانتزی، علمی‌تخیلی و هیجان‌انگیز به کارگردانی فرانسیس لارنس (Francis Lawrence) است بیست و چهار سال پیش از فیلم اول اتفاق می‌افتد، جایی که هیمیچ ابرنتی جوان برای شرکت در پنجاهمین دوره بازی‌های مرگبار انتخاب میشود و …\n\nزمان : 158 دقیقه\nاکران :\n1405/08/28\nانتشار :\n1405/10/07\nرده‌سنی : PG-13\nکشور سازنده :\nUnited States\nزبان :\nEnglish",
+    "url": "",
+    "addedAt": 1798490631081,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798490628487-0-tt32558705-cover-8dae36-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "The.Hunger.Games.Sunrise.on.the.Reaping.2026.480p.WEB-DL.Pahe.Farsi.Sub",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/The.Hunger.Games.Sunrise.on.the.Reaping.2026/RSUB/The.Hunger.Games.Sunrise.on.the.Reaping.2026.480p.WEB-DL.Pahe.Farsi.Sub.Film2Media.mkv?v=229593254036"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
