@@ -93448,5 +93448,53 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798483008910",
+    "type": "video",
+    "title": "The Woman in the Wall 2023 7.2 /10",
+    "description": "زن داخل دیوار؛ سریالی معمایی درام با نقش آفرینی روث ویلسون است. لورنا؛ یک روز صبح از خواب بیدار می‌شود و در خانه‌اش جسد یک زن را می‌یابد. اما هیچ اطلاعی از اینکه این جسد کیست و از کجا آمده است ندارد. او به خودش شک می‌کند، چراکه مدت‌هاست از اختلال خوابگردی رنج می‌برد…\n\nزمان : 60 دقیقه\nاکران :\n1402/06/04\nانتشار :\n1402/07/08\nوضعیت :\nبه اتمام رسیده\nرده‌سنی : TV-MA\nکشور سازنده :\nUnited Kingdom\nزبان :\nEnglish\nشبکه :\nBBC One (2023 - 2023)",
+    "url": "",
+    "addedAt": 1798483008910,
+    "section": "سریال",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798483005328-0-iswqocc80wnqwodjyhchhxim9hv-1.jpg"
+    ],
+    "links": [
+      {
+        "label": "The.Woman.in.the.Wall.S01E01.720p.WEB-DL.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/The.Woman.in.the.Wall/S01/The.Woman.in.the.Wall.S01E01.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=134357115925",
+        "season": 1
+      },
+      {
+        "label": "The.Woman.in.the.Wall.S01E02.720p.WEB-DL.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/The.Woman.in.the.Wall/S01/The.Woman.in.the.Wall.S01E02.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=592520395163",
+        "season": 1
+      },
+      {
+        "label": "The.Woman.in.the.Wall.S01E03.x265.720p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/The.Woman.in.the.Wall/S01/The.Woman.in.the.Wall.S01E03.x265.720p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=698125905486",
+        "season": 1
+      },
+      {
+        "label": "The.Woman.in.the.Wall.S01E04.x265.720p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/The.Woman.in.the.Wall/S01/The.Woman.in.the.Wall.S01E04.x265.720p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=918239907024",
+        "season": 1
+      },
+      {
+        "label": "The.Woman.in.the.Wall.S01E05.x265.720p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/The.Woman.in.the.Wall/S01/The.Woman.in.the.Wall.S01E05.x265.720p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=658894175831",
+        "season": 1
+      },
+      {
+        "label": "The.Woman.in.the.Wall.S01E06.x265.720p.WEB-DL.RMTeam.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/The.Woman.in.the.Wall/S01/The.Woman.in.the.Wall.S01E06.x265.720p.WEB-DL.RMTeam.Farsi.Sub.Film2Media.mkv?v=610794471377",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
