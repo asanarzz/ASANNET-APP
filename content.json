@@ -93103,5 +93103,43 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_1798446860910",
+    "type": "video",
+    "title": "Beckham 2023 8.1 /10",
+    "description": "بکام؛ مستندی چهار قسمتی بیوگرافی ورزشی محصول شبکه نتفلیکس است. داستان زندگی دیوید بکهام را از آغاز فروتنانه او در یک خانواده معمولی در شرق لندن تا عزم و اراده وی برای پیروزی و نبردش برای تبدیل شدن به یک ستاره جهانی فوتبال را به تصویر کشیده است…\n\nزمان : 70 دقیقه\nاکران :\n1402/07/11\nانتشار :\n1402/07/19\nوضعیت :\nبه اتمام رسیده\nرده‌سنی : TV-MA\nکشور سازنده :\nUnited Kingdom\n,\nUnited States\nزبان :\nEnglish\nشبکه :\nNetflix (2023 - 2023)",
+    "url": "",
+    "addedAt": 1798446860910,
+    "section": "سریال",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798446858639-0-y9d3trmaczzwfqyvgsw6v695vf3-1-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Beckham.S01E01.720p.WEB-DL.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/Beckham/S01/Beckham.S01E01.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=449238583566",
+        "season": 1
+      },
+      {
+        "label": "Beckham.S01E02.720p.WEB-DL.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/Beckham/S01/Beckham.S01E02.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=915549398836",
+        "season": 1
+      },
+      {
+        "label": "Beckham.S01E03.720p.WEB-DL.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/Beckham/S01/Beckham.S01E03.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=731612344633",
+        "season": 1
+      },
+      {
+        "label": "Beckham.S01E04.720p.WEB-DL.Farsi.Sub",
+        "url": "https://ymnyrfzzs84wqjrdxmmh85rn.abrtech.top/rD7g/Series/Beckham/S01/Beckham.S01E04.720p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=788886565063",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
