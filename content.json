@@ -93194,5 +93194,15 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_priceauto_14051007_1401",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 14:01",
+    "description": "دوشنبه 7 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDUzODY4LCJpIjpbWyJ1c2QiLDI4ODkzMF0sWyIxOGF5YXIiLDI0NzA1MzI0XSxbInNla2tlaCIsMjQ5OTI4XSxbImJhaGFyIiwyNDIyMzBdLFsibmltIiwxMjk3MTBdLFsicm9iIiw3MTU1NV0sWyJ1c2RfYnRjIiwxMzk1ODA3ODI4Ml0sWyJ1c2RfZXRoIiw0NDQwMTg5NTZdLFsidXNkX3VzZHQiLDI5MzczOF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
