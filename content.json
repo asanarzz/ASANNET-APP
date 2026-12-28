@@ -91121,26 +91121,6 @@
     "subtitled": false
   },
   {
-    "id": "item_priceauto_14051007_0800",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 08:00",
-    "description": "دوشنبه 7 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDMyMjU0LCJpIjpbWyJ1c2QiLDI4NTg4NV0sWyIxOGF5YXIiLDI0NjE5NDU0XSxbInNla2tlaCIsMjQ4NTE1XSxbImJhaGFyIiwyNDIwNjBdLFsibmltIiwxMjkxNzVdLFsicm9iIiw3MTE5NV0sWyJ1c2RfYnRjIiwxMzgwNTE2MzY2MF0sWyJ1c2RfZXRoIiw0NDQxOTA5NjBdLFsidXNkX3VzZHQiLDI5MDUxNF1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14051007_1000",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 10:00",
-    "description": "دوشنبه 7 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDM5NDQ4LCJpIjpbWyJ1c2QiLDI4NTg4NV0sWyIxOGF5YXIiLDI0NjA3OTExXSxbInNla2tlaCIsMjQ4NTE1XSxbImJhaGFyIiwyNDIwNjBdLFsibmltIiwxMjg5MjVdLFsicm9iIiw3MDk0NV0sWyJ1c2RfYnRjIiwxMzg0MjIwMjkyMF0sWyJ1c2RfZXRoIiw0NDQ5Njg1NjddLFsidXNkX3VzZHQiLDI5MDU2NF1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
     "id": "item_1798440663438",
     "type": "video",
     "title": "A Time Called You 2023 8.0 /10",
@@ -91987,16 +91967,6 @@
     "subtitled": false
   },
   {
-    "id": "item_priceauto_14051007_1200",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 12:00",
-    "description": "دوشنبه 7 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDQ2NjQxLCJpIjpbWyJ1c2QiLDI4NzE1NV0sWyIxOGF5YXIiLDI0NTQ4MDg0XSxbInNla2tlaCIsMjQ4MDQwXSxbImJhaGFyIiwyNDEwODNdLFsibmltIiwxMjkwMzVdLFsicm9iIiw3MTAzMF0sWyJ1c2RfYnRjIiwxMzgwOTk0MTUzNV0sWyJ1c2RfZXRoIiw0NDAxNjU1NDJdLFsidXNkX3VzZHQiLDI5MjIzMF1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
     "id": "item_1798446749897",
     "type": "video",
     "title": "Archer 2009 8.6 /10",
@@ -92788,46 +92758,6 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
-  },
-  {
-    "id": "item_priceauto_14051007_1401",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 14:01",
-    "description": "دوشنبه 7 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDUzODY4LCJpIjpbWyJ1c2QiLDI4ODkzMF0sWyIxOGF5YXIiLDI0NzA1MzI0XSxbInNla2tlaCIsMjQ5OTI4XSxbImJhaGFyIiwyNDIyMzBdLFsibmltIiwxMjk3MTBdLFsicm9iIiw3MTU1NV0sWyJ1c2RfYnRjIiwxMzk1ODA3ODI4Ml0sWyJ1c2RfZXRoIiw0NDQwMTg5NTZdLFsidXNkX3VzZHQiLDI5MzczOF1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14051007_1600",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 16:00",
-    "description": "دوشنبه 7 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDYxMDQwLCJpIjpbWyJ1c2QiLDI4OTAwMF0sWyIxOGF5YXIiLDI0NjYxMjAyXSxbInNla2tlaCIsMjQ5NjAwXSxbImJhaGFyIiwyNDIxNDBdLFsibmltIiwxMjkzMDBdLFsicm9iIiw3MTQyNV0sWyJ1c2RfYnRjIiwxMzkwNTg5MzkyMF0sWyJ1c2RfZXRoIiw0NDIzODA5NzBdLFsidXNkX3VzZHQiLDI5NDU3N11dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14051007_1800",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 18:00",
-    "description": "دوشنبه 7 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDY4MjQwLCJpIjpbWyJ1c2QiLDI4OTE0MF0sWyIxOGF5YXIiLDI0NjYxNTYwXSxbInNla2tlaCIsMjQ5NjMzXSxbImJhaGFyIiwyNDIwODBdLFsibmltIiwxMjk0OTBdLFsicm9iIiw3MTQyNV0sWyJ1c2RfYnRjIiwxMzk5OTI1NjY4M10sWyJ1c2RfZXRoIiw0NDQxODU1NDJdLFsidXNkX3VzZHQiLDI5MzU1Nl1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
-  },
-  {
-    "id": "item_priceauto_14051007_2001",
-    "type": "price",
-    "title": "قیمت دلار و طلا — ساعت 20:01",
-    "description": "دوشنبه 7 دی 1405",
-    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NDc1NDYxLCJpIjpbWyJ1c2QiLDI5MDAyNV0sWyIxOGF5YXIiLDI0NzAxNTI0XSxbInNla2tlaCIsMjQ5NTUwXSxbImJhaGFyIiwyNDIwOTVdLFsibmltIiwxMjg5OTBdLFsicm9iIiw3MTQzMF0sWyJ1c2RfYnRjIiwxNDAyMjQxODcyNV0sWyJ1c2RfZXRoIiw0NDU2NTUzMTVdLFsidXNkX3VzZHQiLDI5MzUyNl1dfQ",
-    "section": "دلار و طلا",
-    "allowExternalBrowser": false,
-    "desktopMode": false
   },
   {
     "id": "item_1798480029788",
