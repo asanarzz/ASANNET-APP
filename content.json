@@ -93367,5 +93367,28 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": false
+  },
+  {
+    "id": "item_1798481075864",
+    "type": "video",
+    "title": "گنگستر",
+    "description": "سریال گنگستر\n📌 موضوع: جنایی کمدی \n📆 سال تولید: ۱۴۰۵ \n📆 سال انتشار: ۱۴۰۵\n\n💎 بازیگران:مجید صالحی، سام درخشانی، بیژن بنفشه‌خواه، نیوشا ضیغمی، امیر کاظمی، نادر سلیمانی، حامد وکیلی، نوشین تبریزی، به‌آفرید غفاریان و آناهیتا درگاهی\n\n👤 کارگردان: مسعود اطیابی\n\n☑️ خلاصه داستان:منوچهر و نصرت دو برادر بیکار و بی‌مسئولیت هستند که برای جلب رضایت خانواده تصمیم می‌گیرند وارد دنیای زیرزمینی و ماجرایی گنگستری شوند؛ اما این بازی آن‌طور که تصور می‌کنند ساده نیست.",
+    "url": "",
+    "addedAt": 1798481075864,
+    "section": "سریال ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798481071950-0-img-20261228-213304-837.jpg"
+    ],
+    "links": [
+      {
+        "label": "Gangester-E01-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/Gangester-E01-480.mp4",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
