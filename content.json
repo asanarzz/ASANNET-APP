@@ -93317,5 +93317,27 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": false
+  },
+  {
+    "id": "item_1798480750012",
+    "type": "video",
+    "title": "من میترسم",
+    "description": "فیلم سینمایی من میترسم\n\n🎪 ژانر: درام عاشقانه خانوادگی\n\n🎩 کارگردان: بهنام بهزادی \n🗓 تاریخ تولید و انتشار: ۱۴۰۴ ـ ۱۴۰۵\n\n🎭 بازیگران: الناز شاکردوست، پوریا رحیمی‌ سام، امیر جعفری، ستاره پسیانی، مهران احمدی، بهزاد خلج، پیام یزدانی، مجید جعفری، میترا رفیع، یگانه رفتاری و...\n💬 خلاصه داستان: بهمن پس از آزادی از زندان، احساس می‌کند فردی ناشناس او را تعقیب می‌کند. در این میان، تصمیم نسیم برای مهاجرت، زندگی او را با چالش‌های تازه‌ای روبه‌رو می‌کند. داستانی درباره ترس، عشق، تنهایی و انتخاب‌هایی که می‌توانند مسیر زندگی انسان را تغییر دهند...",
+    "url": "",
+    "addedAt": 1798480750012,
+    "section": "فیلم ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798480746301-0-img-20261228-212750-753.jpg"
+    ],
+    "links": [
+      {
+        "label": "manmitarsam-480",
+        "url": "https://github.com/asanarzz/DOWNLOAD/releases/download/series/manmitarsam-480.mp4"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
