@@ -93796,5 +93796,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051008_1200",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 12:00",
+    "description": "سه‌شنبه 8 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NTMzMDM2LCJpIjpbWyJ1c2QiLDI5MTg1MF0sWyIxOGF5YXIiLDI1NDg3NjU3XSxbInNla2tlaCIsMjU3MjU4XSxbImJhaGFyIiwyNTA1MzVdLFsibmltIiwxMzM2NzVdLFsicm9iIiw3MzQ3MF0sWyJ1c2RfYnRjIiwxNDE5ODA5OTc0N10sWyJ1c2RfZXRoIiw0NTQ4NTk4OTldLFsidXNkX3VzZHQiLDI5NDYwOF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
