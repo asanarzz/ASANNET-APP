@@ -119,6 +119,7 @@ function play(url,title,type){
   }
   message(title);var m=v.firstChild;m.style.bottom='180px';
   var p=player=el(sound&&!/m3u8/i.test(u)?'audio':'video','',v),n=0,wait;
+  if(!sound){p.preload='auto';p.autobuffer=true;p.setAttribute('preload','auto');p.setAttribute('playsinline','');p.setAttribute('webkit-playsinline','');}
   var base=u.replace(/^https?:\/\/stream-\d+\.zeno\.fm\/([^?\/]+).*$/,'https://stream.zeno.fm/$1');
   var urls=(sound||/m3u8/i.test(base))&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
   if(/\.(mp4|mkv)($|\?)/i.test(base)&&!sound){for(var r=0;r<2;r++)tries.push([base,/mp4/i.test(base)?'video/mp4':''])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
@@ -128,9 +129,9 @@ function play(url,title,type){
     if(player!==p)return;
     if(useHls){useHls=false;triedHls=true;clearTimeout(wait);return hlsPlay(p,base,title,m)}
     var a=tries[n][0],type=tries[n][1],mine=n;
-    clearTimeout(wait);{m.textContent=title+' - در حال اتصال '+(n+1)+' از '+tries.length;wait=setTimeout(function(){if(n===mine&&p.currentTime===0)fail1()},9000)}
+    clearTimeout(wait);{m.textContent=title+' - در حال اتصال '+(n+1)+' از '+tries.length;wait=setTimeout(function(){if(n===mine&&p.currentTime===0&&p.readyState<2)fail1()},20000)}
     p.innerHTML='';p.removeAttribute('src');
-    if(type){var src=el('source','',p);src.type=type;src.onerror=function(){if(n===mine)fail1()};src.src=a;p.load()}else p.src=a;
+    if(type){var src=el('source','',p);src.type=type;src.onerror=function(){if(n===mine)fail1()};src.src=a;p.load()}else{p.src=a;p.load()}
     var q=p.play();if(q&&q.catch)q.catch(function(){});
   }
   function fail1(){
@@ -152,7 +153,8 @@ function play(url,title,type){
     if(n<tries.length){m.style.display='block';m.textContent='تلاش دوباره…';return setTimeout(start,1500)}
     m.textContent='پخش نشد (خطای '+(p.error?p.error.code:p.networkState)+') '+note+' '+base.slice(0,90);m.style.display='block';
   }
-  p.onerror=function(){if(n<tries.length&&(!tries[n][1]||at>0))fail1()};
+  p.onerror=function(){if(n<tries.length)fail1()};
+  p.addEventListener('loadeddata',function(){clearTimeout(wait)});
   var at=0,probed=0,note='';p.addEventListener('timeupdate',function(){if(p.currentTime>1){if(p.currentTime>at+5)n=0;at=p.currentTime}});p.addEventListener('loadedmetadata',function(){if(at>5)p.currentTime=at});
   p.onplaying=function(){clearTimeout(wait);m.textContent=title;web='';if(!sound)m.style.display='none'};
   bar=el('div','',v);bar.id='c';btns=[];
@@ -924,7 +926,7 @@ function hlsPlay(p,url,title,m){
   function go(){
     if(player!==p)return;if(!window.Hls||!Hls.isSupported())return say('پخش نشد: روش دوم روی این تلویزیون اجرا نمی‌شود');
     if(hlsNow)hlsNow.destroy();
-    var h=hlsNow=p.hls=new Hls({enableWorker:false,maxBufferLength:600,maxMaxBufferLength:600,maxBufferSize:200000000,maxBackBufferLength:30}),fixed=0;
+    var h=hlsNow=p.hls=new Hls({enableWorker:false,maxBufferLength:20}),fixed=0;
     h.on(Hls.Events.ERROR,function(e,d){
       if(!d.fatal||player!==p)return;
       if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&fixed++<2)return h.recoverMediaError();
