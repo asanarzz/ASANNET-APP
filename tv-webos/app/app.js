@@ -924,7 +924,7 @@ function hlsPlay(p,url,title,m){
   function go(){
     if(player!==p)return;if(!window.Hls||!Hls.isSupported())return say('پخش نشد: روش دوم روی این تلویزیون اجرا نمی‌شود');
     if(hlsNow)hlsNow.destroy();
-    var h=hlsNow=p.hls=new Hls({enableWorker:false,maxBufferLength:20}),fixed=0;
+    var h=hlsNow=p.hls=new Hls({enableWorker:false,maxBufferLength:600,maxMaxBufferLength:600,maxBufferSize:200000000,maxBackBufferLength:30}),fixed=0;
     h.on(Hls.Events.ERROR,function(e,d){
       if(!d.fatal||player!==p)return;
       if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&fixed++<2)return h.recoverMediaError();
