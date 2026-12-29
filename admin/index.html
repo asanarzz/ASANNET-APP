@@ -471,7 +471,13 @@
       <div class="card">
         <h2>ثبت‌نام‌شده‌ها <span id="stats-members-count"></span></h2>
         <input type="text" id="in-members-search" placeholder="جستجو با نام یا شماره…">
+        <div style="margin:8px 0;">
+          <label style="display:block; font-size:13px;"><input type="checkbox" id="in-members-files" style="width:auto;"> مدارک ارسالی و پیام‌های پشتیبانی‌شان هم پاک شود</label>
+          <button type="button" class="btn-outline btn-small" id="btn-members-del" disabled>حذف انتخاب‌شده‌ها</button>
+        </div>
         <div id="stats-members" style="max-height:520px; overflow:auto;"></div>
+        <h3>مسدودشده‌ها</h3>
+        <div id="stats-blocked"></div>
       </div>
 
       <div class="card">
@@ -1623,7 +1629,8 @@ async function statsRpc(name, body) {
     body: JSON.stringify(body || {}),
   });
   if (!res.ok) throw new Error('خطا در دریافت آمار (' + res.status + ')');
-  return res.json();
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
 }
 
 function statsNum(n) { return Number(n || 0).toLocaleString('en-US'); }
@@ -1651,10 +1658,11 @@ async function loadVisitStats() {
     return;
   }
   $('stats-summary').innerHTML = '<div class="empty-msg">در حال بارگذاری…</div>';
-  ['stats-members', 'stats-by-category', 'stats-time', 'stats-days', 'stats-users', 'stats-table'].forEach((id) => { $(id).innerHTML = ''; });
+  ['stats-members', 'stats-blocked', 'stats-by-category', 'stats-time', 'stats-days', 'stats-users', 'stats-table'].forEach((id) => { $(id).innerHTML = ''; });
   try {
     renderVisitStats(await statsRpc('admin_stats'));
     membersCache = await statsRpc('admin_users');
+    await loadBlocked();
     renderMembers();
     await loadStatsUsers();
     statsRowsCache = await statsRpc('get_visit_report');
@@ -1704,12 +1712,124 @@ function renderMembers() {
         ${line('کد معرف خودش', u.referral_code)}
         ${line('معرف او', u.invited_by)}
         ${u.invited ? line('تعداد دعوت‌شده‌ها', u.invited) : ''}
+        <div style="margin-top:6px; display:flex; gap:16px; align-items:center;">
+          <label style="font-size:13px;"><input type="checkbox" data-member-check="${escapeHtml(u.login || '')}" style="width:auto;" ${membersPicked.has(u.login) ? 'checked' : ''}> انتخاب</label>
+          <button type="button" class="link-btn" data-member-del="${escapeHtml(u.login || '')}" style="color:#dc2626;">حذف این کاربر</button>
+          ${tempBlock(u.login)
+            ? `<b style="color:#b45309;">⛔ مسدود موقت</b> <button type="button" class="link-btn" data-unblock="${tempBlock(u.login).id}">رفع مسدودی</button>`
+            : `<button type="button" class="link-btn" data-member-block="${escapeHtml(u.login || '')}" data-kind="temp" style="color:#b45309;">مسدودی موقت</button>`}
+          <button type="button" class="link-btn" data-member-block="${escapeHtml(u.login || '')}" data-kind="permanent" style="color:#dc2626;">حذف و مسدود</button>
+        </div>
       </div>
     </div>`;
   }).join('') : '<div class="empty-msg">کسی پیدا نشد</div>';
 }
 
 $('in-members-search').addEventListener('input', renderMembers);
+
+const membersPicked = new Set();
+
+function updateMembersDelButton() {
+  const btn = $('btn-members-del');
+  btn.disabled = !membersPicked.size;
+  btn.textContent = 'حذف انتخاب‌شده‌ها' + (membersPicked.size ? ' (' + membersPicked.size + ')' : '');
+}
+
+async function deleteMembers(logins) {
+  const chosen = membersCache.filter((u) => logins.includes(u.login));
+  if (!chosen.length) return;
+  const withFiles = $('in-members-files').checked;
+  const names = chosen.map((u) => '• ' + ([u.first_name, u.last_name].filter(Boolean).join(' ') || 'بدون نام') + ' — ' + (u.phone || u.login)).join('\n');
+  const extra = withFiles ? '\nمدارک و پیام‌های پشتیبانی هم پاک می‌شوند.' : '';
+  if (!confirm(chosen.length + ' کاربر برای همیشه حذف شود؟\n\n' + names + extra + '\n\nقابل برگشت نیست.')) return;
+  try {
+    const res = await statsRpc('admin_delete_users', { p_logins: chosen.map((u) => u.login), p_with_files: withFiles });
+    await removeProfilePhotos(res.photos);
+    logins.forEach((l) => membersPicked.delete(l));
+    updateMembersDelButton();
+    toast(res.deleted + ' کاربر حذف شد', 'success');
+    loadVisitStats();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+$('stats-members').addEventListener('change', (ev) => {
+  const login = ev.target.getAttribute('data-member-check');
+  if (!login) return;
+  if (ev.target.checked) membersPicked.add(login); else membersPicked.delete(login);
+  updateMembersDelButton();
+});
+
+$('stats-members').addEventListener('click', (ev) => {
+  const login = ev.target.getAttribute('data-member-del');
+  if (login) deleteMembers([login]);
+  const block = ev.target.getAttribute('data-member-block');
+  if (block) blockMember(block, ev.target.getAttribute('data-kind'));
+  const unblockId = ev.target.getAttribute('data-unblock');
+  if (unblockId) unblockUser(unblockId);
+});
+
+async function removeProfilePhotos(urls) {
+  for (const url of urls || []) {
+    const mark = '/object/public/profile-photos/';
+    const i = String(url).indexOf(mark);
+    if (i < 0) continue;
+    try { await adsFetch('/storage/v1/object/profile-photos/' + String(url).slice(i + mark.length).split('?')[0], { method: 'DELETE' }); } catch (e) { /* ignore */ }
+  }
+}
+
+let blockedCache = [];
+function tempBlock(login) {
+  return blockedCache.find((b) => b.kind === 'temp' && b.login === login);
+}
+
+async function blockMember(login, kind) {
+  const u = membersCache.find((x) => x.login === login);
+  if (!u) return;
+  const permanent = kind === 'permanent';
+  const withFiles = permanent && $('in-members-files').checked;
+  const who = ([u.first_name, u.last_name].filter(Boolean).join(' ') || 'بدون نام') + ' — ' + (u.phone || u.login);
+  const question = permanent
+    ? 'این کاربر حذف و مسدود شود؟\n\n' + who + (withFiles ? '\nمدارک و پیام‌های پشتیبانی هم پاک می‌شوند.' : '') + '\n\nحساب حذف‌شده برنمی‌گردد.'
+    : 'این کاربر موقتاً مسدود شود؟\n\n' + who + '\n\nحسابش پاک نمی‌شود و هر وقت بخواهی برمی‌گردد.';
+  if (!confirm(question)) return;
+  try {
+    const res = await statsRpc('admin_block_user', { p_login: login, p_kind: kind, p_with_files: withFiles });
+    await removeProfilePhotos(res.photos);
+    if (permanent) { membersPicked.delete(login); updateMembersDelButton(); }
+    toast(permanent ? 'حذف و مسدود شد' : 'موقتاً مسدود شد', 'success');
+    loadVisitStats();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function loadBlocked() {
+  blockedCache = await statsRpc('admin_blocked_list');
+  $('stats-blocked').innerHTML = blockedCache.length ? blockedCache.map((b) => `
+    <div style="border-bottom:1px solid #e5e7eb; padding:8px 0;">
+      <b>${escapeHtml(b.name || 'بدون نام')}</b> — ${escapeHtml(b.phone || '')} ${escapeHtml(b.email || '')}
+      <span style="color:#6b7280;">(${b.kind === 'temp' ? 'موقت' : 'حذف‌شده و مسدود'})</span>
+      <button type="button" class="link-btn" data-unblock="${b.id}">${b.kind === 'temp' ? 'رفع مسدودی' : 'اجازه‌ی ثبت‌نام دوباره'}</button>
+    </div>`).join('') : '<div class="empty-msg">کسی مسدود نیست</div>';
+}
+
+async function unblockUser(id) {
+  if (!confirm('مسدودی برداشته شود؟')) return;
+  try {
+    await statsRpc('admin_unblock', { p_id: Number(id) });
+    toast('مسدودی برداشته شد', 'success');
+    loadVisitStats();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+$('stats-blocked').addEventListener('click', (ev) => {
+  const id = ev.target.getAttribute('data-unblock');
+  if (id) unblockUser(id);
+});
+
+$('btn-members-del').addEventListener('click', () => deleteMembers([...membersPicked]));
 
 async function loadStatsUsers() {
   const day = $('in-stats-day').value || null;
