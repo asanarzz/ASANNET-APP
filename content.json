@@ -93884,5 +93884,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798665129784",
+    "type": "video",
+    "title": "My Father’s Shadow 2025 7.3 /10",
+    "description": "دو برادر جوان در جریان بحران انتخابات نیجریه در سال ۱۹۹۳ همراه با پدر دورافتاده‌شان در شهر لاگوس به گشت‌وگذار میپردازند. آن‌ها در حالی که با عظمت شهر و مشکلات روزمره پدرشان روبه‌رو میشوند، شاهد ناآرامی‌های سیاسی نیز هستند؛ آشوبی که بازگشت آن‌ها به خانه را تهدید میکند …\n\nزمان : 94 دقیقه\nاکران :\n1405/01/21\nانتشار :\n1405/06/20\nدامنه اختصاصی شما فعا",
+    "url": "",
+    "addedAt": 1798665129784,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798665127320-0-3-1-360x480.webp"
+    ],
+    "links": [
+      {
+        "label": "My.Fathers.Shadow.2025.480p.WEB-DL.Farsi.Sub",
+        "url": "https://bvxbbajdhgxd9g87jwb463wx.abrtech.top/yA3f/Film/2025/My.Fathers.Shadow.2025/SUB/My.Fathers.Shadow.2025.480p.WEB-DL.Farsi.Sub.Film2Media.mkv?v=678802169525"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
