@@ -93695,5 +93695,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798663930350",
+    "type": "video",
+    "title": "The Invite 2026 2026 7.3 /10",
+    "description": "زندگی مشترک جو و آنجلا در آستانه فروپاشی است. وقتی همسایه‌های طبقه بالای آن‌ها برای یک مهمانی شام به خانه‌شان می‌آیند، اوضاعِ شب به مسیرهای غیرمنتظره‌ای کشیده می‌شود. آیا آن‌ها دوباره جرقه‌ی عشق را روشن کرده‌اند یا کبریتی کشیده‌اند که همه‌چیز را نابود خواهد کرد؟\n\nزمان : 107 دقیقه\nاکران :\n1405/04/19\nانتشار :\n1405/07/02\nرده‌سنی : R\nکشور سازنده :\nUnited States\nزبان :\nEnglish",
+    "url": "",
+    "addedAt": 1798663930350,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798663927232-0-the.invite-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "The.Invite.2026.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/The.Invite.2026/DUB/The.Invite.2026.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=352223411313"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
