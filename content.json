@@ -94098,5 +94098,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798656889954",
+    "type": "video",
+    "title": "Hoppers 2026 7.2 /10",
+    "description": "هاپرز، یک دختر ۱۹ ساله عاشق حیوانات، با استفاده از فناوری پیشرفته، ذهن خود را به بدن یک سگ‌آبی رباتیک منتقل میکند تا وارد دنیای ناشناخته حیوانات شود. او در این سفر شگفت‌انگیز با رازهایی فراتر از تصورش روبه‌رو میشود و ماجراجویی‌ای هیجان‌انگیز را تجربه میکند …\n\nزمان : 104 دقیقه\nاکران :\n1404/12/15\nانتشار :\n1405/08/30\nرده‌سنی : PG",
+    "url": "",
+    "addedAt": 1798656889954,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798656887577-0-1-41-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Hoppers.2026.480p.BluRay.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Hoppers.2026/BluDUB/Hoppers.2026.480p.BluRay.Farsi.Dubbed.Film2Media.mkv?v=530184377624"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
