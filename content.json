@@ -93779,5 +93779,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798664436398",
+    "type": "video",
+    "title": "Sheep in the Box 2026 5.9 /10",
+    "description": "گوسفند در جعبه، داستان در آینده‌ای نزدیک روایت میشود. اوتونه کوموتو یک معمار است که با کنسوکه کوموتو، مدیر یک شرکت ساختمانی، ازدواج کرده است. این زوج تصمیم میگیرند تا یک ربات انسان‌نما را به عنوان پسر خود به خانه بیاورند …\n\nزمان : 126 دقیقه\nاکران :\n1405/05/09\nانتشار :\n1405/06/28\nرده‌سنی : PG\nکشور سازنده :\nJapan\nزبان :\nJapanese",
+    "url": "",
+    "addedAt": 1798664436398,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798664433247-0-1-27-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Sheep.In.The.Box.2026.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://hg4qjjmsn69twmtjk8va28kd.abrtech.top/hZ9r/Movie/2026/Sheep.in.the.Box.2026/FDUB/Sheep.In.The.Box.2026.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=815337248480"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
