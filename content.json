@@ -93905,5 +93905,26 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_1798665237667",
+    "type": "video",
+    "title": "The Death of Robin Hood 2026 6.0 /10",
+    "description": "مرگ رابین هود، رابین هود پس از یک عمر جنایت و قتل، در حالی که با گذشته‌ی خود دست و پنجه نرم می‌کند، در نبردی که گمان می‌کرد آخرین مبارزه‌اش باشد، به شدت زخمی می‌شود. او که در دستان زنی مرموز قرار گرفته، فرصتی برای رستگاری به دست می‌آورد.\n\nزمان : 122 دقیقه\nاکران :\n1405/03/29\nانتشار :\n1405/06/18\nرده‌سنی : R\nکشور سازنده :\nUnited States",
+    "url": "",
+    "addedAt": 1798665237667,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798665235225-0-1-80.jpg"
+    ],
+    "links": [
+      {
+        "label": "The.Death.of.Robin.Hood.2026.480p.WEB-DL.Farsi.2Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/The.Death.of.Robin.Hood.2026/2DUB/The.Death.of.Robin.Hood.2026.480p.WEB-DL.Farsi.2Dubbed.Film2Media.mkv?v=431549904656"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
