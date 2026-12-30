@@ -93846,5 +93846,26 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1798655092555",
+    "type": "video",
+    "title": "Fjord 2026 2026 7.4 /10",
+    "description": "فیورد، یک خانواده مهاجر رومانیایی ساکن نروژ، تحت بازرسی و تحقیقات قرار می‌گیرد و با موشکافی دستگاه قضایی محلی روبرو می‌شود.\n\nزمان : 146 دقیقه\nاکران :\n1405/08/01\nانتشار :\n1405/09/24\nرده‌سنی : R\nکشور سازنده :\nDenmark\n,\nFinland\n,\nFrance\n,\nNorway\n,\nRomania\n,\nSweden\nزبان :\nEnglish\n,\nNorwegian\n,\nRomanian\n,\nSwedish",
+    "url": "",
+    "addedAt": 1798655092555,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798655089808-0-3-13-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Fjord.2026.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Fjord.2026/DUB/Fjord.2026.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=187946363597"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
