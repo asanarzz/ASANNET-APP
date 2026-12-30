@@ -93800,5 +93800,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798664567586",
+    "type": "video",
+    "title": "Young Washington 2026 6.8 /10",
+    "description": "واشینگتن جوان، پیش از آنکه رهبری یک ملت را بر عهده بگیرد، جرج واشنگتن سرباز جوانی بود که ناخواسته وارد یک درگیری جهانی میشود. با فروپاشی اتحادها…\n\nزمان : 121 دقیقه\nاکران :\n1405/04/12\nانتشار :\n1405/06/24\nرده‌سنی : PG-13",
+    "url": "",
+    "addedAt": 1798664567586,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798664565094-0-1-32-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Young.Washington.2026.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Young.Washington.2026/FDUB/Young.Washington.2026.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=300141566981"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
