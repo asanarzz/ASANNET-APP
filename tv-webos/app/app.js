@@ -942,7 +942,7 @@ var close38=close;
 close=function(){if(hlsNow){hlsNow.destroy();hlsNow=null}close38()};
 // sign-in screens laid out like the Android app
 function fa(t){return String(t).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776})}
-var AE={invalid_phone:'شماره موبایل معتبر نیست',invalid_email:'ایمیل معتبر نیست',email_taken:'این ایمیل قبلاً ثبت شده',bad_code:'کد درست نیست',code_expired:'مهلت کد تمام شده',code_locked:'تلاش زیاد شد؛ کد تازه بگیرید',device_limit:'تعداد حساب‌های این دستگاه پر شده',wrong:'شماره موبایل یا رمز عبور اشتباه است',locked:'حساب موقتاً قفل است',network:'اتصال برقرار نشد'};
+var AE={invalid_phone:'شماره موبایل معتبر نیست',invalid_email:'ایمیل معتبر نیست',email_taken:'این ایمیل قبلاً ثبت شده',bad_code:'کد درست نیست',code_expired:'مهلت کد تمام شده',code_locked:'تلاش زیاد شد؛ کد تازه بگیرید',device_limit:'تعداد حساب‌های این دستگاه پر شده',wrong:'شماره موبایل یا رمز عبور اشتباه است',bad:'شماره موبایل یا رمز عبور اشتباه است',locked:'حساب موقتاً قفل است',network:'اتصال برقرار نشد'};
 function err(o){var k=String(o.status||o.error).toLowerCase();return AE[k]||'انجام نشد: '+k}
 function screen(title,intro,fields,okText,done,links,back_){
   form(title,fields,done);
@@ -1014,14 +1014,32 @@ setInterval(function(){
   var t=read('session',''),home=t&&stack.length===1&&!dlg&&!web_&&v.style.display!=='block';
   me.style.display=home?'block':'none';
   if(!home||meFor===t)return;meFor=t;me.innerHTML='';
-  rpc('my_profile',{p_token:t},function(o){
-    if(meFor!==t||o.error)return;
-    if(o.photo_url){var im=el('img','',me);im.onerror=function(){me.removeChild(im)};im.src=abs(o.photo_url)}
-    el('span',((o.first_name||'')+' '+(o.last_name||'')).trim(),me);
+  http('POST','/rest/v1/rpc/my_profile',{p_token:t},function(ok,o){
+    if(meFor!==t)return;me.innerHTML='';
+    if(ok&&o){
+      if(o.photo_url){var im=el('img','',me);im.onerror=function(){me.removeChild(im)};im.src=abs(o.photo_url)}
+      el('span',((o.first_name||'')+' '+(o.last_name||'')).trim()||'کاربر آسان‌نت',me);
+    }else if(ok){
+      // the server does not know this session any more
+      var b=el('span','برای دیدن نام و عکس، اینجا بزنید و دوباره وارد شوید',me);b.onclick=function(){save('session','');location.reload()};
+    }else{
+      el('span','نام کاربر دریافت نشد',me);setTimeout(function(){meFor=''},15000);
+    }
   });
-},500);
-css.textContent+='#me{display:none;position:fixed;left:540px;top:35px;height:90px;direction:rtl;white-space:nowrap;color:#fff;font-size:30px;line-height:90px}#me img{width:90px;height:90px;border-radius:45px;object-fit:cover;vertical-align:top;margin-left:16px;background:#fff}';
-var CODE=41;
+  },500);
+css.textContent+='#me{z-index:4;cursor:pointer;display:none;position:fixed;left:540px;top:35px;height:90px;direction:rtl;white-space:nowrap;color:#fff;font-size:30px;line-height:90px}#me img{width:90px;height:90px;border-radius:45px;object-fit:cover;vertical-align:top;margin-left:16px;background:#fff}';
+// header date is red only on official holidays (Friday or a holiday event), as on Android
+function isHoliday(d){
+  if(d.getDay()===5)return true;
+  if(!events)return false;
+  var j=jalali(d).split('/').map(Number),q=hijri(new Date(d.getFullYear(),d.getMonth(),d.getDate()+read('hoff',0),12));
+  function on(list_,m,day_,len){return (list_||[]).some(function(x){return x.h&&x.m===m&&(x.d===day_||(x.alt29&&day_===29&&len===29))})}
+  return on(events.shamsi,j[1],j[2])||on(events.gregorian,d.getMonth()+1,d.getDate())||(!!q&&on(events.hijri,q.m,q.d,q.len));
+}
+function paintDate(){dateBox.style.background=isHoliday(new Date())?'#E53935':'transparent'}
+(function(){var r=new XMLHttpRequest();r.open('GET',BASE+'app/src/main/assets/calendar_events.json');r.onload=function(){try{events=JSON.parse(r.responseText);paintDate()}catch(e){}};r.send()})();
+paintDate();setInterval(paintDate,60000);
+var CODE=43;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -1059,6 +1077,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 41 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 43 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
