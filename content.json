@@ -94140,5 +94140,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798657195255",
+    "type": "video",
+    "title": "Colony 2026 2026 6.5 /10",
+    "description": "کلونی، پروفسور سه-جونگ، در جریان یک کنفرانس بیوتکنولوژی، با انتشار ناگهانی ویروسی که به سرعت جهش پیدا می‌کند، خود را در میان یک کابوس خونین می‌یابد. این اتفاق باعث می‌شود مقامات کل مجموعه را قرنطینه کنند. حالا سه-جونگ به همراه گروه کوچکی از بازماندگان، بدون هیچ راه فراری در داخل گیر افتاده‌اند و باید برای زنده ماندن مبارزه کنند، در حالی که افراد آلوده به ویروس، دچار دگرگونی‌های وحشتناکی می‌شوند.\n\nزمان : 123 دقیقه\nاکران :\n1405/02/31\nانتشار :\n1405/07/16\nرده‌سنی : R\nکشور سازنده :\nSouth Korea\nزبان :\nKorean",
+    "url": "",
+    "addedAt": 1798657195255,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798657193026-0-1-63-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "CoIony.2026.480p.WEB-DL.Farsi.2Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/CoIony.2026/2DUB/CoIony.2026.480p.WEB-DL.Farsi.2Dubbed.Film2Media.mkv?v=859416920251"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
