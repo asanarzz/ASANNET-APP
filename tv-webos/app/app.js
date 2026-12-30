@@ -119,7 +119,6 @@ function play(url,title,type){
   }
   message(title);var m=v.firstChild;m.style.bottom='180px';
   var p=player=el(sound&&!/m3u8/i.test(u)?'audio':'video','',v),n=0,wait;
-  if(!sound){p.preload='auto';p.autobuffer=true;p.setAttribute('preload','auto');p.setAttribute('playsinline','');p.setAttribute('webkit-playsinline','');}
   var base=u.replace(/^https?:\/\/stream-\d+\.zeno\.fm\/([^?\/]+).*$/,'https://stream.zeno.fm/$1');
   var urls=(sound||/m3u8/i.test(base))&&/^https:/.test(base)?[base,base.replace(/^https/,'http')]:[base],tries=[];
   if(/\.(mp4|mkv)($|\?)/i.test(base)&&!sound){for(var r=0;r<2;r++)tries.push([base,/mp4/i.test(base)?'video/mp4':''])}else urls.forEach(function(a){(/m3u8/i.test(a)?['application/x-mpegURL','','application/vnd.apple.mpegurl']:sound?['','audio/mpeg','audio/aac','application/x-mpegURL']:['','application/x-mpegURL','video/mp4']).forEach(function(t){tries.push([a,t])})});
@@ -129,9 +128,9 @@ function play(url,title,type){
     if(player!==p)return;
     if(useHls){useHls=false;triedHls=true;clearTimeout(wait);return hlsPlay(p,base,title,m)}
     var a=tries[n][0],type=tries[n][1],mine=n;
-    clearTimeout(wait);{m.textContent=title+' - در حال اتصال '+(n+1)+' از '+tries.length;wait=setTimeout(function(){if(n===mine&&p.currentTime===0&&p.readyState<2)fail1()},20000)}
+    clearTimeout(wait);{m.textContent=title+' - در حال اتصال '+(n+1)+' از '+tries.length;wait=setTimeout(function(){if(n===mine&&p.currentTime===0)fail1()},9000)}
     p.innerHTML='';p.removeAttribute('src');
-    if(type){var src=el('source','',p);src.type=type;src.onerror=function(){if(n===mine)fail1()};src.src=a;p.load()}else{p.src=a;p.load()}
+    if(type){var src=el('source','',p);src.type=type;src.onerror=function(){if(n===mine)fail1()};src.src=a;p.load()}else p.src=a;
     var q=p.play();if(q&&q.catch)q.catch(function(){});
   }
   function fail1(){
@@ -153,8 +152,7 @@ function play(url,title,type){
     if(n<tries.length){m.style.display='block';m.textContent='تلاش دوباره…';return setTimeout(start,1500)}
     m.textContent='پخش نشد (خطای '+(p.error?p.error.code:p.networkState)+') '+note+' '+base.slice(0,90);m.style.display='block';
   }
-  p.onerror=function(){if(n<tries.length)fail1()};
-  p.addEventListener('loadeddata',function(){clearTimeout(wait)});
+  p.onerror=function(){if(n<tries.length&&(!tries[n][1]||at>0))fail1()};
   var at=0,probed=0,note='';p.addEventListener('timeupdate',function(){if(p.currentTime>1){if(p.currentTime>at+5)n=0;at=p.currentTime}});p.addEventListener('loadedmetadata',function(){if(at>5)p.currentTime=at});
   p.onplaying=function(){clearTimeout(wait);m.textContent=title;web='';if(!sound)m.style.display='none'};
   bar=el('div','',v);bar.id='c';btns=[];
@@ -942,7 +940,88 @@ function hlsPlay(p,url,title,m){
 }
 var close38=close;
 close=function(){if(hlsNow){hlsNow.destroy();hlsNow=null}close38()};
-var CODE=38;
+// sign-in screens laid out like the Android app
+function fa(t){return String(t).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776})}
+var AE={invalid_phone:'شماره موبایل معتبر نیست',invalid_email:'ایمیل معتبر نیست',email_taken:'این ایمیل قبلاً ثبت شده',bad_code:'کد درست نیست',code_expired:'مهلت کد تمام شده',code_locked:'تلاش زیاد شد؛ کد تازه بگیرید',device_limit:'تعداد حساب‌های این دستگاه پر شده',wrong:'شماره موبایل یا رمز عبور اشتباه است',locked:'حساب موقتاً قفل است',network:'اتصال برقرار نشد'};
+function err(o){var k=String(o.status||o.error).toLowerCase();return AE[k]||'انجام نشد: '+k}
+function screen(title,intro,fields,okText,done,links,back_){
+  form(title,fields,done);
+  var box=document.getElementById('q');box.className='auth';
+  var sp=box.getElementsByTagName('span');sp[0].textContent=okText;box.removeChild(sp[1]);
+  if(intro)box.insertBefore(el('small',intro),dlg.inputs[0]);
+  dlg.inputs.forEach(function(n,k){if(/رمز/.test(fields[k][0]))n.type='password'});
+  links.forEach(function(l){var a=el('em',l[0],box),x=dlg;var s_=el('span','',a);s_.textContent=l[0];a.textContent='';a.appendChild(s_);s_.onclick=function(){x.done();l[1]()}});
+  dlg.done=dlg.close;dlg.close=function(){dlg.done();if(back_)back_();else window.close()};
+}
+function entered(ph,token){save('nc',ph);save('session',token)}
+login=function(){
+  screen('آسان نت','با حساب خودت وارد شو. ثبت‌نام فقط از طریق اپ موبایل آسان‌نت انجام می‌شود.',[['شماره موبایل ۰۹…'],['رمز عبور']],'ورود',function(a){
+    var d=dlg,ph=fa(a[0]);if(!ph||!a[1])return void(d.msg.textContent='همهٔ کادرها را پر کنید');
+    if(!/^09\d{9}$/.test(ph))return void(d.msg.textContent=AE.invalid_phone);
+    d.msg.textContent='در حال ورود…';
+    rpc('login_user',{p_phone:ph,p_password:a[1]},function(o){if(dlg!==d)return;if(o.status==='ok'){entered(ph,o.token);d.done()}else d.msg.textContent=err(o)});
+  },[['رمز عبور را فراموش کرده‌اید؟',function(){recover()}]]);
+};
+register=function(){
+  screen('ثبت‌نام','',[['نام'],['نام خانوادگی'],['شماره موبایل ۰۹…'],['ایمیل'],['رمز عبور (حداقل ۶ کاراکتر)'],['تکرار رمز عبور'],['کد معرف (اختیاری)']],'ثبت‌نام',function(a){
+    var d=dlg,ph=fa(a[2]),ref=fa(a[6]).toUpperCase();
+    function say(t){d.msg.textContent=t}
+    if(!a[0]||!a[1]||!ph||!a[3]||!a[4]||!a[5])return say('همهٔ کادرها را پر کنید');
+    if(!/^09\d{9}$/.test(ph))return say(AE.invalid_phone);
+    if(!/^\S+@\S+\.\S+$/.test(a[3]))return say(AE.invalid_email);
+    if(a[4].length<6)return say('رمز عبور باید حداقل ۶ کاراکتر باشد');
+    if(a[4]!==a[5])return say('رمز عبور و تکرار آن یکسان نیستند');
+    function send(then){http('POST','/functions/v1/auth-mail',{action:'code',email:a[3],purpose:'register'},function(ok){then(ok)})}
+    function start(){say('در حال ارسال کد…');send(function(ok){
+      if(dlg!==d)return;if(!ok)return say('کد ارسال نشد');d.done();
+      screen('کد تأیید','کد ۶ رقمی به '+a[3]+' فرستاده شد',[['کد تأیید']],'تکمیل ثبت‌نام',function(c){
+        var q=dlg,code=fa(c[0]);if(code.length!==6)return void(q.msg.textContent='کد ۶ رقمی را وارد کنید');
+        rpc('register_user',{p_first_name:a[0],p_last_name:a[1],p_phone:ph,p_email:a[3],p_code:code,p_password:a[4],p_photo_url:'',p_device_id:owner()},function(o){
+          if(dlg!==q)return;if(String(o.status).toLowerCase()!=='ok')return void(q.msg.textContent=err(o));
+          entered(ph,o.token);if(ref)rpc('apply_referral_v2',{p_token:owner(),p_code:ref},function(){});q.done();
+        });
+      },[],login);
+      var q2=dlg,again=el('span','ارسال دوبارهٔ کد',document.getElementById('q'));
+      again.onclick=function(){q2.msg.textContent='در حال ارسال کد…';send(function(ok){q2.msg.textContent=ok?'کد دوباره ارسال شد':'کد ارسال نشد'})};
+    })}
+    if(!ref)return start();
+    rpc('check_referral_code',{p_code:ref},function(o){if(dlg!==d)return;if(o===true||o==='true')start();else say('کد معرف درست نیست')});
+  },[['قبلاً ثبت‌نام کرده‌ای؟ ورود',function(){login()}]],login);
+};
+recover=function(){
+  screen('بازیابی رمز عبور','ایمیلی که موقع ثبت‌نام وارد کردی را بنویس؛ یک کد ۶ رقمی می‌فرستیم',[['ایمیل']],'ارسال کد',function(a){
+    var d=dlg;d.msg.textContent='در حال ارسال کد…';
+    http('POST','/functions/v1/auth-mail',{action:'code',email:a[0],purpose:'reset'},function(ok){
+      if(dlg!==d)return;if(!ok)return void(d.msg.textContent='کد ارسال نشد');d.done();
+      screen('رمز جدید','',[['کد ایمیل'],['رمز عبور جدید'],['تکرار رمز عبور']],'تغییر رمز',function(c){
+        var q=dlg;if(c[1].length<6||c[1]!==c[2])return void(q.msg.textContent='رمز حداقل ۶ کاراکتر و هر دو یکسان باشند');
+        rpc('reset_password_by_email',{p_email:a[0],p_code:fa(c[0]),p_new_password:c[1]},function(o){if(dlg!==q)return;if(o.status!=='ok')return void(q.msg.textContent=err(o));q.done();login()});
+      },[],login);
+    });
+  },[['به ایمیل دسترسی ندارم',function(){askAdmin()}]],login);
+};
+function askAdmin(){
+  screen('درخواست از ادمین','ادمین بعد از بررسی، یک رمز موقت به تو می‌دهد',[['شماره موبایل'],['نام (اختیاری)'],['توضیح (اختیاری)']],'ارسال درخواست',function(a){
+    var d=dlg;http('POST','/functions/v1/auth-mail',{action:'admin_request',phone:fa(a[0]),name:a[1],note:a[2]},function(ok){if(dlg===d)d.msg.textContent=ok?'درخواست ارسال شد':'ارسال نشد'});
+  },[],login);
+}
+if(!read('session','')){if(dlg)dlg.done();login()}
+css.textContent+='#q.auth{background:#F4F5FB;color:#1E1B2E;padding-top:0}#q.auth>div{background:-webkit-linear-gradient(right,#4F46E5,#06B6D4);color:#fff;padding:36px;font-size:52px}#q.auth small{display:block;font-size:30px;color:#6B7280;margin:18px}#q.auth input{display:inline-block;width:760px;margin:12px 20px;font-size:34px;border:3px solid #C7C9E0;border-radius:20px;background:#fff}#q.auth span{background:#4F46E5;color:#fff;cursor:pointer}#q.auth{z-index:6}#q.auth>span{display:block;width:760px;margin:18px auto;padding:14px 0}#q.auth em{display:block;font-style:normal}#q.auth em span{background:none;color:#4F46E5;font-size:32px;margin:0;padding:8px 30px}';
+// signed-in user's photo and name in the home header
+var me=el('div','',document.body);me.id='me';var meFor='';
+document.body.insertBefore(me,v);
+setInterval(function(){
+  var t=read('session',''),home=t&&stack.length===1&&!dlg&&!web_&&v.style.display!=='block';
+  me.style.display=home?'block':'none';
+  if(!home||meFor===t)return;meFor=t;me.innerHTML='';
+  rpc('my_profile',{p_token:t},function(o){
+    if(meFor!==t||o.error)return;
+    if(o.photo_url){var im=el('img','',me);im.onerror=function(){me.removeChild(im)};im.src=abs(o.photo_url)}
+    el('span',((o.first_name||'')+' '+(o.last_name||'')).trim(),me);
+  });
+},500);
+css.textContent+='#me{display:none;position:fixed;left:540px;top:35px;height:90px;direction:rtl;white-space:nowrap;color:#fff;font-size:30px;line-height:90px}#me img{width:90px;height:90px;border-radius:45px;object-fit:cover;vertical-align:top;margin-left:16px;background:#fff}';
+var CODE=41;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -980,6 +1059,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 38 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 41 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
