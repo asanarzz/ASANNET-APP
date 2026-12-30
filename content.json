@@ -93863,5 +93863,26 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_1798665014990",
+    "type": "video",
+    "title": "Passenger 2026 5.5 /10",
+    "description": "مسافر، بعد از اینکه یک زوج جوان شاهد تصادفی هولناک در بزرگراه میشوند، خیلی زود میفهمند که تنها از صحنه تصادف دور نشده‌اند، چرا که یک موجود شیطانی به نام «مسافر» سفر ماجراجویانه آن‌ها با ون را به یک کابوس تبدیل میکند و تا زمانی که جان هر دو را نگیرد، آرام نمیگیرد.\n\nزمان : 97 دقیقه\nاکران :\n1405/03/01\nانتشار :\n1405/06/21\nرده‌سنی : R\nکشور سازنده :\nUnited States",
+    "url": "",
+    "addedAt": 1798665014990,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798665012712-0-1-12-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Passenger.2026.480p.WEB-DL.Farsi.2Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Passenger.2026/FDUB/Passenger.2026.480p.WEB-DL.Farsi.2Dubbed.Film2Media.mkv?v=784649943723"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
