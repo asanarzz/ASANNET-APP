@@ -93867,5 +93867,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798655315456",
+    "type": "video",
+    "title": "Fatherland 2026 2026 7.2 /10",
+    "description": "سرزمین پدری، داستان رابطه میان یک نویسنده، توماس مان و دخترش اریکا و یک راننده که در ماشین بیوک سیاه در اوج جنگ سرد، به آن سر آلمان سفر می‌کنند.\n\nزمان : 82 دقیقه\nاکران :\n1405/03/29\nانتشار :\n1405/09/23\nرده‌سنی : Unrated\nکشور سازنده :\nFrance\n,\nGermany\n,\nItaly\n,\nPoland\nزبان :\nEnglish\n,\nFrench\n,\nGerman",
+    "url": "",
+    "addedAt": 1798655315456,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798655313288-0-9-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Fatherland.2026.480p.WEB-DL.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Fatherland.2026/DUB/Fatherland.2026.480p.WEB-DL.Farsi.Dubbed.Film2Media.mkv?v=430622682683"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
