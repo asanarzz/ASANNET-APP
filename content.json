@@ -94629,5 +94629,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798742917169",
+    "type": "video",
+    "title": "Hokum  2026 6.6 /10",
+    "description": "چرند، یک نویسنده داستان‌های ترسناک برای پخش کردن خاکستر والدینش به مهمانخانه‌ای در ایرلند سفر میکند، بی‌آنکه بداند گفته میشود این مکان تسخیرشده و تحت سلطه روح یک جادوگر است …\n\nزمان : 107 دقیقه\nاکران :\n1405/02/11\nانتشار :\n1405/05/10\nرده‌سنی : R",
+    "url": "",
+    "addedAt": 1798742917169,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798742915087-0-1-4-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Hokum.2026.480p.WEB-DL.Farsi.3Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Hokum.2026/3DUB/Hokum.2026.480p.WEB-DL.Farsi.3Dubbed.Film2Media.mkv?v=890391858130"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
