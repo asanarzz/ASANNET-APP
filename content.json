@@ -94881,5 +94881,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798744778730",
+    "type": "video",
+    "title": "GOAT 2026 6.6 /10",
+    "description": "بز، انیمیشنی اکشن و کمدی به کارگردانی است. یک بز کوچک با رویاهای بزرگ، فرصتی استثنایی به دست می‌آورد تا به حرفه‌ای‌ها بپیوندد و در ورزش پرهیجان «رواربال» (roarball) شرکت کند؛ ورزشی که توسط سریع‌ترین و وحشی‌ترین حیوانات جهان سلطه یافته و بز کوچک باید ثابت کند که اندازه مهم نیست و میتواند قهرمان شود …\n\nزمان : 100 دقیقه\nاکران :\n1404/11/22\nانتشار :\n1405/04/19\nرده‌سنی : PG",
+    "url": "",
+    "addedAt": 1798744778730,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798744776034-0-1-73-360x480-1-.jpg"
+    ],
+    "links": [
+      {
+        "label": "GOAT.2026.480p.WEB-DL.Farsi.3Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Goat.2026/3DUB/GOAT.2026.480p.WEB-DL.Farsi.3Dubbed.Film2Media.mkv?v=442025611607"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
