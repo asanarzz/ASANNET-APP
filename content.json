@@ -95168,5 +95168,93 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": false
+  },
+  {
+    "id": "item_1798747136012",
+    "type": "video",
+    "title": "ابله",
+    "description": "سریال ابله یک سریال ویدئویی ۱۴ قسمتی به تهیه‌کنندگی شرکت تصویر گستر پاسارگاد است. در سریال ابله  محمد مسعود، نویسندگی علیرضا طالب‌زاده و کارگردانی کمال تبریزی، در سال ۱۳۹۳ تولید شده است. این سریال با فرمت دی‌وی‌دی در دسترس عموم قرار گرفته و چهره پردازی‌های متنوعی در خود جای داده است. خلاصه داستان هوشنگ، یک نویسنده با تخصص در نوشتن فیلم‌نامه‌های پلیسی جنایی، درگیر ماجرایی غیرمنتظره با شخصیت عجیب و غریبی به نام پریسا می‌شود.…",
+    "url": "",
+    "addedAt": 1798747136012,
+    "section": "سریال ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798747133484-0-mov-11613-40118-b.webp"
+    ],
+    "links": [
+      {
+        "label": "fab6ad1340e5.1393.S01E01.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E01.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E02.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E02.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E03.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E03.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E04.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E04.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E05.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E05.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E06.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E06.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E07.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E07.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E08.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E08.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E09.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E09.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E10.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E10.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E11.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E11.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E12.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E12.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E13.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E13.480p.ZF.mkv",
+        "season": 1
+      },
+      {
+        "label": "fab6ad1340e5.1393.S01E14.480p.ZF",
+        "url": "https://d.tarahipro.ir/Monet/2026/11/17/fab6ad1340e5.1393.S01E14.480p.ZF.mkv",
+        "season": 1
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
