@@ -95049,5 +95049,26 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": true
+  },
+  {
+    "id": "item_1798745906875",
+    "type": "video",
+    "title": "The Angry Birds Movie 2 2019 6.4 /10",
+    "description": "فیلم پرندگان خشمگین 2، انیمیشنی به کارگردانی توروپ ون اورمان است. در این قسمت شاهد معرفی شخصیت جدیدی در یک دنیای یخبندان هستیم که زندگی یکنواختی در یک جزیره یخ زده دارد و در ادامه تصمیم می‌گیرد که به دنیای قهرمانان اصلی این انیمیشن سینمایی سفر کند و به نظر می‌رسد که ورود او باعث گسترش یخبندان به سرزمین آن‌ها می‌شود که این تنها شروع یک ماجرای کاملا جدید است.\n\nزمان : 97 دقیقه\nاکران :\n1398/05/10\nانتشار :\n1405/10/10\nرده‌سنی : PG\nکشور سازنده :\nAustralia\n,\nCanada\n,\nFinland\n,\nUnited Kingdom\n,\nUnited States\nزبان :\nEnglish\n,\nRussian\n,\nUkrainian",
+    "url": "",
+    "addedAt": 1798745906875,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798745904428-0-fkk4bfnoukey5ipzydmcvmtgdey-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "The.Angry.Birds.Movie.2.2019.480p.BluRay.Farsi.Dubbed",
+        "url": "https://bvxbbajdhgxd9g87jwb463wx.abrtech.top/yA3f/Film/2019/The.Angry.Birds.Movie.2.2019/DUB/The.Angry.Birds.Movie.2.2019.480p.BluRay.Farsi.Dubbed.Film2Media.mkv?v=606510649187"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
