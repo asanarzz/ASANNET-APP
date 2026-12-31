@@ -95028,5 +95028,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798745817850",
+    "type": "video",
+    "title": "Red Code Blue 2025 8.2 /10",
+    "description": "در اواسط دهه ۱۹۹۰، کارآگاه پلیس جوانی به نام رومانز اسکولت به اداره پلیس مرکزی ریگا ملحق می‌شود. طولی نمی‌کشد که شور و اشتیاق جوانی او با واقعیت‌های تلخ و خشن خیابان‌ها روبه‌رو می‌شود و به این باور می‌رسد که برای پاکسازی شهر از جرم و جنایت، باید مرزهای اخلاقی و قانونی را زیر پا بگذارد.\n\nزمان : 140 دقیقه\nاکران :\n1404/07/17\nانتشار :\n1405/10/10\nرده‌سنی : 16+\nکشور سازنده :\nLatvia\nزبان :\nLatvian",
+    "url": "",
+    "addedAt": 1798745817850,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798745815330-0-tt38573816-cover-aab8e2-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Red.Code.Blue.2025.720p.WEB-DL.YIFY.Farsi.Sub",
+        "url": "https://bvxbbajdhgxd9g87jwb463wx.abrtech.top/yA3f/Film/2025/Red.Code.Blue.2025/SUB/Red.Code.Blue.2025.720p.WEB-DL.YIFY.Farsi.Sub.Film2Media.mkv?v=477264803111"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": true
   }
 ]
