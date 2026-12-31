@@ -94826,5 +94826,83 @@
     "desktopMode": false,
     "dubbed": false,
     "subtitled": false
+  },
+  {
+    "id": "item_1798747671496",
+    "type": "video",
+    "title": "قورباغه",
+    "description": "سریال قورباغه به کارگردانی هومن سیدی از سریال های شبکه نمایش خانگی است. قسمت هایی از سریال قورباغه بنا به داستان آن در خارج از کشور فیلمبرداری شده اند و از وبسایت دانلود فیلم قابل دانلود می باشد. هومن سیدی بعد از بازی در سریال گلشیفته اعلام کرد که دیگر قصد بازی در هیچ سریال نمایش خانگی را نخواهد داشت کارگردانی این سریال را به عهده گرفته است. خلاصه داستان قورباغه در خلاصه داستان «قورباغه» آمده: دنیا براى من جاى کوچیک…",
+    "url": "",
+    "addedAt": 1798747671496,
+    "section": "سریال ایرانی",
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798747669255-0-5320626-e1598228623229.jpg"
+    ],
+    "links": [
+      {
+        "label": "720p. 01",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E01_720p.mkv"
+      },
+      {
+        "label": "720p. 02",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E02_720p.mkv"
+      },
+      {
+        "label": "720p. 03",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E03_720p.mkv"
+      },
+      {
+        "label": "720p. 04",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E04_720p.mkv"
+      },
+      {
+        "label": "720p. 05",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E05_720p.mkv"
+      },
+      {
+        "label": "720p. 06",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E06_720p.mkv"
+      },
+      {
+        "label": "720p. 07",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E07_720p.mkv"
+      },
+      {
+        "label": "720p. 08",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E08_720p.mkv"
+      },
+      {
+        "label": "720p. 09",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E09_720p.mkv"
+      },
+      {
+        "label": "720p. 10",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E10_720p.mkv"
+      },
+      {
+        "label": "720p. 11",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E11_720p.mkv"
+      },
+      {
+        "label": "720p. 12",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E12_720p.mkv"
+      },
+      {
+        "label": "720p. 13",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E13_720p.mkv"
+      },
+      {
+        "label": "720p. 14",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E14_720p.mkv"
+      },
+      {
+        "label": "720p. 15",
+        "url": "https://d.tarahipro.ir/froge/720/Ghoorbaghe_E15_720p.mkv"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": false,
+    "subtitled": false
   }
 ]
