@@ -94337,5 +94337,15 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051010_1400",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 14:00",
+    "description": "پنجشنبه 10 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4NzEzMDQ2LCJpIjpbWyJ1c2QiLDI5NzI2MF0sWyIxOGF5YXIiLDI1NDIyODA2XSxbInNla2tlaCIsMjU4MDQzXSxbImJhaGFyIiwyNTAwMjVdLFsibmltIiwxMzI4NTVdLFsicm9iIiw3MzIxMF0sWyJ1c2RfYnRjIiwxNTEzMjgwODAzOV0sWyJ1c2RfZXRoIiw0ODU3Njc0MjldLFsidXNkX3VzZHQiLDMwMzY4M11dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
