@@ -94860,5 +94860,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798744627838",
+    "type": "video",
+    "title": "Shelter 2026 6.2 /10",
+    "description": "پناهگاه، فیلمی اکشن جنایی معمایی ماجراجویی هیجان‌انگیز و درام به کارگردانی ریک رومن وا (Ric Roman Waugh) است. در مورد مردی منزوی به نام میسون (با بازی جیسون استاتهام) است که در یک مکان دورافتاده کنار دریا زندگی میکند. پس از آنکه میسون دختر جوانی را در طوفانی وحشتناک از غرق شدن نجات میدهد، ناخواسته زنجیره‌ای از واکنش‌ها را آغاز میکند که به زودی خشونت را به سمت او میکشاند و میسون را مجبور میکند با گذشته پرآشوب خود روبرو شود …\n\nزمان : 107 دقیقه\nاکران :\n1404/11/09\nانتشار :\n1405/04/17\nرده‌سنی : R\nکشور سازنده :\nUnited Kingdom\n,\nUnited States",
+    "url": "",
+    "addedAt": 1798744627838,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798744625544-0-03-5-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Shelter.2026.480p.WEB-DL.Farsi.2Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Shelter.2026/2DUB/Shelter.2026.480p.WEB-DL.Farsi.2Dubbed.Film2Media.mkv?v=702520304695"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
