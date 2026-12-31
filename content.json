@@ -94713,5 +94713,26 @@
     "desktopMode": false,
     "dubbed": true,
     "subtitled": false
+  },
+  {
+    "id": "item_1798743667807",
+    "type": "video",
+    "title": "Normal 2025 6.3 /10",
+    "description": "داستان درباره کلانتری است که به طور موقت در یک شهر کوچک مشغول به کار میشود و پس از یک سرقت از بانک محلی، رازهای تاریکی را کشف میکند …\n\nزمان : 91 دقیقه\nاکران :\n1405/01/28\nانتشار :\n1405/04/31\nرده‌سنی : R",
+    "url": "",
+    "addedAt": 1798743667807,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798743665246-0-1-51-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Normal.2025.480p.WEB-DL.Farsi.2Dubbed",
+        "url": "https://bvxbbajdhgxd9g87jwb463wx.abrtech.top/yA3f/Film/2025/Normal.2025/2DUB/Normal.2025.480p.WEB-DL.Farsi.2Dubbed.Film2Media.mkv?v=143565126388"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
