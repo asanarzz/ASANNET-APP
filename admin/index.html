@@ -425,6 +425,8 @@
     <!-- Content list -->
     <div class="card">
       <h2>محتوای فعلی <button class="link-btn" id="btn-refresh" style="float:left;">بارگذاری مجدد</button></h2>
+      <button type="button" class="btn-outline btn-full" id="btn-find-dups" style="margin-bottom:8px;">🔍 پیدا کردن فیلم و سریال تکراری</button>
+      <div id="dup-area" class="hidden" style="margin-bottom:12px;"></div>
       <div class="type-tabs" id="list-filter-tabs" style="margin-bottom:14px;"></div>
       <div class="type-tabs" id="list-video-kind-tabs" style="margin-bottom:14px;"></div>
       <div id="list-area"><div class="empty-msg">در حال بارگذاری…</div></div>
@@ -2592,7 +2594,93 @@ function renderFolderNode(node, type) {
   return el;
 }
 
+// ---------- پیدا کردن فیلم/سریال تکراری ----------
+function dupKey(title) {
+  return String(title || '').toLowerCase()
+    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا')
+    .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/دوبله( ?ی)?( فارسی)?|زیرنویس( فارسی| چسبیده)?|دانلود/g, '')
+    .replace(/[^a-z0-9\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC]/g, '');
+}
+
+function itemUrls(i) {
+  return Array.from(new Set([i.url].concat((i.links || []).map((l) => l.url)).filter(Boolean)));
+}
+
+// موردهایی که اسم یکسان یا دست‌کم یک لینک مشترک دارند، در یک گروه می‌روند
+function findDuplicateGroups() {
+  let groups = [];
+  contentItems.filter((i) => i.type === 'video').forEach((item) => {
+    const keys = itemUrls(item);
+    const k = dupKey(item.title);
+    if (k) keys.push('title:' + k);
+    const hit = groups.filter((g) => keys.some((x) => g.keys.has(x)));
+    const merged = { keys: new Set(keys), items: [] };
+    hit.forEach((g) => { g.keys.forEach((x) => merged.keys.add(x)); merged.items.push(...g.items); });
+    merged.items.push(item);
+    groups = groups.filter((g) => !hit.includes(g));
+    groups.push(merged);
+  });
+  return groups.filter((g) => g.items.length > 1);
+}
+
+function findExisting(title, urls) {
+  const k = dupKey(title);
+  return contentItems.filter((i) => i.type === 'video' && i.id !== editingId &&
+    ((k && dupKey(i.title) === k) || itemUrls(i).some((u) => urls.includes(u))));
+}
+
+// هشدار زیر کادر عنوان، همان موقع که اسم را می‌نویسی
+function showTitleWarning() {
+  let box = $('title-dup-warn');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'title-dup-warn';
+    box.style.cssText = 'color:#b45309; font-weight:bold; margin:4px 0;';
+    $('in-title').insertAdjacentElement('afterend', box);
+  }
+  const same = selectedType === 'video' ? findExisting($('in-title').value, []) : [];
+  box.textContent = same.length ? '⚠️ قبلاً آپلود شده: ' + same.map((i) => i.title).join('، ') : '';
+}
+
+function renderDuplicates() {
+  const box = $('dup-area');
+  if (box.classList.contains('hidden')) return;
+  const groups = findDuplicateGroups();
+  box.innerHTML = '';
+  const head = document.createElement('div');
+  head.textContent = groups.length ? groups.length + ' مورد تکراری پیدا شد. قبل از حذف، لینک‌ها را مقایسه کن.' : 'فیلم یا سریال تکراری پیدا نشد ✔';
+  box.appendChild(head);
+  groups.forEach((g) => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'border:2px solid #f59e0b; border-radius:10px; padding:8px; margin-top:8px;';
+    const t = document.createElement('b');
+    t.textContent = g.items.length + ' بار: ' + (g.items[0].title || '(بدون عنوان)');
+    wrap.appendChild(t);
+    g.items.forEach((item, n) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'border-top:1px solid #ddd; margin-top:8px; padding-top:8px;';
+      const info = document.createElement('div');
+      const date = item.addedAt ? ' | تاریخ افزودن: ' + new Date(item.addedAt).toLocaleDateString('fa-IR') : '';
+      info.textContent = (n + 1) + ') ' + (item.title || '') + ' | ' + (item.section || 'فیلم') + ' | ' + itemUrls(item).length + ' لینک' + date;
+      row.appendChild(info);
+      [['✏️ دیدن و ویرایش', () => startEdit(item.id)], ['🗑 حذف این یکی', () => deleteItem(item.id)]].forEach(([label, fn]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-outline btn-small';
+        b.style.marginInlineEnd = '6px';
+        b.textContent = label;
+        b.addEventListener('click', fn);
+        row.appendChild(b);
+      });
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  });
+}
+
 function renderList() {
+  renderDuplicates();
   const area = $('list-area');
   renderListFilters();
   syncSectionPicker();
@@ -2749,6 +2837,12 @@ async function handleAdd() {
   const description = $('in-desc').value.trim();
 
   if (!title) { toast('عنوان را وارد کن', 'error'); return; }
+
+  // هشدار اگر این فیلم/سریال قبلاً آپلود شده باشد (قبل از شروع آپلود)
+  if (!editingId && selectedType === 'video') {
+    const same = findExisting(title, collectLinks().map((l) => l.url).concat($('in-url').value.trim()));
+    if (same.length && !confirm('⚠️ قبلاً آپلود شده:\n' + same.map((i) => '• ' + i.title + ' (' + (i.section || 'فیلم') + ')').join('\n') + '\n\nبا این حال دوباره اضافه شود؟')) return;
+  }
 
   let url = $('in-url').value.trim();
   const btn = $('btn-add');
@@ -3032,6 +3126,7 @@ function startEdit(id) {
   renderExistingFiles();
 
   $('in-title').value = item.title || '';
+  if ($('title-dup-warn')) $('title-dup-warn').textContent = '';
   $('in-desc').value = item.description || '';
   $('in-section').value = secOf(item);
   syncSectionPicker();
@@ -3063,6 +3158,7 @@ function cancelEdit() {
 
 function resetForm() {
   $('in-title').value = '';
+  if ($('title-dup-warn')) $('title-dup-warn').textContent = '';
   $('in-desc').value = '';
   $('in-section').value = '';
   syncSectionPicker();
@@ -3145,6 +3241,11 @@ function initTabs() {
   });
 
   $('btn-add').addEventListener('click', handleAdd);
+  $('in-title').addEventListener('input', showTitleWarning);
+  $('btn-find-dups').addEventListener('click', () => {
+    $('dup-area').classList.toggle('hidden');
+    renderDuplicates();
+  });
   $('btn-cancel-edit').addEventListener('click', cancelEdit);
   $('btn-refresh').addEventListener('click', (e) => { e.preventDefault(); loadContentList(); });
   $('btn-refresh-docs').addEventListener('click', (e) => { e.preventDefault(); loadDocuments(); });
