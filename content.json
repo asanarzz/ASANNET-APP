@@ -94377,5 +94377,26 @@
     "section": "دلار و طلا",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_1798741007919",
+    "type": "video",
+    "title": "Star Wars: The Mandalorian and Grogu 2026 6.7 /10",
+    "description": "امپراتوری شوم سقوط کرده، اما اربابان جنگ امپراتوری هنوز در گوشه‌و‌کنار کهکشان پراکنده‌اند. جمهوری نوپا، در تلاش برای پاسداری از هرآنچه «شورشیان» برایش جنگیده بودند، از شکارچی افسانه‌ای مندلورین – «دین جارین» – و متحد نیرومندش «گروگو» یاری می‌طلبد…\n\nزمان : 132 دقیقه\nاکران :\n1405/02/30\nانتشار :\n1405/06/07\nرده‌سنی : PG-13\nکشور سازنده :\nUnited States\nزبان :\nEnglish",
+    "url": "",
+    "addedAt": 1798741007919,
+    "images": [
+      "https://raw.githubusercontent.com/asanarzz/ASANNET-APP/main/media/1798741005586-0-tl3qduf8u8qc4wfyre3sv7ylk9v-360x480.jpg"
+    ],
+    "links": [
+      {
+        "label": "Star.Wars.The.Mandalorian.and.Grogu.2026.480p.WEB-DL.Farsi.2Dubbed.Farsi.Dubbed",
+        "url": "https://bnrhd3fvb374s4bkwzxm54xf.abrtech.top/pnot/Movie/2026/Star.Wars.The.Mandalorian.and.Grogu.2026/2DUB/Star.Wars.The.Mandalorian.and.Grogu.2026.480p.WEB-DL.Farsi.2Dubbed.Farsi.Dubbed.Film2Media.mkv?v=448189364772"
+      }
+    ],
+    "allowExternalBrowser": false,
+    "desktopMode": false,
+    "dubbed": true,
+    "subtitled": false
   }
 ]
