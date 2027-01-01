@@ -1,12 +1,15 @@
 <!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ارسال به تلویزیون</title>
 <style>body{font:17px sans-serif;margin:16px;background:#F3F4F6;color:#1E1B2E}textarea,button,input{width:100%;box-sizing:border-box;font:inherit;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #ccc}button{background:#4F46E5;color:#fff}div.m{background:#fff;padding:12px;border-radius:12px;margin:8px 0;white-space:pre-wrap;word-break:break-word}</style>
-<h3>ارسال به تلویزیون</h3><textarea id="t" rows="4" placeholder="متن یا لینک"></textarea><button id="s">ارسال متن</button><input id="f" type="file"><p id="st"></p><h3>از تلویزیون</h3><div id="in"></div>
+<h3>ارسال به تلویزیون</h3><textarea id="t" rows="4" placeholder="متن یا لینک"></textarea><button id="s">ارسال متن</button><input id="f" type="file"><p id="st"></p><h3>ارسال‌شده‌ها</h3><div id="out"></div><h3>از تلویزیون</h3><div id="in"></div>
 <script>
 var SB='https://ceqkbqcohkflvzlhylij.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlcWticWNvaGtmbHZ6bGh5bGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxNjE5NTQsImV4cCI6MjEwMjczNzk1NH0.KS1I4ANp3UiGsd5yOeDVR426Km9_yEFimtzTn1iyaMs',q=(/c=([0-9a-f]{32})/.exec(location.hash)||[])[1],c=q||localStorage.getItem('tvch'),after=0;
 if(q)localStorage.setItem('tvch',q);
 function $(i){return document.getElementById(i)}
 function rpc(n,b){return fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
-function send(kind,name,body){if(!c){$('st').textContent='کد QR تلویزیون را دوباره اسکن کن';return}$('st').textContent='در حال ارسال…';rpc('tv_send',{p_ch:c,p_dir:'tv',p_kind:kind,p_name:name,p_body:body}).then(function(){$('st').textContent='فرستاده شد ✓'},function(){$('st').textContent='ارسال نشد'})}
+function send(kind,name,body){if(!c){$('st').textContent='کد QR تلویزیون را دوباره اسکن کن';return}$('st').textContent='در حال ارسال…';rpc('tv_send',{p_ch:c,p_dir:'tv',p_kind:kind,p_name:name,p_body:body}).then(function(){$('st').textContent='فرستاده شد ✓';if(kind==='text'&&$('t').value.trim()===body)$('t').value='';sent.unshift(kind==='file'?'📎 '+name:body);sent=sent.slice(0,20);localStorage.setItem('tvsent',JSON.stringify(sent));showSent()},function(){$('st').textContent='ارسال نشد'})}
+var sent=JSON.parse(localStorage.getItem('tvsent')||'[]');
+function showSent(){$('out').textContent='';sent.forEach(function(x){var d=document.createElement('div');d.className='m';d.textContent=x;$('out').appendChild(d)})}
+showSent();
 $('s').onclick=function(){var v=$('t').value.trim();if(v)send('text','',v)};
 $('f').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>4e6){$('st').textContent='حداکثر حجم فایل ۴ مگابایت است';return}var r=new FileReader();r.onload=function(){send('file',f.name,r.result)};r.readAsDataURL(f);this.value=''};
 function poll(){rpc('tv_fetch',{p_ch:c,p_dir:'ph',p_after:after}).then(function(a){a.forEach(function(m){after=m.id;var d=document.createElement('div'),b=document.createElement('button');d.className='m';d.textContent=m.body;b.textContent='کپی';b.onclick=function(){navigator.clipboard.writeText(m.body);b.textContent='کپی شد'};d.appendChild(b);$('in').insertBefore(d,$('in').firstChild)})}).catch(function(){}).then(function(){setTimeout(poll,3000)})}
