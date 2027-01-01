@@ -1039,7 +1039,7 @@ function isHoliday(d){
 function paintDate(){dateBox.style.background=isHoliday(new Date())?'#E53935':'transparent'}
 (function(){var r=new XMLHttpRequest();r.open('GET',BASE+'app/src/main/assets/calendar_events.json');r.onload=function(){try{events=JSON.parse(r.responseText);paintDate()}catch(e){}};r.send()})();
 paintDate();setInterval(paintDate,60000);
-var CODE=44;
+var CODE=45;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -1083,24 +1083,41 @@ shell=function(title,buttons){
   if(link)buttons=buttons.concat([['کپی لینک',function(){copyText(link)}],['ارسال به گوشی',function(){toPhone(link)}]]);
   return shell0(title,buttons);
 };
+var inbox=[],lastId=0,polling=false,onMsg=null;
+function pull(){
+  if(polling||!read('session','')||!(onMsg||read('paired',0)))return;polling=true;
+  var ch=channel();
+  http('POST','/rest/v1/rpc/tv_fetch',{p_ch:ch,p_dir:'tv',p_after:lastId},function(ok,a){
+    polling=false;if(!ok||!a||!a.length||ch!==channel())return;
+    var fresh=0;
+    a.forEach(function(m){lastId=m.id;if(m.id>read('chat',0)){save('chat',m.id);fresh++;if(!read('paired',0))save('paired',1)}if(m.kind!=='hello')inbox.push(m)});
+    inbox=inbox.slice(-10);
+    if(onMsg)onMsg(fresh);else if(fresh&&inbox.length)toast('پیام جدید از گوشی (منو ← ارتباط با گوشی)');
+  });
+}
+setInterval(pull,4000);
 function transfer(){
-  var list_=[],at=0,after=read('chat',0),busy=false,
-  w=shell('ارسال از گوشی',[['قبلی',function(){move(-1)}],['بعدی',function(){move(1)}],['کپی',function(){var m=list_[at];if(m&&m.kind!=='file')copyText(m.body);else toast('متنی انتخاب نشده')}],['باز کردن',open_],['ارسال متن کپی‌شده',function(){toPhone(read('clip',''))}],['کد جدید',function(){channel(true);closeWeb();transfer()}]]);
-  var qr=el('div','',w.body);qr.id='qr';var view=el('div','گوشی را روبه‌روی کد بگیر و اسکنش کن. تا وقتی این صفحه باز است دریافت می‌شود.',w.body);view.id='tr';
+  var at=inbox.length-1,showQr=!read('paired',0),inp,
+  w=shell('ارتباط با گوشی',[['نوشتن',function(){inp.focus()}],['جای‌گذاری',function(){inp.value+=read('clip','')}],['ارسال',send],['قبلی',function(){move(-1)}],['بعدی',function(){move(1)}],['کپی',function(){var m=inbox[at];if(m&&m.kind!=='file')copyText(m.body);else toast('متنی انتخاب نشده')}],['باز کردن',open_],['QR',function(){showQr=!showQr;paintQr()}],['کد جدید',function(){channel(true);save('paired',0);inbox=[];lastId=0;closeWeb();transfer()}]]);
+  inp=el('input','',w.body);inp.id='ti';inp.placeholder='متن را اینجا بنویس';
+  inp.onkeydown=function(ev){var k=ev.keyCode;if(k===461)return;ev.stopPropagation();if(k===13){ev.preventDefault();send();inp.blur()}if(k===38||k===40)inp.blur()};
+  var qr=el('div','',w.body);qr.id='qr';var view=el('div','',w.body);view.id='tr';
   var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-  function draw(){if(web_===w)new QRCode(qr,{text:PAGES+'tv-webos/send.html#c='+channel(),width:360,height:360})}
-  if(window.QRCode)draw();else{s.onload=draw;s.onerror=function(){qr.textContent='ساخت کد QR نشد'};document.body.appendChild(s)}
-  function move(d){if(list_.length){at=Math.max(0,Math.min(list_.length-1,at+d));show()}}
+  function draw(){if(web_===w&&!qr.firstChild)new QRCode(qr,{text:PAGES+'tv-webos/send.html#c='+channel(),width:360,height:360})}
+  function paintQr(){qr.style.display=showQr?'block':'none';if(!showQr)return;if(window.QRCode)draw();else{s.onload=draw;s.onerror=function(){toast('ساخت کد QR نشد')};document.body.appendChild(s)}}
+  function send(){var t=inp.value.trim();if(!t)return toast('اول متن را بنویس');toPhone(t);inp.value=''}
+  function move(d){if(inbox.length){at=Math.max(0,Math.min(inbox.length-1,at+d));show()}}
   function type(m){return (/^data:([^;,]*)/.exec(m.body)||[])[1]||''}
   function show(){
-    var m=list_[at];view.innerHTML='';el('b',(at+1)+' از '+list_.length+(m.name?' • '+m.name:''),view);
+    var m=inbox[at];if(!m){view.textContent=showQr?'با دوربین گوشی کد را اسکن کن. فقط بار اول لازم است.':'به گوشی وصل است. هنوز پیامی نیامده.';return}
+    view.innerHTML='';el('b',(at+1)+' از '+inbox.length+(m.name?' • '+m.name:''),view);
     if(m.kind!=='file')return el('div',m.body,view);
     var t=type(m),tag=/^image/.test(t)?'img':/^video/.test(t)?'video':/^audio/.test(t)?'audio':'';
     if(tag){var e=el(tag,'',view);e.src=m.body;if(tag!=='img'){e.controls=true;e.autoplay=true}}
     else el('div',t==='application/pdf'?'برای دیدن، «باز کردن» را بزن':'این نوع فایل روی تلویزیون نمایش داده نمی‌شود',view);
   }
   function open_(){
-    var m=list_[at];if(!m)return;
+    var m=inbox[at];if(!m)return;
     var u=/https?:\/\/\S+/.exec(m.kind==='file'?'':m.body);
     if(u)return openWeb(u[0],u[0]);
     if(m.kind==='file'&&type(m)==='application/pdf'){
@@ -1109,25 +1126,18 @@ function transfer(){
     }
     toast('چیزی برای باز کردن نیست');
   }
-  (function poll(){
-    if(web_!==w)return;
-    if(busy)return;busy=true;
-    http('POST','/rest/v1/rpc/tv_fetch',{p_ch:channel(),p_dir:'tv',p_after:after},function(ok,a){
-      busy=false;
-      if(ok&&a&&a.length){a.forEach(function(m){list_.push(m);after=m.id});save('chat',after);at=list_.length-1;if(web_===w)show()}
-      setTimeout(poll,3000);
-    });
-  })();
+  onMsg=function(fresh){
+    if(web_!==w){onMsg=null;return}
+    if(fresh&&showQr){showQr=false;paintQr()}
+    at=inbox.length-1;show();
+  };
+  var watch=setInterval(function(){if(web_!==w){clearInterval(watch);onMsg=null}},1000);
+  paintQr();show();pull();
 }
-var tb=el('div','📲',document.body);tb.id='tb';tb.onclick=function(){if(!dlg)transfer()};
-setInterval(function(){tb.style.display=mb.style.display;
-  var q=document.getElementById('q');
-  if(!q||!dlg||q.getAttribute('data-p'))return;
-  q.setAttribute('data-p',1);
-  var last=dlg.inputs[0];dlg.inputs.forEach(function(n){n.addEventListener('focus',function(){last=n})});
-  el('span','جای‌گذاری',q).onclick=function(){var t=read('clip','');if(!t||!last)return toast('حافظه خالی است');last.value+=t;last.focus()};
-},200);
-var heads0=heads;heads=function(){return heads0().concat(tb.offsetWidth?[tb]:[])};
+var ent20=entries;entries=function(view){var o=ent20(view);if(view.kind==='menu')o=[{title:'ارتباط با گوشی',menu:'transfer',cls:' row'}].concat(o);return o};
+var open20=open;open=function(e){if(e&&e.menu==='transfer')return transfer();return open20(e)};
+heads=function(){return [mb,dateBox,back].filter(function(b){return b.offsetWidth})};
+setInterval(function(){var home=mb.style.display!=='none';dateBox.style.left=home?'160px':'';me.style.left=home?'530px':''},200);
 var key20=document.onkeydown;
 document.onkeydown=function(ev){
   var k=ev.keyCode;
@@ -1138,7 +1148,7 @@ document.onkeydown=function(ev){
   }
   key20(ev);
 };
-css.textContent+='#tb{position:fixed;left:530px;top:40px;width:90px;height:80px;line-height:80px;text-align:center;font-size:50px;cursor:pointer;z-index:4}#ts{display:none;position:fixed;bottom:60px;left:660px;width:600px;text-align:center;padding:16px;font-size:32px;background:#1E1B2E;color:#fff;border-radius:16px;z-index:20}#qr{width:360px;margin:20px auto;padding:16px;background:#fff}#tr{margin:10px 200px;padding:20px;background:#fff;color:#1E1B2E;border-radius:18px;font-size:32px;text-align:center;white-space:pre-wrap;word-wrap:break-word}#tr img,#tr video{display:block;max-width:100%;max-height:600px;margin:auto}';
+css.textContent+='#mb{left:40px!important}#ti{display:block;width:1100px;margin:16px auto;padding:14px;font-size:34px;border:4px solid #4F46E5;border-radius:18px;direction:rtl}#ts{display:none;position:fixed;bottom:60px;left:660px;width:600px;text-align:center;padding:16px;font-size:32px;background:#1E1B2E;color:#fff;border-radius:16px;z-index:20}#qr{width:360px;margin:20px auto;padding:16px;background:#fff}#tr{margin:10px 200px;padding:20px;background:#fff;color:#1E1B2E;border-radius:18px;font-size:32px;text-align:center;white-space:pre-wrap;word-wrap:break-word}#tr img,#tr video{display:block;max-width:100%;max-height:600px;margin:auto}';
 load();
 })();
 (function(){
@@ -1154,6 +1164,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 44 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 45 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
