@@ -1039,7 +1039,7 @@ function isHoliday(d){
 function paintDate(){dateBox.style.background=isHoliday(new Date())?'#E53935':'transparent'}
 (function(){var r=new XMLHttpRequest();r.open('GET',BASE+'app/src/main/assets/calendar_events.json');r.onload=function(){try{events=JSON.parse(r.responseText);paintDate()}catch(e){}};r.send()})();
 paintDate();setInterval(paintDate,60000);
-var CODE=45;
+var CODE=46;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -1075,12 +1075,18 @@ function toPhone(t){
   if(!t)return toast('چیزی برای ارسال نیست');
   http('POST','/rest/v1/rpc/tv_send',{p_ch:channel(),p_dir:'ph',p_kind:'text',p_name:'',p_body:t},function(ok){toast(ok?'به گوشی فرستاده شد':'ارسال نشد')});
 }
+function inBrowser(u){
+  if(!window.PalmServiceBridge)return toast('باز کردن مرورگر ممکن نشد');
+  var b=inBrowser.b=new PalmServiceBridge();
+  b.onservicecallback=function(r){try{if(!JSON.parse(r).returnValue)toast('مرورگر باز نشد')}catch(e){toast('مرورگر باز نشد')}};
+  b.call('luna://com.webos.applicationManager/launch',JSON.stringify({id:'com.webos.app.browser',params:{target:u}}));
+}
 var curUrl='',web20=openWeb,pdf20=openPdf,shell0=shell;
 openWeb=function(u,title,local){curUrl=u;return web20(u,title,local)};
 openPdf=function(u,title){curUrl=u;return pdf20(u,title)};
 shell=function(title,buttons){
   var link=/^https?:/.test(curUrl)?curUrl:'';curUrl='';
-  if(link)buttons=buttons.concat([['کپی لینک',function(){copyText(link)}],['ارسال به گوشی',function(){toPhone(link)}]]);
+  if(link)buttons=buttons.concat([['کپی لینک',function(){copyText(link)}],['ارسال به گوشی',function(){toPhone(link)}],['مرورگر TV',function(){inBrowser(link)}]]);
   return shell0(title,buttons);
 };
 var inbox=[],lastId=0,polling=false,onMsg=null;
@@ -1098,7 +1104,7 @@ function pull(){
 setInterval(pull,4000);
 function transfer(){
   var at=inbox.length-1,showQr=!read('paired',0),inp,
-  w=shell('ارتباط با گوشی',[['نوشتن',function(){inp.focus()}],['جای‌گذاری',function(){inp.value+=read('clip','')}],['ارسال',send],['قبلی',function(){move(-1)}],['بعدی',function(){move(1)}],['کپی',function(){var m=inbox[at];if(m&&m.kind!=='file')copyText(m.body);else toast('متنی انتخاب نشده')}],['باز کردن',open_],['QR',function(){showQr=!showQr;paintQr()}],['کد جدید',function(){channel(true);save('paired',0);inbox=[];lastId=0;closeWeb();transfer()}]]);
+  w=shell('ارتباط با گوشی',[['نوشتن',function(){inp.focus()}],['جای‌گذاری',function(){inp.value+=read('clip','')}],['ارسال',send],['قبلی',function(){move(-1)}],['بعدی',function(){move(1)}],['کپی',function(){var m=inbox[at];if(m&&m.kind!=='file')copyText(m.body);else toast('متنی انتخاب نشده')}],['باز کردن',open_],['مرورگر TV',function(){var m=inbox[at],u=m&&m.kind!=='file'&&/https?:\/\/\S+/.exec(m.body);if(u)inBrowser(u[0]);else toast('لینکی انتخاب نشده')}],['QR',function(){showQr=!showQr;paintQr()}],['کد جدید',function(){channel(true);save('paired',0);inbox=[];lastId=0;closeWeb();transfer()}]]);
   inp=el('input','',w.body);inp.id='ti';inp.placeholder='متن را اینجا بنویس';
   inp.onkeydown=function(ev){var k=ev.keyCode;if(k===461)return;ev.stopPropagation();if(k===13){ev.preventDefault();send();inp.blur()}if(k===38||k===40)inp.blur()};
   var qr=el('div','',w.body);qr.id='qr';var view=el('div','',w.body);view.id='tr';
@@ -1164,6 +1170,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 45 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 46 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
