@@ -1039,7 +1039,7 @@ function isHoliday(d){
 function paintDate(){dateBox.style.background=isHoliday(new Date())?'#E53935':'transparent'}
 (function(){var r=new XMLHttpRequest();r.open('GET',BASE+'app/src/main/assets/calendar_events.json');r.onload=function(){try{events=JSON.parse(r.responseText);paintDate()}catch(e){}};r.send()})();
 paintDate();setInterval(paintDate,60000);
-var CODE=43;
+var CODE=44;
 var PROXY='https://myproxy.asanarz2020.workers.dev/?url=';
 var web0=openWeb;
 openWeb=function(u,title,local){
@@ -1062,6 +1062,83 @@ openPdf=function(u,title){
   pdf0(u,title);
 };
 css.textContent+='#mb i{display:block;width:56px;height:8px;margin:11px auto;background:#fff;border-radius:4px}';
+/* ارسال از گوشی + کپی/پیست */
+var toast_=el('div','',document.body);toast_.id='ts';
+function toast(t){toast_.textContent=t;toast_.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){toast_.style.display='none'},2500)}
+function copyText(t){if(!t)return toast('چیزی برای کپی نیست');save('clip',t);toast('کپی شد')}
+function channel(fresh){
+  var c=read('ch','');
+  if(!c||fresh){var a=new Uint8Array(16);window.crypto.getRandomValues(a);c=Array.prototype.map.call(a,function(x){return (x<16?'0':'')+x.toString(16)}).join('');save('ch',c);save('chat',0)}
+  return c;
+}
+function toPhone(t){
+  if(!t)return toast('چیزی برای ارسال نیست');
+  http('POST','/rest/v1/rpc/tv_send',{p_ch:channel(),p_dir:'ph',p_kind:'text',p_name:'',p_body:t},function(ok){toast(ok?'به گوشی فرستاده شد':'ارسال نشد')});
+}
+var curUrl='',web20=openWeb,pdf20=openPdf,shell0=shell;
+openWeb=function(u,title,local){curUrl=u;return web20(u,title,local)};
+openPdf=function(u,title){curUrl=u;return pdf20(u,title)};
+shell=function(title,buttons){
+  var link=/^https?:/.test(curUrl)?curUrl:'';curUrl='';
+  if(link)buttons=buttons.concat([['کپی لینک',function(){copyText(link)}],['ارسال به گوشی',function(){toPhone(link)}]]);
+  return shell0(title,buttons);
+};
+function transfer(){
+  var list_=[],at=0,after=read('chat',0),busy=false,
+  w=shell('ارسال از گوشی',[['قبلی',function(){move(-1)}],['بعدی',function(){move(1)}],['کپی',function(){var m=list_[at];if(m&&m.kind!=='file')copyText(m.body);else toast('متنی انتخاب نشده')}],['باز کردن',open_],['ارسال متن کپی‌شده',function(){toPhone(read('clip',''))}],['کد جدید',function(){channel(true);closeWeb();transfer()}]]);
+  var qr=el('div','',w.body);qr.id='qr';var view=el('div','گوشی را روبه‌روی کد بگیر و اسکنش کن. تا وقتی این صفحه باز است دریافت می‌شود.',w.body);view.id='tr';
+  var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  function draw(){if(web_===w)new QRCode(qr,{text:PAGES+'tv-webos/send.html#c='+channel(),width:360,height:360})}
+  if(window.QRCode)draw();else{s.onload=draw;s.onerror=function(){qr.textContent='ساخت کد QR نشد'};document.body.appendChild(s)}
+  function move(d){if(list_.length){at=Math.max(0,Math.min(list_.length-1,at+d));show()}}
+  function type(m){return (/^data:([^;,]*)/.exec(m.body)||[])[1]||''}
+  function show(){
+    var m=list_[at];view.innerHTML='';el('b',(at+1)+' از '+list_.length+(m.name?' • '+m.name:''),view);
+    if(m.kind!=='file')return el('div',m.body,view);
+    var t=type(m),tag=/^image/.test(t)?'img':/^video/.test(t)?'video':/^audio/.test(t)?'audio':'';
+    if(tag){var e=el(tag,'',view);e.src=m.body;if(tag!=='img'){e.controls=true;e.autoplay=true}}
+    else el('div',t==='application/pdf'?'برای دیدن، «باز کردن» را بزن':'این نوع فایل روی تلویزیون نمایش داده نمی‌شود',view);
+  }
+  function open_(){
+    var m=list_[at];if(!m)return;
+    var u=/https?:\/\/\S+/.exec(m.kind==='file'?'':m.body);
+    if(u)return openWeb(u[0],u[0]);
+    if(m.kind==='file'&&type(m)==='application/pdf'){
+      var b=atob(m.body.split(',')[1]),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+      return openPdf(URL.createObjectURL(new Blob([a],{type:'application/pdf'})),m.name);
+    }
+    toast('چیزی برای باز کردن نیست');
+  }
+  (function poll(){
+    if(web_!==w)return;
+    if(busy)return;busy=true;
+    http('POST','/rest/v1/rpc/tv_fetch',{p_ch:channel(),p_dir:'tv',p_after:after},function(ok,a){
+      busy=false;
+      if(ok&&a&&a.length){a.forEach(function(m){list_.push(m);after=m.id});save('chat',after);at=list_.length-1;if(web_===w)show()}
+      setTimeout(poll,3000);
+    });
+  })();
+}
+var tb=el('div','📲',document.body);tb.id='tb';tb.onclick=function(){if(!dlg)transfer()};
+setInterval(function(){tb.style.display=mb.style.display;
+  var q=document.getElementById('q');
+  if(!q||!dlg||q.getAttribute('data-p'))return;
+  q.setAttribute('data-p',1);
+  var last=dlg.inputs[0];dlg.inputs.forEach(function(n){n.addEventListener('focus',function(){last=n})});
+  el('span','جای‌گذاری',q).onclick=function(){var t=read('clip','');if(!t||!last)return toast('حافظه خالی است');last.value+=t;last.focus()};
+},200);
+var heads0=heads;heads=function(){return heads0().concat(tb.offsetWidth?[tb]:[])};
+var key20=document.onkeydown;
+document.onkeydown=function(ev){
+  var k=ev.keyCode;
+  if(k===406&&!dlg&&v.style.display!=='block'){ev.preventDefault();return transfer()}
+  if((k===403||k===404)&&!dlg){
+    var c=list[cur],i=c&&c.item,t=i&&!i.locked?[i.title,i.url].filter(Boolean).join('\n'):'';
+    ev.preventDefault();return k===403?copyText(t):toPhone(t);
+  }
+  key20(ev);
+};
+css.textContent+='#tb{position:fixed;left:530px;top:40px;width:90px;height:80px;line-height:80px;text-align:center;font-size:50px;cursor:pointer;z-index:4}#ts{display:none;position:fixed;bottom:60px;left:660px;width:600px;text-align:center;padding:16px;font-size:32px;background:#1E1B2E;color:#fff;border-radius:16px;z-index:20}#qr{width:360px;margin:20px auto;padding:16px;background:#fff}#tr{margin:10px 200px;padding:20px;background:#fff;color:#1E1B2E;border-radius:18px;font-size:32px;text-align:center;white-space:pre-wrap;word-wrap:break-word}#tr img,#tr video{display:block;max-width:100%;max-height:600px;margin:auto}';
 load();
 })();
 (function(){
@@ -1077,6 +1154,6 @@ load();
   var d=document.createElement('div');
   var local=!!document.querySelector('script[src="app.js"]');
   d.style.cssText='position:fixed;left:230px;bottom:8px;font-size:24px;color:#6B7280;z-index:9';
-  d.textContent='کد 43 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
+  d.textContent='کد 44 - '+(local?'داخلی':'آنلاین')+(window.ASN_ERR?' - خطا: '+window.ASN_ERR:'');
   document.body.appendChild(d);
 })();
