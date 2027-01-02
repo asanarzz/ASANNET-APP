@@ -95302,5 +95302,15 @@
     "section": "قیمت خودرو",
     "allowExternalBrowser": false,
     "desktopMode": false
+  },
+  {
+    "id": "item_priceauto_14051012_0800",
+    "type": "price",
+    "title": "قیمت دلار و طلا — ساعت 08:00",
+    "description": "شنبه 12 دی 1405",
+    "url": "https://asanarzz.github.io/ASANNET-APP/price/?s=eyJ0IjoxNzk4ODY0MjM4LCJpIjpbWyJ1c2QiLDI5NjAwMF0sWyIxOGF5YXIiLDI1MTkwNDUyXSxbInNla2tlaCIsMjU3MDAwXSxbImJhaGFyIiwyNDkwMDBdLFsibmltIiwxMzMwMDBdLFsicm9iIiw3MzAwMF0sWyJ1c2RfYnRjIiwxMzk0ODUyMDQ4MF0sWyJ1c2RfZXRoIiw0NTUzNzIzMjBdLFsidXNkX3VzZHQiLDI5ODUyNF1dfQ",
+    "section": "دلار و طلا",
+    "allowExternalBrowser": false,
+    "desktopMode": false
   }
 ]
